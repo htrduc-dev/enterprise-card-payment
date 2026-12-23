@@ -1,0 +1,212 @@
+<div class="row">
+	<div class="col-lg-6 col-12">
+		<div class="box" style="min-height: 220px;">
+			<div class="box-header with-border">
+				<h4 class="box-title">Upload file</h4>
+			</div>
+			
+			<div class="box-body">
+				
+				<form class="form" method="post" id="frmUpload" enctype="multipart/form-data">
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Từ nhân viên:
+						</label>
+						<div class="col-md-9">
+							<?= $this->formElement($oForm->get('from_agency_id')); ?>
+							<?= $this->formElementErrors($oForm->get('from_agency_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Đến nhân viên:
+						</label>
+						<div class="col-md-9">
+							<?= $this->formElement($oForm->get('to_agency_id')); ?>
+							<?= $this->formElementErrors($oForm->get('to_agency_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> File upload:
+						</label>
+						<div class="col-sm-9">
+							<div class="custom-file">
+								<?= $this->formElement($oForm->get('attached_file')); ?>
+								<label class="custom-file-label" for="customFile">
+									Danh sách hợp đồng
+								</label>
+							</div>
+						
+							<?= $this->formElementErrors($oForm->get('attached_file'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							Ghi chú:
+						</label>
+						<div class="col-md-9">
+							<?= $this->formElement($oForm->get('note')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						
+						<div class="col-sm-3 offset-sm-3">
+							<button type="button" class="btn btn-info btn-block btn-frm-search" onClick="uploadFile()" >
+								<i class="ti-upload"></i> Upload
+							</button>
+							<?= $this->formElement($oForm->get('act')); ?>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+						<div class="col-sm-6 text-right">
+							<a href="/template/change-salecode.xlsx">
+								<i class="fa fa-file-excel-o"></i> &nbsp;
+								Download file mẫu
+							</a>
+						</div>
+						
+					</div>
+					
+				</form>
+				
+			</div>
+		</div>
+	</div>
+	
+	<div class="col-lg-6 col-12">
+		<div class="box" style="min-height: 341px;">
+			<div class="box-header with-border">
+				<h4 class="box-title">Kết quả Upload</h4>
+			</div>
+			<div class="box-body">
+				<?php if ( isset($aResultUpload['total']) ) : ?>
+				<div class="row">
+					<div class="col-12">
+						<div>
+							<h4>
+								- Tổng số dữ liệu:
+								<span class="text-dark font-weight-500 font-size-18">
+									<?= $aResultUpload['total'] ?>
+								</span> 
+							</h4>
+							<h4>
+								- Dữ liệu hợp lệ:
+								<span class="text-dark font-weight-500 font-size-18">
+									<?= $aResultUpload['total_valid_data'] ?>
+								</span>
+							</h4>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12">
+						<a href="javascript:;" onClick="confirmImport()" class="btn btn-success mt-10 text-center">
+							<i class="ti-check"></i> Đồng ý cập nhật
+						</a>
+					</div>
+				</div>		
+				<?php endif; ?>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php if ( isset($aResultUpload['data']) && count($aResultUpload['data']) > 0 ) : ?>
+<div class="row">
+	<div class="col-lg-12">
+		
+		<table class="table table-bordered table-striped">
+			<tbody>
+				<?php foreach ($aResultUpload['data'] as $item) : ?>
+				<tr <?php if ($item['valid_data'] == 0) : ?>class="text-danger"<?php endif; ?> >
+					<td>
+						- Mã hợp đồng: <?= $item[1] ?>
+					</td>
+					<td>
+						<?php if ($item['valid_data'] == 0) : ?>
+							<strong>Lỗi!</strong>
+							Mã HĐ không tồn tại hoặc không thuộc quyền quản lý của nhân viên 
+							<strong><?= $sFromAgencyName; ?></strong>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	</div>
+</div>
+<?php endif; ?>
+	
+
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$("#from_agency_id").select2({
+		placeholder: '--- Chọn nhân viên ---'
+	});
+	
+	$("#to_agency_id").select2({
+		placeholder: '--- Chọn nhân viên ---'
+	});
+	
+});
+	
+
+function uploadFile()
+{
+	Swal.fire({
+		title: 'Please Wait !',
+		html: 'Dữ liệu đang được cập nhật',// add html attribute if you want or remove
+		allowOutsideClick: false,
+		onBeforeOpen: () => {
+			Swal.showLoading()
+		},
+	});
+	
+	$( "#frmUpload" ).submit();	
+}
+	
+function confirmImport()
+{
+	Swal.fire({
+		title: 'Please Wait!',
+		html: 'Dữ liệu đang được cập nhật',// add html attribute if you want or remove
+		allowOutsideClick: false,
+		onBeforeOpen: () => {
+			Swal.showLoading()
+		},
+	});
+	
+	$.ajax({
+		type: "POST",
+		cache: false,
+		url: '/card-partner/change-sale-code/change-by-file',
+		data: {
+			act: 'confirm',
+		}
+	})
+	.done(function( data ) {
+		if (data == -1) {
+			Swal.fire({				
+				icon: 'warning!',
+				text: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		} 
+		else {
+			Swal.fire(
+				'Đã cập nhật!',
+				'Cập nhật thành công',
+				'success'
+			).then(() => {
+				location.href = '/card-partner/change-sale-code/change-by-file';
+			});
+		}
+	});
+	
+}
+	
+</script>

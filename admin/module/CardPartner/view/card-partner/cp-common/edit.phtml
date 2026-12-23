@@ -1,0 +1,409 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">Sửa thông tin khách hàng</h4>
+			</div>
+			<div class="box-body">
+				
+				<form method="POST" id="frmCardPartner" enctype="multipart/form-data" autocomplete="off">	
+					<ul class="nav nav nav-tabs customtab mb-20">
+						<li class="nav-item"> 
+							<a href="#partner-main-info" class="nav-link active" data-toggle="tab">
+								Thông tin bắt buộc
+							</a> 
+						</li>
+						<li class="nav-item"> 
+							<a href="#partner-more-info" class="nav-link" data-toggle="tab">
+								Thông tin thêm
+							</a> 
+						</li>	
+						<li class="nav-item"> 
+							<a href="#partner-oracle-data" class="nav-link" data-toggle="tab">
+								Dữ liệu Oracle & CMS
+							</a> 
+						</li>
+						<li class="nav-item"> 
+							<a href="#partner-attached-file" class="nav-link" data-toggle="tab">
+								File đính kèm
+							</a> 
+						</li>
+					</ul>
+					
+					<div class="tab-content">
+						
+						<div id="partner-main-info" class="tab-pane active">
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											Tên khách hàng:
+										</label>
+										<?= $this->formElement($oForm->get('name')); ?>
+										<?= $this->formElementErrors($oForm->get('name'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+								<div class="col-md-3">
+									<div class="form-group">
+										<label>
+											Phân loại khách hàng:
+										</label>
+										<?= $this->formElement($oForm->get('partner_type')); ?>
+									</div>
+								</div>		
+								<div class="col-md-3">
+									<div class="form-group">
+										<label>
+											Nhóm khách hàng:
+										</label>
+										<?= $this->formElement($oForm->get('vip_type')); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group" id="container-partner-parent">
+										<label>
+											<span class="text-danger">*</span> 
+											<span class="label-partner-code-type"></span>
+										</label>
+										<?= $this->formElement($oForm->get('partner_code_type')); ?>
+										<?= $this->formElementErrors($oForm->get('partner_code_type'), ['style' => 'color:red']); ?>
+										
+										<ul class="error-partner-code-type text-danger" style="display: none"></ul>
+									</div>
+									<div class="form-group" id="container-partner-dependent">
+										<label>
+											<span class="text-danger">*</span> 
+											<span>Doanh nghiệp</span>
+										</label>
+										<?= $this->formElement($oForm->get('parent_id')); ?>
+										<?= $this->formElementErrors($oForm->get('parent_id'), ['style' => 'color:red']); ?>
+									</div>	
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											Địa chỉ ĐKKD:
+										</label>
+										<?= $this->formElement($oForm->get('address')); ?>
+										<?= $this->formElementErrors($oForm->get('address'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											Điện thoại:
+										</label>
+										<?= $this->formElement($oForm->get('tel')); ?>
+										<?= $this->formElementErrors($oForm->get('tel'), ['style' => 'color:red']); ?>
+									</div>
+								</div>		
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											Địa chỉ xuất hóa đơn:
+										</label>
+										<?= $this->formElement($oForm->get('invoice_address')); ?>
+										<?= $this->formElementErrors($oForm->get('invoice_address'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">						
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											<span class="label-partner-email"></span>
+										</label>
+										<?= $this->formElement($oForm->get('email')); ?>
+										<?= $this->formElementErrors($oForm->get('email'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Nhân viên chịu trách nhiệm chăm sóc:
+										</label>
+										<?= $this->formElement($oForm->get('agency_followup')); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											Qui mô doanh nghiệp theo số lao động:
+										</label>
+										<?= $this->formElement($oForm->get('partner_scale')); ?>
+										<?= $this->formElementErrors($oForm->get('partner_scale'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											<span class="text-danger">*</span> 
+											Lĩnh vực kinh doanh:
+										</label>
+										<?= $this->formElement($oForm->get('business_areas_id')); ?>
+										<?= $this->formElementErrors($oForm->get('business_areas_id'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+							</div>
+							
+						</div>
+						
+						
+						<div id="partner-more-info" class="tab-pane">
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Người đại diện pháp luật:
+										</label>
+										<?= $this->formElement($oForm->get('representative_man')); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Thông tin người liên hệ (họ tên):
+										</label>
+										<?= $this->formElement($oForm->get('contact_name')); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											SĐT người liên hệ:
+										</label>
+										<?= $this->formElement($oForm->get('contact_phone')); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Email người liên hệ:
+										</label>
+										<?= $this->formElement($oForm->get('contact_email')); ?>
+									</div>
+								</div>	
+							</div>
+					
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Địa chỉ thư tín người liên hệ:
+										</label>
+										<?= $this->formElement($oForm->get('contact_mail')); ?>								
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Tài khoản ngân hàng doanh nghiệp:
+										</label>
+										<?= $this->formElement($oForm->get('bank_account')); ?>
+									</div>
+								</div>
+							</div>						
+							
+						</div>						
+						
+						
+						<div id="partner-oracle-data" class="tab-pane">
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Mã khách hàng (Oracle):
+										</label>
+										<?= $this->formElement($oForm->get('orc_code')); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Mã PO (Oracle):
+										</label>
+										<?= $this->formElement($oForm->get('orc_po_code')); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Mã nhân viên kinh doanh (Oracle):
+										</label>
+										<?= $this->formElement($oForm->get('orc_sale_code')); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Mã đơn vị kinh doanh - Business Unit (Oracle):
+										</label>
+										<?= $this->formElement($oForm->get('orc_business_unit')); ?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label>
+											Mã khách hàng (CMS):
+										</label>
+										<?= $this->formElement($oForm->get('cms_customer_code')); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									
+								</div>
+							</div>
+						</div>
+						
+						<div id="partner-attached-file" class="tab-pane">
+							<div class="row">
+								<div class="col-md-6">
+									<?php 					   
+									echo $this->partial(
+										'application/manage-file/manage-file.phtml',
+										[
+											'iObjectId' => $infoData->id,
+											'sObjectTable' => 'card_partner',
+											'sCsrfToken' => $this->CommonView()->enSessionUpload($this->CurrentAccount()->id, $infoData->id, 'card_partner')
+										]
+									); 
+									?>
+								</div>
+								<div class="col-md-6"></div>
+							</div>
+						</div>
+						
+					</div>
+					
+
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-success btn-fdata">
+								<i class="ti-save-alt"></i> Lưu
+							</button> &nbsp;
+							<button type="reset" class="btn btn-default btn-fdata">
+								<i class="ti-reload"></i> Reset
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+				
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script src="/js/card.partner.js?v=1.0.0"></script>
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+	$('#frmCardPartner input[name="partner_code_type"]').on('keypress', function(e){
+		var partner_type = $('#frmCardPartner select[name="partner_type"]').val();
+		if ( partner_type == 0 || partner_type == 1 ) {
+			if ( /[0-9]+/i.test(e.key) ){	
+			  	console.log("character accepted: " + e.key);
+			}
+			else {
+				e.preventDefault();
+			}
+		}
+		else if ( partner_type == 2 || partner_type == 3 ) {			
+			if ( /[0-9]|-+/i.test(e.key) ){	
+				console.log("character accepted: " + e.key);
+			}
+			else {
+				e.preventDefault();
+			}
+		}
+	});
+	
+	
+	$("#select_agency_followup").select2({
+		placeholder: '--- Chọn nhân viên ---'
+	});
+	
+
+	changePartnerType();
+	$('#frm-select-partner-type').on('change', function() {
+		changePartnerType();
+	});
+	
+	
+	$('#frmCardPartner input[name="partner_code_type"]').on('focusout', function(e){
+ 		var partner_type = $('#frmCardPartner select[name="partner_type"]').val();
+		var partner_code = $(this).val();
+		partner_code = $.trim(partner_code);
+		
+		if ( partner_type == 0 ) {	
+			if ( partner_code.length != 10 ) {
+				$('.error-partner-code-type').html('<li>MST của công ty phải đúng 10 chữ số</li>');
+				$('.error-partner-code-type').show();
+			}		
+			else {
+				$('.error-partner-code-type').hide();
+				checkPartnerCode(<?= $infoData['id'];?>);
+			}
+		}
+		else if ( partner_type == 2 || partner_type == 3 ) {
+			if ( partner_code.length < 10 || partner_code.length > 14 ) {
+				$('.error-partner-code-type').html('<li>MST của CN/VPDD phải từ 10 đến 14 chữ số</li>');
+				$('.error-partner-code-type').show();
+			}	
+			else {
+				$('.error-partner-code-type').hide();
+				checkPartnerCode(<?= $infoData['id'];?>);
+			}
+		}
+		else if ( partner_type == 5 ) {
+			if ( partner_code.length != 16 ) {
+				$('.error-partner-code-type').html('<li>MST của doanh nghiệp nước ngoài phải đúng 16 chữ số</li>');
+				$('.error-partner-code-type').show();
+			}	
+			else {
+				$('.error-partner-code-type').hide();
+				checkPartnerCode(<?= $infoData['id'];?>);
+			}
+		}
+		
+	});
+});
+
+
+</script>

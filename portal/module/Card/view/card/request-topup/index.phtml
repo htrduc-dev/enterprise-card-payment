@@ -1,0 +1,94 @@
+<div class="card shadow mb-3">
+    <div class="card-header">
+
+        <div class="row">
+            <div class="col-sm align-self-center">
+                <h6 class="m-0 font-weight-bold text-primary">Danh sách topup</h6>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <?= $this->paginationControl(
+            $this->aPaginator,
+            'Sliding',
+            'layout/paginator',
+            [
+                'route' => 'card/request-topup',
+                'options' => ['action' => 'index'],
+                'query' => $aFilter
+            ]
+        ); ?>
+
+        <div class="wrapper-scrollbar-top">
+            <div class="scrollbar-top"></div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered display nowrap" id="TableContainer" style="font-size: 0.75rem; width:100%; ">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width: 30px;">STT</th>
+                    <th class="text-center">Mã Topup</th>
+                    <th class="text-center">Tổng só tièn</th>
+                    <th class="text-center">Chiết khấu</th>
+                    <th class="text-center">Sau chiết khấu</th>
+                    <th class="text-center">Số lượng thẻ</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-center">Ngày tạo</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($this->aPaginator as $item) : ?>
+                    <tr>
+                        <td class="text-center">
+                            <?= ++$iOffset; ?>
+                        </td>
+                        <td class="text-center">
+                            <?= $this->escapeHtml($item['code']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?php
+                                echo number_format($item->topup_amount);
+                            ?>
+                        </td>
+                        <td class="text-center">
+                            <?= $this->escapeHtml($item['discount_prepaid_name']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?php
+                                echo number_format($item->payment_amount);
+                            ?>
+                        </td>
+                        <td class="text-center">
+                            <?php
+                                echo number_format($item->number_of_card);
+                            ?>
+                        </td>
+                        <td class="text-center">
+                            <?php
+                            if ($item->status == 1) {
+                                echo "Đã thanh toán";
+                            }
+                            else {
+                                echo "Chưa thanh toán";
+                            }
+                            ?>
+                        </td>
+                        <td class="text-center">
+                            <?php
+                                echo $this->CommonView()->viewDate($item->created_at);
+                            ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+</div>
+

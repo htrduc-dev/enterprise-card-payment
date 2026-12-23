@@ -1,0 +1,41 @@
+
+<?php if ( isset($infoData['child']) && count($infoData['child']) > 0 ) : ?>
+
+	<li>
+		<label>
+			<?php 
+				$sChecked = '';
+				if ( in_array($infoData['id'], $aRoleFunction) ) $sChecked = 'checked="checked"';
+			?>
+			<input type="checkbox" name="permissions[]" value="<?= $infoData['id']; ?>" <?= $sChecked; ?> /> 
+			<?= $infoData['name']; ?>
+		</label>
+		<ul>
+			<?php foreach ($infoData['child'] as $item): ?>
+			<?= 
+				$this->partial(
+					'account/permission/item', 
+					[
+						'infoData' => $item, 
+						'aRoleFunction' => $aRoleFunction
+					]
+				); 
+			?>
+			<?php endforeach; ?>
+		</ul>
+	</li>
+
+<?php else: ?>
+
+	<li>
+		<label>
+			<?php 
+				$sChecked = '';
+				if ( in_array($infoData['id'], $aRoleFunction) ) $sChecked = 'checked="checked"';
+			?>
+			<input type="checkbox" name="permissions[]" value="<?= $infoData['id']; ?>" <?= $sChecked; ?> /> 
+			<?= $infoData['name']; ?>
+		</label>
+	</li>
+
+<?php endif; ?>

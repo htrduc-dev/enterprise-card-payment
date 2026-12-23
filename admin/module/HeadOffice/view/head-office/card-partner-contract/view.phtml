@@ -1,0 +1,138 @@
+<div class="modal-header">
+	<h5 class="modal-title">Thông tin hợp đồng</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+
+<div class="modal-body">
+	<div class="table-responsive">
+		<table class="table">
+			<tbody>
+				<tr style="border-top: none;">
+					<td width="280" style="border-top: none;" class="font-italic">Tên khách hàng:</td>
+					<td style="border-top: none;">  
+						<?= $infoData->customer_name; ?>
+					</td>					
+				</tr>
+				<tr>
+					<td class="font-italic">Mã khách hàng:</td>
+					<td>  
+						<?= $infoData->customer_code; ?>
+					</td>				
+				</tr>
+				<tr>
+					<td class="font-italic">Mã số thuế:</td>
+					<td>  
+						<?= $infoData->tax_code; ?>
+					</td>				
+				</tr>
+				<tr>
+					<td class="font-italic">Địa chỉ:</td>
+					<td>  
+						<?= $infoData->address; ?>
+					</td>				
+				</tr>
+			
+				<tr>
+					<td class="font-italic">Loại thẻ:</td>
+					<td>  
+						<?php if ( $infoData['card_type'] == 0 ) : ?>
+							Thẻ trả sau
+						<?php elseif ( $infoData['card_type'] == 1 ) : ?>
+							Thẻ trả trước
+						<?php endif; ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Chính sách chiết khấu:</td>
+					<td>  
+						<?= $infoData->discount_name; ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Hạn mức:</td>
+					<td>  
+						<?= number_format($infoData->partner_limit); ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Số tiền ký quỹ:</td>
+					<td>  
+						<?= number_format($infoData->balance); ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Thời hạn thanh toán công nợ:</td>
+					<td>  
+						<?= $infoData->statement_payment_duedate; ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Số lượng thẻ vật lý được phát hành miễn phí:</td>
+					<td>  
+						<?= $infoData->physical_card_issued_free; ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Thời gian hiệu lực của HĐ:</td>
+					<td>  
+						<?php
+							echo $this->CommonView()->viewDate($infoData->date_start);
+						?>
+						<i class="fa fa-long-arrow-right"></i>
+						<?php
+							echo $this->CommonView()->viewDate($infoData->date_expire);
+						?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Mã HĐ CMS:</td>
+					<td>  
+						<?= $infoData->contract_code_cms; ?>
+					</td>				
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Mã HĐ Taxi card:</td>
+					<td>  
+						<?= $infoData->contract_code_taxi_card; ?>
+					</td>				
+				</tr>
+			
+				<tr>
+					<td colspan="4">
+						<h4 style="margin-top: 15px; margin-bottom: 0px;">
+							File đính kèm
+						</h4>
+					</td>					
+				</tr>
+				<tr>
+					<td colspan="2">
+						<?php
+							$aFilter = array(
+								'company_id' 	=> $infoData->company_id,
+								'object_id' 	=> $infoData->id,
+								'object_table' 	=> 'card_partner_contract',
+							);
+							echo $this->CommonView()->showAttachedFileV2($aFilter);			
+						?> 
+					</td>					
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div class="modal-footer modal-footer-uniform">
+	<button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+		<i class="fa fa-remove"></i> Đóng
+	</button>
+</div>

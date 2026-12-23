@@ -1,0 +1,199 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+            <!-- /.box-header -->
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="name" 
+								   value="<?= $this->escapeHtml($aFilter['name']); ?>" 
+								   class="form-control" placeholder="Tên...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="tax_code" 
+								   value="<?= $this->escapeHtml($aFilter['tax_code']); ?>" 
+								   class="form-control" placeholder="Mã số thuế...">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+
+                        <div class="col-sm-12 text-center">
+                            <button class="btn btn-primary" onClick="show()">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+
+                            <button class="btn btn-info" onClick="report()">
+                                <i class="fa fa-file-o"></i> Xuất file
+                            </button>
+                            <input type="hidden" name="act" value="1">
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner',
+                            'options' => ['action' => 'invoice'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Khách hàng</th>
+                                <th class="text-center">Mã số thuế</th>
+                                <th class="text-center">Địa chỉ</th>
+                                <th class="text-center">Công nợ</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                            <tr>
+                                <td class="text-center">
+                                    <?php
+                                        $iAccountId = $this->CurrentAccount()->id;
+                                        $sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+                                        echo ++$iOffset;
+                                        ?>
+                                </td>
+                                <td>
+                                    <?= $item->name; ?>
+                                </td>
+                                <td>
+                                    <?= $item->invoice_tax_code; ?>
+                                </td>
+                                <td>
+                                    <?= $item->invoice_address; ?>
+                                </td>
+
+                                <td align="right">
+                                    <?= number_format($item->partner_debt); ?>
+                                </td>
+
+                                <td class="text-center">
+                                    <a href="javascript:;" onClick="showUpdateInvoice('<?= $sTokenData; ?>') "
+                                        class="btn btn-circle btn-info btn-xs">
+                                        <i class="ti-pencil"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+                <!-- /.box-body -->
+
+                <div>
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner',
+                            'options' => ['action' => 'invoice'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-update-invoice">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+
+function showUpdateInvoice(token_data) {
+    $.ajax({
+        type: 'POST',
+        url: '/card-partner/update-invoice',
+        data: {
+            act: 'show',
+            token_data: token_data
+        },
+        dataType: 'html',
+        success: function(response) {
+            if (response == 'error' || response == -1) {
+                Swal.fire({
+                    icon: 'warning',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                $('#modal-update-invoice .modal-content').html(response);
+                $('#modal-update-invoice').modal({
+                    backdrop: 'static',
+                    keyboard: false
+                });
+            }
+        },
+        error: function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+</script>

@@ -1,0 +1,38 @@
+.scrollbar {
+    position: relative;
+    float: left;
+    max-height: 80vh;
+    width: 100%;
+    overflow-y: scroll;
+    overflow-x: scroll;
+    margin-bottom: 3px;
+    margin-top: 0px;
+    /*Firefox*/
+    scrollbar-color: #DDDDDD white;
+    scrollbar-width: none;
+}
+
+.scrollbar:hover {
+    /*Firefox*/
+    scrollbar-width: thin;
+}
+
+.scrollbar::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.scrollbar:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scrollbar::-webkit-scrollbar-thumb {
+    background-color: #DDDDDD;
+    visibility: hidden;
+}
+
+#parent4 {
+    position: sticky;
+    top: 0;
+    background-color: white;
+}

@@ -1,0 +1,120 @@
+<div class="modal-header">
+	<h5 class="modal-title">Xác nhận thẩm định</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+<div class="modal-body">
+	<form id="frmConfirmExpertise" class="form-horizontal" method="post">
+		
+		<div class="row">
+			<div class="col">
+				<p class="card-text">Đơn vị đề xuất:</p>
+			</div>
+			<div class="col">
+				<p class="card-text">
+					<?= $infoData->province_name; ?>	
+				</p>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col">
+				<p class="card-text">Người đề xuất:</p>
+			</div>
+			<div class="col">
+				<p class="card-text">
+					<?= $infoData->agency_name; ?>	
+				</p>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col">
+				<p class="card-text">Nội dung ghi chú:</p>
+			</div>
+			<div class="col">
+				<p class="card-text">
+					<?= $infoData->notes; ?>	
+				</p>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col">
+				<p class="card-text">Thời điểm cập nhật gần nhất:</p>
+			</div>
+			<div class="col">
+				<p class="card-text">
+					<?php
+						echo $this->CommonView()->viewDateTime($infoData->process_at);			
+					?>	
+				</p>
+			</div>
+		</div>
+
+		<br>
+
+		<div class="form-group row">
+			<label>Vui lòng ghi nội dung vào ô bên dưới:</label>
+			<textarea class="form-control" name="notes" rows="2" ></textarea>
+			<label id="modal-notes-error" class="error" style="display: none;">
+				Vui lòng nhập nội dung
+			</label>
+		</div>
+		
+		<input type="hidden" name="token_data" value="<?= $sTokenData; ?>">
+		<input type="hidden" name="status" value="0">
+		<input type="hidden" name="act" value="update">
+		
+	</form>
+</div>
+
+<div class="modal-footer modal-footer-uniform">
+	<button type="button" class="btn btn-primary" onClick="confirmExpertise(1)">
+		<i class="ti-check-box"></i> Xác nhận thẩm định
+	</button>				
+	<button type="button" class="btn btn-danger float-right" onClick="confirmExpertise(2)">
+		<i class="ti-close"></i> Từ chối thẩm định
+	</button>
+</div>
+
+<script type="text/javascript">
+function confirmExpertise(status)
+{	
+	var notes = $('#frmConfirmExpertise textarea[name="notes"]').val();
+	
+	notes = $.trim(notes);
+	if ( notes == '' ) {		
+		$('#modal-notes-error').show();
+		return false;
+	}
+	else {
+		$('#modal-notes-error').hide();
+	}
+	
+	$('#frmConfirmExpertise input[name="status"]').val(status);
+	$.ajax({
+		type: "POST",
+		cache: false,
+		url: '/head-office/card-prepaid/confirm-expertise',
+		data: $('#frmConfirmExpertise').serialize()
+	})
+	.done(function( data ) {
+	
+		if (data == -1) {
+			Swal.fire({				
+				icon: 'warning!',
+				text: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		} 
+		else {
+			Swal.fire(
+				'Đã cập nhật!',
+				'Cập nhật thành công',
+				'success'
+			).then(() => {
+				location.reload();
+			});
+		}
+	});
+	
+}
+</script>

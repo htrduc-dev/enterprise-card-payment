@@ -1,0 +1,115 @@
+<?php
+$sUrl             = $this->sUrl;
+$iOffset          = $this->iOffset;
+$iTotal           = $this->iTotal;
+$iLimit           = $this->iLimit;
+$iPage            = $this->iPage;
+
+$iTotalPaginations = ceil($iTotal / $iLimit);
+
+if ($iPage >= 7) {
+    $iStartLoop = $iPage - 3;
+    if ($iTotalPaginations > $iPage + 3)
+        $iEndLoop = $iPage + 3;
+    else if ($iPage <= $iTotalPaginations && $iPage > $iTotalPaginations - 6) {
+        $iStartLoop = $iTotalPaginations - 6;
+        $iEndLoop = $iTotalPaginations;
+    } else {
+        $iEndLoop = $iTotalPaginations;
+    }
+} else {
+    $iStartLoop = 1;
+    if ($iTotalPaginations > 7) {
+        $iEndLoop = 7;
+    } else {
+        $iEndLoop = $iTotalPaginations;
+    }
+}
+
+$sRequestUri = '';
+if (isset($this->aRequestUri) && is_array($this->aRequestUri)) {
+    /*
+    foreach ($this->aRequestUri as $key => $value) {
+        if($key == 'request_from_app' || $key == 'request_status'){
+            foreach ($value as $subValue){
+                $sRequestUri = $sRequestUri .'&'. $key .'[]='. $subValue;
+            }
+        }
+        else {
+            if ( !empty($sRequestUri) ) {
+                $sRequestUri = $sRequestUri .'&'. $key .'='. $value;
+            }
+            else {
+                $sRequestUri = $key .'='. $value;
+            }
+        }
+    }
+	*/
+    $sRequestUri = http_build_query($this->aRequestUri);
+}
+?>
+
+<?php if ($iTotalPaginations > 0) : ?>
+<div class="row">
+    <div class="col-sm-12 col-md-6">
+        <div class=" dataTables_length">
+            <label>
+                <?php
+                    echo $this->partial(
+                        'layout/select.phtml',
+                        array(
+                            'name' => 'select-limit',
+                            'id' => 'select-limit1',
+                            'class' => 'form-control form-control-sm pagination-option',
+                            'selected' => $iLimit,
+                            'aData' => $this->CommonView()->optionPaging()
+                        )
+                    );
+                    ?>
+            </label>
+        </div>
+        <div class="dataTables_info">
+            Hiển thị <?= $iOffset + 1; ?> -
+            <?= ($iOffset + $iLimit) < $iTotal ? $iOffset + $iLimit : $iTotal; ?>
+            của <?= $iTotal; ?> kết quả
+        </div>
+    </div>
+
+    <div class="col-sm-12 col-md-6">
+        <div class="dataTables_paginate paging_simple_numbers" style="text-align: right; float: right;">
+            <ol class="pagination" style="margin-bottom: 0;">
+
+                <?php for ($i = $iStartLoop; $i <= $iEndLoop; $i++) : ?>
+                <?php if ($iPage != $i) : ?>
+                <li class="paginate_button page-item">
+                    <?php
+                                $sUrl = $this->sUrl;
+                                if (!empty($sRequestUri)) {
+                                    $sUrl = $sUrl . '?page=' . $i . '&' . $sRequestUri;
+                                } else {
+                                    $sUrl = $sUrl . '?page=' . $i;
+                                }
+                                ?>
+                    <a href="<?= $sUrl; ?>"> <?= $i; ?></a>
+                </li>
+                <?php else : ?>
+                <li class="paginate_button active">
+                    <a href="javascript:;"><?= $iPage ?></a>
+                </li>
+                <?php endif; ?>
+                <?php endfor; ?>
+
+            </ol>
+        </div>
+    </div>
+
+</div>
+<?php endif; ?>
+<script>
+$(".pagination-option").change(function() {
+    var limit = $(this).val()
+    $("#frmSearch input[name='pagination_limit']").val(limit);
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+});
+</script>

@@ -1,0 +1,176 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">Thêm thông tin</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form method="POST" >
+					
+					<?php if ($sError) : ?>
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3"></label>
+						<div class="col-md-7">
+							<h4 class="text-danger">
+								<?= $sError; ?>
+							</h4>
+						</div>
+					</div>
+					<?php endif; ?>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Họ tên:
+						</label>
+						<div class="col-md-7">
+							<?php 
+								echo $this->formElement($oForm->get('fullname')); 
+								echo $this->formElementErrors($oForm->get('fullname'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Tên đăng nhập:
+						</label>
+						<div class="col-md-7">
+							<input type="text" readonly class="form-control-plaintext" id="staticEmail" value="<?= $infoData->username; ?>"> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số điện thoại:
+						</label>
+						<div class="col-md-7">
+							<?php 
+								echo $this->formElement($oForm->get('phone')); 
+								echo $this->formElementErrors($oForm->get('phone'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Email:
+						</label>
+						<div class="col-md-7">
+							<?php 
+								echo $this->formElement($oForm->get('email')); 
+								echo $this->formElementErrors($oForm->get('email'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Vai trò:
+						</label>
+						<div class="col-md-7">
+							<?php 
+								echo $this->formElement($oForm->get('role_id')); 
+								echo $this->formElementErrors($oForm->get('role_id'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Trạng thái:
+						</label>
+						<div class="col-md-7">
+							<?php 
+								echo $this->formElement($oForm->get('status')); 
+								echo $this->formElementErrors($oForm->get('status'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Phân quyền tỉnh thành:
+						</label>
+						<div class="col-md-7">
+							<div class="card" style="margin-bottom: 0px !important;">
+								<div class="card-body" style="max-height: 250px; overflow-y: auto; position: relative;">
+									<div class="checkbox">
+										<input type="checkbox" id="Checkbox-province-all">
+										<label for="Checkbox-province-all">
+											-- Chọn tất cả --
+										</label>
+									</div>
+									<?php 
+									$aSelected = array();
+									if ( !empty($infoData['province_list']) ) {
+										$aSelected = explode(",", $infoData['province_list']);
+									}                   
+									?>
+									<?php foreach ($optionProvince as $id => $name) :?>
+									<div class="checkbox">
+										<?php 
+										   $sChecked = '';
+										   if ( in_array($id, $aSelected)  ) {
+											   $sChecked = 'checked="checked"';
+										   }
+										?>
+										<input type="checkbox" id="Checkbox-province-<?= $id;?>" 
+											   name="province[]" value="<?= $id; ?>" <?= $sChecked; ?> >
+										<label for="Checkbox-province-<?= $id;?>">
+											<?= $name;?>
+										</label>
+									</div>
+									<?php endforeach; ?>	
+									
+				  				</div>
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Ghi chú:
+						</label>
+						<div class="col-md-7">
+							<?php 
+								echo $this->formElement($oForm->get('note')); 
+								echo $this->formElementErrors($oForm->get('note'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+					
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("#Checkbox-province-all").click(function(){
+		var th_checked = this.checked;
+		if ( th_checked ) {
+			$('div.checkbox input[type=checkbox]').prop('checked', true);
+	  	} 
+		else {
+		  	$('div.checkbox input[type=checkbox]').prop('checked', false);
+	  	}       
+	});
+});
+</script>

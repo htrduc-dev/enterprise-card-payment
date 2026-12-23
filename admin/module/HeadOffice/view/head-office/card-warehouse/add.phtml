@@ -1,0 +1,136 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+
+            <div class="box-header">
+                <h4 class="box-title">
+                    <?php
+                        echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body">
+                <form id="frmUpdateData" method="post">
+                    <?php if ( !empty($sErrorMessage) ) : ?>
+                        <div class="form-group row" >
+                            <label class="col-form-label text-right col-md-3">
+                                &nbsp;
+                            </label>
+                            <div class="col-md-9">
+                                <p class="text-danger">
+                                    <strong><?= $sErrorMessage; ?></strong>
+                                </p>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="form-group row" >
+                        <label class="col-form-label text-right col-md-3">
+                            <span class="text-danger">*</span> Tên lô thẻ:
+                        </label>
+                        <div class="col-md-7">
+                            <?= $this->formElement($oForm->get('name')); ?>
+                            <?= $this->formElementErrors($oForm->get('name'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-form-label text-right col-md-3">
+                            <span class="text-danger">*</span> Mã lô thẻ:
+                        </label>
+                        <div class="col-md-7">
+                            <?= $this->formElement($oForm->get('code')); ?>
+                            <?= $this->formElementErrors($oForm->get('code'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-form-label text-right col-md-3">
+                            Loại thẻ:
+                        </label>
+                        <div class="col-md-7">
+                            <?= $this->formElement($oForm->get('card_gift')); ?>
+                            <?= $this->formElementErrors($oForm->get('card_gift'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-form-label text-right col-md-3">
+                            <span class="text-danger">*</span> Số lượng:
+                        </label>
+                        <div class="col-md-7">
+                            <?= $this->formElement($oForm->get('number_of_card')); ?>
+                            <?= $this->formElementErrors($oForm->get('number_of_card'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-group row">
+                        <label class="col-form-label text-right col-md-3">
+                            Ghi chú:
+                        </label>
+                        <div class="col-md-7">
+                            <?= $this->formElement($oForm->get('note')); ?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="text-center col-md-12">
+                            <button type="submit" class="btn btn-info w-120">
+                                <i class="ti-save-alt"></i> Lưu
+                            </button>
+                            <?= $this->formElement($oForm->get('csrf')); ?>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <!-- /.box-body -->
+
+        </div>
+        <!-- /.box -->
+    </div>
+    <!-- ./col -->
+</div>
+
+
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+
+<script type="text/javascript">
+
+    $(document).ready(function() {
+
+        $("#frmUpdateData .inputmask").inputmask({
+            alias: 'decimal',
+            groupSeparator: ','
+        });
+
+        $( "#input-airtime-money" ).keyup( function() {
+            updateDeposit();
+        });
+
+        $( "#input-discount" ).keyup( function() {
+            updateDeposit();
+        });
+
+    });
+
+    function updateDeposit()
+    {
+        var airtime_money 	= $("#input-airtime-money").val();
+        var discount 		= $("#input-discount").val();
+
+        console.log('1 - ' + airtime_money);
+        //airtime_money = parseFloat(airtime_money);
+        airtime_money = airtime_money.replace(/,/g, "");
+        console.log('2 - ' + airtime_money);
+
+        //alert(airtime_money);
+
+        var deposit_money = airtime_money - (airtime_money * discount / 100);
+        $("#input-deposit-money").val(deposit_money);
+    }
+</script>

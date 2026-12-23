@@ -1,0 +1,58 @@
+@page { size 500px 424px; margin: 0}
+body {
+    background-color: #E4E6E9;
+    min-height: 100%;
+    padding-bottom: 0;
+    font-family: 'Roboto-Condensed';
+    font-size: 13px;
+    color: #393939;
+    line-height: 1.5;
+}
+/* CSS Document */
+@font-face {
+    font-family: Roboto-Condensed;
+    src:url('../fonts/Roboto-Condensed_0.ttf');
+}
+@font-face {
+    font-family: RobotoCondensed-Bold;
+    src:url('../fonts/RobotoCondensed-Bold.ttf');
+}
+
+@media print {
+    body {
+        -webkit-print-color-adjust: exact !important;   /* Chrome, Safari */
+        color-adjust: exact !important; /*Firefox*/
+    }
+}
+.boxdata{float:left;width:100%;margin-top: 20px;display: block}
+.tbl-voucher{width: 30%;float:left;text-align: center;position: relative;padding: 10px; border-bottom: 1px dashed #000;border-right: 1px dashed #000;}
+.tbl-voucher>img{width: 100%;height: auto;margin: 0;padding: 0}
+.tbl-voucher .voucherInfo{float: left;margin-top: -72px;width: 100%;margin-left: 26px}
+.voucherInfo .QRCode{float: left;margin-left: -20px;width:28%}
+.voucherInfo .voucherData{
+	float: left;
+	width:66%;
+	line-height: 20px;
+	font-size: 10px;
+	font-weight:400;
+	padding-left: 10px;
+	text-align: left;
+	color: #000000 !important;
+}
+.voucherInfo>.QRCode>img{width: 50px;height: 50px;}
+.tbl-voucher .price {
+    font-size: 20px;
+    font-weight: bold;
+    /* color: #ee1c25 !important; */
+	color: #F90206 !important;
+    font-family: RobotoCondensed-Bold;
+    padding-left: 0;
+    /* display: block; */
+    letter-spacing: 0px;
+}
+.tbl-voucher .price span{
+    font-size: 13px;
+}
+.date {
+    margin-top: 6px;
+}

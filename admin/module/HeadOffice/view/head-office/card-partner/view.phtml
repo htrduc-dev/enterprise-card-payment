@@ -1,0 +1,207 @@
+<div class="modal-header">
+	<h5 class="modal-title">Thông tin khách hàng</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+
+<div class="modal-body">
+	<div class="table-responsive">
+		<table class="table">
+			<tbody>
+				<tr style="border-top: none;">
+					<td width="250" style="border-top: none;" class="font-italic">Tên khách hàng:</td>
+					<td style="border-top: none;">  
+						<?= $infoData->name; ?>
+					</td>
+					<td width="250" style="border-top: none;" class="font-italic">Địa chỉ ĐKKD:</td>
+					<td style="border-top: none;">
+						<?= $infoData->address; ?>
+					</td>
+				</tr>
+				<tr>
+					<td class="font-italic">Phân loại khách hàng:</td>
+					<td>  
+						<?php 
+							if ( isset($optionPartnerType[$infoData->partner_type]) ) {
+								echo $optionPartnerType[$infoData->partner_type];
+							}
+						?>
+						-
+						<?php 
+							if ( isset($optionPartnerGroup[$infoData->vip_type]) ) {
+								echo $optionPartnerGroup[$infoData->vip_type];
+							}
+						?>
+					</td>
+					<td class="font-italic">Địa chỉ xuất hóa đơn:</td>
+					<td>  						
+						<?= $infoData->invoice_address; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Mã khách hàng:</td>
+					<td>  
+						<?= $infoData->customer_code; ?>
+					</td>
+					
+					<?php if ($infoData->partner_type == 1) : ?>
+					<td class="font-italic">CMND:</td>
+					<td>
+						<?= $infoData->partner_cmt; ?>
+					</td>
+					<?php else: ?>
+					<td class="font-italic">Mã số thuế:</td>
+					<td>  
+						<?= $infoData->tax_code; ?>
+					</td>
+					<?php endif; ?>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Điện thoại:</td>
+					<td>  
+						<?= $infoData->tel; ?>
+					</td>
+					
+					<td class="font-italic">
+						<?php if ($infoData->partner_type == 1) : ?>
+							Email cá nhân
+						<?php else: ?>
+							Email doanh nghiệp
+						<?php endif; ?>
+					</td>
+					<td>  
+						<?= $infoData->email; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Người đại diện pháp luật:</td>
+					<td>   
+						<?= $infoData->representative_man; ?>
+					</td>
+					<td class="font-italic">Lĩnh vực kinh doanh:</td>
+					<td>   
+						<?= $infoData->business_areas; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Qui mô DN theo số lao động:</td>
+					<td>   
+						<?= $infoData->partner_scale; ?>
+					</td>
+					<td class="font-italic">Thông tin người liên hệ (họ tên):</td>
+					<td>   
+						<?= $infoData->contact_name; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">SĐT người liên hệ:</td>
+					<td>   
+						<?= $infoData->contact_phone; ?>
+					</td>
+					<td class="font-italic">Email người liên hệ:</td>
+					<td>   
+						<?= $infoData->contact_email; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Địa chỉ thư tín người liên hệ:</td>
+					<td>   
+						<?= $infoData->contact_mail; ?>
+					</td>
+					<td class="font-italic">Tài khoản ngân hàng doanh nghiệp:</td>
+					<td>   
+						<?= $infoData->bank_account; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Nhân viên khai báo:</td>
+					<td>   
+						<?= $infoData->agn_creator; ?>
+					</td>
+					<td class="font-italic">Nhân viên CSKH:</td>
+					<td>   
+						<?= $infoData->agn_followup; ?>
+					</td>
+				</tr>
+				
+				<tr>
+					<td class="font-italic">Tên đăng nhập</td>
+					<td colspan="3">  						
+						<?= $infoData->partner_username; ?>
+					</td>
+				</tr>
+				
+				
+				<!-- Dữ liệu Oracle -->
+				<tr>
+					<td colspan="4">
+						<h4 style="margin-top: 15px; margin-bottom: 0px;">
+							Dữ liệu Oracle & CMS
+						</h4>
+					</td>					
+				</tr>
+				<tr>
+					<td class="font-italic">Mã khách hàng (Oracle):</td>
+					<td>  						
+						<?= $infoData->orc_code; ?>
+					</td>
+					<td class="font-italic">Mã PO (Oracle): </td>
+					<td>  						
+						<?= $infoData->orc_po_code; ?>
+					</td>
+				</tr>	
+				<tr>
+					<td class="font-italic">Mã nhân viên kinh doanh (Oracle):</td>
+					<td>  						
+						<?= $infoData->orc_sale_code; ?>
+					</td>
+					<td class="font-italic">Mã đơn vị kinh doanh: </td>
+					<td>  						
+						<?= $infoData->orc_business_unit; ?>
+					</td>
+				</tr>
+				<tr>
+					<td class="font-italic">Mã khách hàng (CMS):</td>
+					<td>  						
+						<?= $infoData->cms_customer_code; ?>
+					</td>
+				</tr>	
+			
+				
+				<tr>
+					<td colspan="4">
+						<h4 style="margin-top: 15px; margin-bottom: 0px;">
+							File upload
+						</h4>
+					</td>					
+				</tr>
+				<tr>
+					<td colspan="4">
+						<?php
+							$aFilter = array(
+								'company_id' 	=> $infoData->company_id,
+								'object_id' 	=> $infoData->id,
+								'object_table' 	=> 'card_partner',
+							);
+							echo $this->CommonView()->showAttachedFileV2($aFilter);			
+						?> 
+					</td>					
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div class="modal-footer modal-footer-uniform">
+	<button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+		<i class="fa fa-remove"></i> Đóng
+	</button>
+</div>

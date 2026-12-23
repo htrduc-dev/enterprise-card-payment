@@ -1,0 +1,141 @@
+<style>
+	.anchor [type="checkbox"]:not(:checked), .anchor [type="checkbox"]:checked {
+    	position: inherit;
+    	left: 5px;
+    	opacity: inherit;
+	}
+</style>
+
+
+<div class="row">
+	<div class="col-12">
+		
+		<form method="post" id="frmPermission">
+			
+			<div class="box">
+				<div class="box-header with-border">
+					<h4 class="box-title">Phân quyền</h4>
+				</div>				
+				<div class="box-body">
+					<div class="form-group row">						
+						<div class="col-sm-12 col-md-4">
+							<?= $this->flashMessenger()->render('error', ['alert', 'alert-warning']); ?>
+							<?= $this->flashMessenger()->render('success', ['alert', 'alert-success']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="col-sm-12 col-md-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'role_id',
+									'id' => 'role_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Nhóm --',
+									'selected' => $iRoleId,
+									'aData' => $optionRole
+								)
+							);
+							?>
+						</div>
+					</div>
+					
+					<hr>
+					
+					<div class="anchor">
+						<ul>
+							<?php foreach ($this->aResult as $item) :?>
+							
+    						<?= 
+    							$this->partial('account/permission/item', [
+    								'infoData' => $item, 
+    								'aRoleFunction' => $aRoleFunction
+    							]); 
+    						?>
+
+							<?php endforeach; ?>
+						</ul>
+					</div>
+
+
+				</div>
+				<div class="box-footer">
+					<div class="text-center">
+						<button type="submit" class="btn btn-rounded btn-primary btn-outline">
+							<i class="ti-save-alt"></i> Lưu
+						</button>						
+					</div>
+				</div>
+			</div>
+			
+		</form>
+		
+	</div>
+</div>
+
+<script src="/js/jquery.deepcheckbox.js"></script>
+
+<script>
+$(document).ready(function() {
+	/*
+	$('.anchor').deepcheckbox();
+	*/
+	
+	/*
+	$('body').on('click', 'input[type="checkbox"]', function(){
+        $this = $(this)
+        var flag = true
+        $.each($this.closest('ul').find('input'), function(){
+
+            if ($(this).prop('checked') == false){
+                flag = false}
+        });
+
+        if(flag){
+            $this.closest('ul').closest('li').find('input').first().prop('checked', true);
+
+            if ($this.closest('ul').closest('li').closest('ul').closest('li').length > 0){ 
+                document.aa = $this.closest('ul').closest('li').closest('ul').closest('li').find('ul input')
+                $.each( $this.closest('ul').closest('li').closest('ul').closest('li').find('ul input'), function(){
+                    if ($(this).prop('checked') == false){
+                        flag = false}
+                });
+				
+                if(flag) {
+					$this.closest('ul').closest('li').closest('ul').closest('li').find('input').first().prop('checked', true);}
+        	}
+		}
+      	else{
+			parents = $this.parents('ul li');
+			parents.splice(0,1);
+
+			for (var i = 0; i < parents.length; i++) {
+				$this = $(parents[i]);
+
+				$this.find('label').first().find('input').prop('checked', false);
+			};
+    	}
+    });
+	*/
+	
+	$('input[type=checkbox]').change(function() {
+		if ( this.checked ) {
+			$(this).closest('label').siblings().find(':checkbox').prop('checked', true);
+			$(this).parents('ul').siblings().find(':checkbox').prop('checked', true);			
+		} 
+		else {
+			$(this).closest('label').siblings().find(':checkbox').prop('checked', false);
+		}
+	});
+	
+	
+	$( "#role_id" ).change(function() {
+		var role_id = $(this).val();
+  		location.href = '/account/permission?role_id=' + role_id;
+	});
+});
+	
+</script>

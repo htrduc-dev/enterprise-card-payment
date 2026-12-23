@@ -1,0 +1,38 @@
+<?php if ( isset($menu['child']) ): ?>
+
+	<li class="treeview">
+		<a href="<?= $menu['url']; ?>">
+			<?php if ( !empty($menu['menu_icon']) ) : ?>
+			<i class="<?= $menu['menu_icon']; ?>"></i>
+			<?php endif; ?>
+			<span><?= $menu['name']; ?></span>
+			<span class="pull-right-container">
+	  			<i class="fa fa-angle-right pull-right"></i>
+			</span>
+		</a>
+		<ul class="treeview-menu">
+			<?php 
+				foreach ( $menu['child'] as $child ) {
+				   echo $this->partial(
+					   'layout/sub-menu.phtml',
+					   array(
+						   'menu' => $child,
+					   )
+				   ); 
+			   }
+			?>			
+		</ul>
+	</li> 
+
+<?php else: ?>
+
+	<li>
+		<a href="<?= $menu['url']; ?>">
+			<?php if ( !empty($menu['menu_icon']) ) : ?>
+			<i class="<?= $menu['menu_icon']; ?>"></i>
+			<?php endif; ?>
+			<span><?= $menu['name']; ?></span>
+		</a>
+	</li>
+
+<?php endif; ?>

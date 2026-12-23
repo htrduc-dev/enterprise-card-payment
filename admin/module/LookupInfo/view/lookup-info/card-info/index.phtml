@@ -1,0 +1,314 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="card_number" 
+								   value="<?= $this->escapeHtml($aFilter['card_number']); ?>"
+                                   class="form-control" placeholder="Số thẻ (6 số cuối)...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="card_name" 
+								   value="<?= $this->escapeHtml($aFilter['card_name']); ?>"
+                                   class="form-control" placeholder="Tên trên thẻ...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="mobile" 
+								   value="<?= $this->escapeHtml($aFilter['mobile']); ?>" 
+								   class="form-control" placeholder="SĐT thẻ...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+
+            <div class="box-body table-responsive" style="padding-top: 0px;">
+                <!--
+				<table id="tableFixedColumns" class="table table-hover table-striped display nowrap">
+					<thead>
+						<tr>
+							<th class="text-center">STT</th>
+							<th class="text-center">Số hợp đồng</th>
+							<th class="text-center">Đơn vị phát hành</th>
+							<th class="text-center">Số thẻ</th>
+							<th class="text-center">Tên trên thẻ</th>
+							<th class="text-center">SĐT</th>
+							<th class="text-center">Tên đối tác</th>
+							<th class="text-center">Trạng thái</th>
+							<th class="text-center">Loại thẻ</th>	
+							<th class="text-center">HM tháng</th>
+							<th class="text-center">HM ngày</th>
+							<th class="text-center">HM khả dụng</th>
+							<th class="text-center">NV quản lý</th>
+						</tr>
+					</thead>
+        			<tbody>
+						<?php foreach ($this->oPaginator as $item) : ?>
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+							<td class="text-center">
+								<?php if ($item->card_type == 1) : ?>
+									<?= $item->contract_code_prepaid; ?>			
+								<?php else : ?>				
+									<?= $item->contract_code_postpaid; ?>
+								<?php endif; ?>						
+							</td>	
+							<td>
+								<?php
+								if (isset($optionProvince[$item->province_id])) {
+									echo $optionProvince[$item->province_id];
+								}
+								?>
+							</td>	
+							<td>									
+								<?php
+								echo $this->CardView()->showCardNumber($item->card_token);
+								?>
+							</td>
+							<td>
+								<?= $item->card_name; ?>
+							</td>
+							<td>
+								<?= $item->mobile; ?>
+							</td>
+							<td>
+								<?= $item->card_partner_name; ?>                
+							</td>
+							<td class="text-center">
+								<?php if ($item->active_status == 1) : ?>
+									<?php
+									if ($item->unblock_status == 0) {
+										echo "Locked";
+									} elseif ($item->unblock_status == 1) {
+										echo "Normal";
+									} elseif ($item->unblock_status == 2) {
+										echo "Closed";
+									} elseif ($item->unblock_status == 3) {
+										echo "Expired";
+									}
+									?>		
+								<?php else : ?>				
+									<span class="text-danger">Inactive</span>
+								<?php endif; ?>
+							</td>
+							<td class="text-center">
+								<?php if ($item->card_type == 1) : ?>
+									Trả trước			
+								<?php else : ?>				
+									Trả sau
+								<?php endif; ?>						
+							</td>					
+							<td class="text-right">
+								<?= number_format($item->card_limit); ?>
+							</td>
+							<td class="text-right">
+								<?= number_format($item->card_limit_day); ?>
+							</td>
+							<td class="text-right">
+								<?php
+								if ($item->card_type == 0) {
+									$aFilter = array(
+										'company_id' => $item->company_id,
+										'card_id' => $item->id,
+									);
+									$iData = $this->CardView()->getAvailabilityLimit($aFilter);
+									echo number_format($iData);
+								}
+								?>
+							</td>
+							<td>
+								<?= $item->agency_fullname; ?>
+							</td>
+						</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				-->
+
+                <?php foreach ($this->oPaginator as $item) : ?>
+                <table class="table table-bordered display nowrap">
+                    <tr>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Số hợp đồng
+                        </td>
+                        <td>
+                            <?php if ($item->card_type == 1) : ?>
+                            <?= $item->contract_code_prepaid; ?>
+                            <?php else : ?>
+                            <?= $item->contract_code_postpaid; ?>
+                            <?php endif; ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Đơn vị phát hành
+                        </td>
+                        <td>
+                            <?php
+								if (isset($optionProvince[$item->province_id])) {
+									echo $optionProvince[$item->province_id];
+								}
+								?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Số thẻ
+                        </td>
+                        <td>
+                            <?php
+								echo $this->CardView()->showCardNumber($item->card_token);
+								?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Tên trên thẻ
+                        </td>
+                        <td>
+                            <?= $item->card_name; ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            SĐT
+                        </td>
+                        <td>
+                            <?= $item->mobile; ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Tên đối tác
+                        </td>
+                        <td>
+                            <?= $item->card_partner_name; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Trạng thái
+                        </td>
+                        <td>
+                            <?php if ($item->active_status == 1) : ?>
+                            <?php
+									if ($item->unblock_status == 0) {
+										echo "Locked";
+									} elseif ($item->unblock_status == 1) {
+										echo "Normal";
+									} elseif ($item->unblock_status == 2) {
+										echo "Closed";
+									} elseif ($item->unblock_status == 3) {
+										echo "Expired";
+									}
+									?>
+                            <?php else : ?>
+                            <span class="text-danger">Inactive</span>
+                            <?php endif; ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Loại thẻ
+                        </td>
+                        <td>
+                            <?php if ($item->card_type == 1) : ?>
+                            Trả trước
+                            <?php else : ?>
+                            Trả sau
+                            <?php endif; ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            NV quản lý
+                        </td>
+                        <td>
+                            <?= $item->agency_fullname; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            HM tháng
+                        </td>
+                        <td>
+                            <?= number_format($item->card_limit); ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            HM ngày
+                        </td>
+                        <td>
+                            <?= number_format($item->card_limit_day); ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            HM khả dụng
+                        </td>
+                        <td>
+                            <?php
+								if ($item->card_type == 0) {
+									$aFilter = array(
+										'company_id' => $item->company_id,
+										'card_id' => $item->id,
+									);
+									$iData = $this->CardView()->getAvailabilityLimit($aFilter);
+									echo number_format($iData);
+								}
+								?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Ngày phát hành
+                        </td>
+                        <td>
+                            <?php echo $this->CommonView()->viewDate($item['issued_date']); ?>
+                        </td>
+                        <td style="background-color: rgba(0, 0, 0, 0.05);">
+                            Ngày hết hạn
+                        </td>
+                        <td colspan="3">
+                            <?php echo $this->CommonView()->viewDate($item['expiry_date']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6">
+                            Ghi chú: <?= $item->notes; ?>
+                        </td>
+                    </tr>
+                </table>
+                <br>
+                <?php endforeach; ?>
+
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+<script src="/assets/vendor_components/datatable/datatables.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $('#tableFixedColumns').DataTable({
+        'dataSrc': "",
+        'paging': false,
+        'lengthChange': false,
+        'searching': false,
+        'ordering': false,
+        'info': false,
+        'autoWidth': false,
+
+    });
+});
+</script>

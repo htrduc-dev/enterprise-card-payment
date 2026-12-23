@@ -1,0 +1,437 @@
+<link href="/css/card.css" media="screen" rel="stylesheet" type="text/css">
+
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+    $(function() {
+        $("#from-date").datepicker({
+            dateFormat: 'dd-mm-yy'
+        });
+        $("#to-date").datepicker({
+            dateFormat: 'dd-mm-yy'
+        });
+
+    });
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                    <div class="box-tools pull-right">
+                        <a href="/card/prepaid/add" class="btn btn-info btn-sm">
+                            <i class="fa fa-plus"></i> Thêm
+                        </a>
+                    </div>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>" class="form-control" placeholder="Số thẻ (6 số cuối)......">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="card_name" value="<?= $this->escapeHtml($aFilter['card_name']); ?>" class="form-control" placeholder="Tên trên thẻ...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="customer_code" value="<?= $this->escapeHtml($aFilter['customer_code']); ?>" class="form-control" placeholder="Mã khách hàng...">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_partner_id',
+                                    'id' => 'frmsearch_card_partner_id',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm khách hàng --',
+                                    'selected' => $aFilter['card_partner_id'],
+                                    'aData' => $optionPartner
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'source',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Phát hành từ --',
+                                    'selected' => $aFilter['source'],
+                                    'aData' => $optionSource
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="contract_code" value="<?= $this->escapeHtml($aFilter['contract_code']); ?>" class="form-control" placeholder="Mã hợp đồng...">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_batch_id',
+                                    'id' => 'select_search_card_batch_id',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm lô thẻ --',
+                                    'selected' => $aFilter['card_batch_id'],
+                                    'aData' => $optionBatch
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_class',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Phân hệ thẻ --',
+                                    'selected' => $aFilter['card_class'],
+                                    'aData' => $optionCardClass
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'active_status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái --',
+                                    'selected' => $aFilter['active_status'],
+                                    'aData' => $optionStatus
+                                )
+                            );
+                            ?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <div class="input-group date">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>" class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon" style="border-radius: 0;">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>" class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                                <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->oPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card/prepaid',
+                            //'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+                <table class="table table-bordered table-hover table-striped">
+                    <tr>
+                        <th class="text-center">STT</th>
+                        <th class="text-center">Số thẻ</th>
+                        <th class="text-center">Tên trên thẻ</th>
+                        <th class="text-center">Tên khách hàng</th>
+                        <th class="text-center">Số dư</th>
+                        <th class="text-center">Ngày phát hành</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                    <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?php
+                                $iAccountId = $this->CurrentAccount()->id;
+                                $sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+                                echo ++$iOffset;
+                                ?>
+                            </td>
+                            <td>
+                                <?= $item->card_number; ?>
+                            </td>
+                            <td>
+                                <?= $item->card_name; ?>
+                            </td>
+                            <td>
+                                <?= $item->customer_name; ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->balance); ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if (isset($optionStatus[$item->active_status])) : ?>
+                                    <?php echo $optionStatus[$item->active_status]; ?>
+                                <?php endif; ?>
+                                <br>
+                                <?php if ($item->unblock_status == 1) : ?>
+                                    <span class="text-success">Đang mở</span>
+                                <?php else : ?>
+                                    <span class="text-danger">Đang khóa</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($item->active_status == 1) : ?>
+                                    <a href="javascript:;" class="badge badge-primary" onClick="showFrmPrinter('<?= $sTokenData; ?>')">
+                                        In thẻ
+                                    </a>
+
+                                    <a href="javascript:;" class="badge badge-info" onClick="showFrmUpdatePin('<?= $sTokenData; ?>')">
+                                        Đổi Pin
+                                    </a>
+                                    <?php if ($item->unblock_status == 1) : ?>
+                                        <a href="javascript:;" class="badge badge-danger" onClick="lockCard('<?= $sTokenData; ?>')">
+                                            Khóa thẻ
+                                        </a>
+                                    <?php else : ?>
+                                        <a href="javascript:;" class="badge badge-success" onClick="openCard('<?= $sTokenData; ?>')">
+                                            Mở thẻ
+                                        </a>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+
+                <div class="wrapper-paginator">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->oPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card/prepaid',
+                            //'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-card-change-pin" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-card-printer" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<?= $this->inlineScript()
+    ->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+    ->appendFile($this->basePath('js/card.partner.js'))
+    ->appendFile($this->basePath('js/scroll-bar.js'))
+?>
+
+<script type="text/javascript">
+    function showFrmUpdatePin(token_data) {
+        $.ajax({
+            type: 'POST',
+            url: '/card/prepaid/update-pin',
+            data: {
+                act: 'show',
+                token_data: token_data
+            },
+            dataType: 'html',
+            success: function(response) {
+                if (response == 'error' || response == -1) {
+                    Swal.fire({
+                        icon: 'warning',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else {
+                    $('#modal-card-change-pin .modal-content').html(response);
+                    $('#modal-card-change-pin').modal({
+                        backdrop: 'static',
+                        keyboard: false
+                    });
+                }
+            },
+            error: function(request, status, error) {
+                console.log("ajax call went wrong:" + request.responseText);
+            }
+        });
+    }
+
+
+    function lockCard(token_data) {
+        Swal.fire({
+            title: 'Xác nhận!',
+            text: "Bạn có muốn thực hiện chức năng này?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Cập nhật',
+            cancelButtonText: "Đóng",
+            input: 'text',
+            inputValidator: (value) => {
+                if (!value) {
+                    return 'Vui lòng nhập lý do khóa thẻ ...'
+                }
+            }
+
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/card/prepaid/lock',
+                    data: {
+                        token_data: token_data
+                    },
+                    dataType: 'html',
+                    success: function(response) {
+                        if (response == 'error' || response == -1) {
+                            Swal.fire({
+                                icon: 'warning',
+                                text: 'Bạn không có quyền cập nhật chức năng này!'
+                            });
+                        } else {
+                            Swal.fire(
+                                'Đã cập nhật!',
+                                'Cập nhật thành công',
+                                'success'
+                            ).then(() => {
+                                location.reload();
+                            });
+                        }
+                    },
+                    error: function(request, status, error) {
+                        console.log("ajax call went wrong:" + request.responseText);
+                    }
+                });
+
+            }
+        });
+    }
+
+    function openCard(token_data) {
+        Swal.fire({
+            title: 'Xác nhận!',
+            text: "Bạn có muốn thực hiện chức năng này?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Cập nhật',
+            cancelButtonText: "Đóng",
+
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: '/card/prepaid/open',
+                    data: {
+                        token_data: token_data
+                    },
+                    dataType: 'html',
+                    success: function(response) {
+                        if (response == 'error' || response == -1) {
+                            Swal.fire({
+                                icon: 'warning',
+                                text: 'Bạn không có quyền cập nhật chức năng này!'
+                            });
+                        } else {
+                            Swal.fire(
+                                'Đã cập nhật!',
+                                'Cập nhật thành công',
+                                'success'
+                            ).then(() => {
+                                location.reload();
+                            });
+                        }
+                    },
+                    error: function(request, status, error) {
+                        console.log("ajax call went wrong:" + request.responseText);
+                    }
+                });
+            }
+        });
+    }
+
+    function showFrmPrinter(token_data) {
+        $.ajax({
+            type: 'POST',
+            url: '/card/prepaid/printer',
+            data: {
+                act: 'show',
+                token_data: token_data
+            },
+            dataType: 'html',
+            success: function(response) {
+                if (response == 'error' || response == -1) {
+                    Swal.fire({
+                        icon: 'warning',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else {
+                    $('#modal-card-printer .modal-content').html(response);
+                    $('#modal-card-printer').modal({
+                        backdrop: 'static',
+                        keyboard: false
+                    });
+                }
+            },
+            error: function(request, status, error) {
+                console.log("ajax call went wrong:" + request.responseText);
+            }
+        });
+    }
+</script>

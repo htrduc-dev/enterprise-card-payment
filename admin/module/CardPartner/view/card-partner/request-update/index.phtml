@@ -1,0 +1,177 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					<?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+				</h4>
+				<div class="box-tools pull-right">
+					<a href="/card-partner/request-update/add" class="btn btn-info btn-sm">
+						<i class="fa fa-plus"></i> Thêm
+					</a>
+				</div>
+			</div>
+			<div>
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group">
+						<div class="col-sm-12 text-center">
+							<input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+
+						</div>
+					</div>
+				</form>
+			</div>
+
+			<div class="box-body no-p-t">
+				<div class="wrapper-paginator">
+					<?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/request-update',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+				</div>
+
+				<div class="wrapper-scrollbar-top">
+					<div class="scrollbar-top"></div>
+				</div>
+				<div class="table-responsive">
+					<table id="tableFixedColumns" class="table table-bordered table-hover table-striped display nowrap">
+						<thead>
+							<tr>
+								<th class="text-center">STT</th>
+								<th>
+									- Tên doanh nghiệp <br>
+									- Tên cập nhật
+								</th>
+								<th class="text-center"></th>
+								<th class="text-center"></th>
+								<th class="text-center">Địa chỉ</th>
+								<th class="text-center">Dữ liệu Oracle</th>
+								<th class="text-center"></th>
+								<th class="text-center">Xác nhận</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ($this->aPaginator as $item) : ?>
+								<tr>
+									<td class="text-center">
+										<?= ++$iOffset; ?>
+									</td>
+									<td>
+										<?php if ($item->status != 1) : ?>
+											<a href="/card-partner/request-update/edit?id=<?= $item->id; ?>">
+												- <?= $item->customer_name; ?>
+											</a>
+										<?php else : ?>
+											- <?= $item->customer_name; ?>
+										<?php endif; ?>
+										<br>
+										- <?= $item->name; ?>
+									</td>
+									<td>
+										<b>Mã KH:</b> <?= $item->customer_code; ?> <br>
+										<b>Nhóm KH:</b>
+										<?php
+										if (isset($optionPartnerGroup[$item->vip_type])) {
+											echo $optionPartnerGroup[$item->vip_type];
+										}
+										?>
+										<br>
+										<b>Người đại diện PL:</b> <?= $item->representative_man; ?>
+									</td>
+									<td>
+										<b>MST:</b> <?= $item->tax_code; ?> <br>
+										<b>ĐT:</b> <?= $item->tel; ?> <br>
+										<b>Email:</b> <?= $item->email; ?>
+									</td>
+									<td>
+										<b>ĐKKD:</b> <?= $item->address; ?> <br>
+										<b>Xuất HĐ:</b> <?= $item->invoice_address; ?>
+									</td>
+									<td>
+										<b>Mã KH:</b> <?= $item->orc_code; ?> <br>
+										<b>Mã PO:</b> <?= $item->orc_po_code; ?> <br>
+										<b>Mã NV:</b> <?= $item->orc_sale_code; ?>
+									</td>
+									<td>
+										<b>Trạng thái:</b>
+										<?php if (isset($optionStatus[$item->status])) : ?>
+											<?php echo $optionStatus[$item->status]; ?>
+										<?php endif; ?>
+										<br>
+										<b>Ngày tạo:</b>
+										<?php
+										echo $this->CommonView()->viewDateTime($item->created_at);
+										?>
+									</td>
+									<td>
+										<b>Ngày duyệt:</b>
+										<?php
+										echo $this->CommonView()->viewDateTime($item->process_at);
+										?>
+										<br>
+										<b>Người duyệt:</b>
+										<?= $item->agency_process; ?>
+										<br>
+										<b>Ghi chú:</b>
+										<?= $item->notes; ?>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+
+				</div>
+				<div>
+					<div class="wrapper-paginator ">
+						<?php
+						echo $this->paginationControl(
+							$this->aPaginator,
+							'Sliding',
+							'layout/alter-paginator',
+							[
+								'route' => 'card-partner/request-update',
+								'options' => ['action' => 'index'],
+								'request_uri' => $aFilter,
+							]
+						);
+						?>
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+</div>
+
+
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+	->appendFile($this->basePath('js/scroll-bar.js'))
+?>
+
+<script type="text/javascript">
+	$(function() {
+		$('#tableFixedColumns').DataTable({
+			'dataSrc': "",
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+	});
+</script>

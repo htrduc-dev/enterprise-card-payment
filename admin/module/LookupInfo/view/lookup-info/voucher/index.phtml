@@ -1,0 +1,136 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-header with-border">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>"
+                                class="form-control" placeholder="Mã voucher (4 số cuối)...">
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-primary btn-frm-search">
+                                <i class="fa fa-search"></i> Tìm
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $this->escapeHtml($aFilter['pagination_limit']); ?>">
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'lookup-info/voucher',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Đơn vị phát hành</th>
+                            <th class="text-center">Mã voucher</th>
+                            <th class="text-center">Mệnh giá</th>
+                            <th class="text-center" colspan="2">Thời hạn sử dụng</th>
+                            <th class="text-center">Sử dụng</th>
+                            <th class="text-center">Ngày tạo</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									if (isset($optionProvince[$item->province_id])) {
+										echo $optionProvince[$item->province_id];
+									}
+									?>
+                            </td>
+                            <td>
+                                <?= $item->card_number; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= number_format($item->balance); ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->start_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->end_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($item->used == 1) : ?>
+                                Đã sử dụng
+                                <?php else : ?>
+                                Chưa sử dụng
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($item->status == 1) : ?>
+                                Active
+                                <?php else : ?>
+                                Inactive
+                                <?php endif; ?>
+                                <br>
+                                <?php if ($item->unblock_voucher == 1) : ?>
+                                <span class="text-success">Đang mở</span>
+                                <?php else : ?>
+                                <span class="text-danger">Đang khóa</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+
+                <div">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'lookup-info/voucher',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</div>

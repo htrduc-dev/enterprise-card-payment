@@ -1,0 +1,154 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<script>
+    var d = new Date();
+    var year = d.getFullYear();
+    var month = d.getMonth();
+    var fulldate = new Date(year + 5, month + 1, 0);
+
+    $(function() {
+        $("#from-date").datepicker({
+            dateFormat: 'dd-mm-yy'
+        }).datepicker("setDate", new Date());
+        $("#to-date").datepicker({
+            dateFormat: 'dd-mm-yy'
+        }).datepicker("setDate", fulldate);
+    });
+</script>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Company Profile -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow">
+
+            <!-- Card Header -->
+            <div class="card-header">
+
+                <span class="m-0 font-weight-bold text-primary">Khai báo Thẻ trả trước</span>
+                <span class="float-right">
+
+                    <?php if ($staff_id > 0) : ?>
+                        <a href="/base/partner-staff" class="btn btn-outline-danger btn-sm">
+                            <i class="fa fa-reply"></i>
+                        </a>
+                    <?php else : ?>
+                        <a href="/card/prepaid" class="btn btn-outline-danger btn-sm">
+                            <i class="fa fa-reply"></i>
+                        </a>
+                    <?php endif; ?>
+
+                </span>
+
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="add-biz-code-area">
+
+                    <?php if (!empty($oError)) : ?>
+                        <div class="alert alert-danger" role="alert">
+                            <?= $oError; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <form id="frmAddCard" method="post" class="user" autocomplete="off">
+
+                        <div class="form-group row">
+                            <label class="col-sm-3 control-label">
+                                Tên in trên thẻ:
+                            </label>
+                            <div class="col-sm-6">
+                                <?= $this->formElement($oForm->get('card_name')); ?>
+                                <?= $this->formElementErrors($oForm->get('card_name'), ['class' => 'text-danger']); ?>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-3 control-label">
+                                SĐT chủ thẻ:
+                            </label>
+                            <div class="col-sm-6">
+                                <?= $this->formElement($oForm->get('mobile')); ?>
+                                <?= $this->formElementErrors($oForm->get('mobile'), ['class' => 'text-danger']); ?>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-3 control-label">
+                                Phân hệ thẻ:
+                            </label>
+                            <div class="col-sm-6">
+                                <?= $this->formElement($oForm->get('card_class')); ?>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-3 control-label">
+                                Ngày phát hành (*):
+                            </label>
+                            <div class="col-sm-6">
+                                <div class="input-group">
+                                    <?= $this->formElement($oForm->get('issued_date')); ?>
+                                    <div class="input-group-append">
+                                        <div class="input-group-text"> - </div>
+                                    </div>
+                                    <?= $this->formElement($oForm->get('expiry_date')); ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- <div class="form-group row">
+                            <label class="col-sm-3 control-label">
+                                Cho user bên ngoài sử dụng:
+                            </label>
+                            <div class="col-sm-6">
+                            </div>
+                        </div> -->
+
+                        <div class="form-group row">
+                            <div class="col-sm-3">
+                            </div>
+                            <div class="col-sm-6">
+                                <button type="submit" class="btn btn-outline-danger btn-block btn-user">
+                                    Thực hiện tạo Thẻ
+                                </button>
+                                <?= $this->formElement($oForm->get('csrf')); ?>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        <?php if ($this->flashMessenger()->hasSuccessMessages()) : ?>
+            Swal.fire({
+                text: "<?php echo $this->flashMessenger()->getSuccessMessages()[0]; ?>",
+                icon: "success",
+                showConfirmButton: false,
+
+            })
+        <?php elseif ($this->flashMessenger()->hasErrorMessages()) : ?>
+            Swal.fire({
+                text: "<?php echo $this->flashMessenger()->getErrorMessages()[0]; ?>",
+                icon: "error",
+                showConfirmButton: false,
+
+            })
+        <?php endif; ?>
+    });
+</script>

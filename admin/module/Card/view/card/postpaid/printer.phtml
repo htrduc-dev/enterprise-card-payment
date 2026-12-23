@@ -1,0 +1,111 @@
+
+
+<div class="modal-header">
+	<h5 class="modal-title">In thẻ</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+
+<div class="modal-body">
+	<form id="frmCardPrinter" method="post">
+		<div class="form-group row">			
+			<div class="col-md-12">
+				
+				<div class="tbl-card-v2" id="canvas-card-printer-<?= $infoData['id'];?>">
+					<img class="img-bg" src="<?= $sTemplate;?>" />
+					<!--
+					<span class="qr-code">						
+						<?= $this->CommonView()->showImageV2($infoData['qr_url']);?>
+					</span>
+					-->
+					<span class="series">
+						<?php
+							$aFilter['card_token'] = $infoData['card_token'];
+							$sCardNumber = $this->cardManager->decrypt($aFilter);
+						
+							echo substr($sCardNumber, 0, 4);
+                            echo ' '. substr($sCardNumber, 4, 4);
+                            echo ' '.substr($sCardNumber, 8, 4);
+                            echo ' '.substr($sCardNumber, 12);
+						?>
+					</span>
+					<span class="txt-name">
+						<?= $infoData['card_name']; ?>
+					</span>
+					<span class="txt-com">
+						<?= $infoData['customer_name']; ?>
+					</span>
+					<span class="txt-label01">
+						Hạn mức thẻ 
+					</span>
+					<span class="txt-label02">
+						Ngày hết hạn
+					</span>
+					<span class="txt-limit">
+						<?= number_format($infoData['card_limit']); ?>
+					</span>
+					<span class="txt-date">
+						<?php 
+							if ( !empty($infoData['expiry_date']) ) {
+								$oCreateDate = new \DateTime($infoData['expiry_date']);
+								echo $oCreateDate->format('d/m/Y');
+							}
+						?>
+					</span>
+				</div>
+				
+			</div>
+		</div>
+	</form>
+</div>
+
+<script type="text/javascript">
+	
+function sendMail(id)
+{	
+	var client_email = $("#frmCardPrinter input[name='client_email']").val();
+	Swal.fire({
+		title: 'Xác nhận!',
+		text: "Bạn có muốn thực hiện chức năng này?",
+		icon: 'warning',
+		showCancelButton: true,
+		confirmButtonColor: '#3085d6',
+		cancelButtonColor: '#d33',
+		confirmButtonText: 'Cập nhật',
+		cancelButtonText: "Đóng",
+
+	}).then((result) => {
+		if (result.isConfirmed) {
+			window.scrollTo(0, 0);
+			div_content = document.querySelector("#canvas-card-printer-" + id);
+			html2canvas(div_content, {allowTaint: false, useCORS: true}).then(function(canvas) {
+				data = canvas.toDataURL('image/jpeg');
+				$.post('/card/send-mail', {data: data}, function(res){
+					alert(res)
+					if(res == '00'){
+						Swal.fire(
+							'Đã cập nhật!',
+							'Cập nhật thành công',
+							'success'
+						);
+					}
+					else if (res == '01') {						
+						Swal.fire({
+							icon: 'warning',					
+							text: 'Email không hợp lệ'
+						});
+					}
+					else{
+						Swal.fire({
+							icon: 'warning',					
+							text: 'Lõi gửi mail'
+						});
+					}
+				});
+			});
+			
+		}
+	});
+}
+</script>

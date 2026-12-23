@@ -1,0 +1,91 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<!-- Content Row -->
+<div class="row">
+	<!-- Company Profile -->
+	<div class="col-xl-12 col-lg-12">
+		<div class="card shadow">
+
+			<!-- Card Header -->
+			<div class="card-header">
+
+				<span class="m-0 font-weight-bold text-primary">Sửa thông tin Thẻ</span>
+				<span class="float-right">
+					<a href="/card/prepaid" class="btn btn-outline-danger btn-sm">
+						<i class="fa fa-reply"></i>
+					</a>
+				</span>
+
+			</div>
+
+			<!-- Card Body -->
+			<div class="card-body">
+				<div class="add-biz-code-area">
+					<form id="frmCardInfo" method="post" class="form-horizontal user" autocomplete="off">
+
+						<div class="form-group row">
+							<label class="col-sm-3 control-label">
+							Thẻ:
+							</label>
+							<div class="col-sm-6">
+								<span class="badge badge-light"><?= $infoData->card_number; ?></span>
+							</div>
+						</div>
+
+						<div class="form-group row">
+							<label class="col-sm-3 control-label">
+								Tên in trên thẻ:
+							</label>
+							<div class="col-sm-6">
+								<?= $this->formElement($oForm->get('card_name')); ?>
+								<?= $this->formElementErrors($oForm->get('card_name'), ['class' => 'text-danger']); ?>
+							</div>
+						</div>
+
+						<div class="form-group row">
+							<label class="col-sm-3 control-label">
+								SĐT chủ thẻ:
+							</label>
+							<div class="col-sm-6">
+								<?= $this->formElement($oForm->get('mobile')); ?>
+								<?= $this->formElementErrors($oForm->get('mobile'), ['class' => 'text-danger']); ?>
+							</div>
+						</div>
+
+						<!-- <div class="form-group row">
+							<label class="col-sm-3 control-label">
+								Trạng thái:
+							</label>
+							<div class="col-sm-6">
+							</div>
+						</div> -->
+
+						<!-- <div class="form-group row">
+							<div class="col-sm-3">
+								Cho user bên ngoài sử dụng:
+							</div>
+							<div class="col-sm-6">
+							</div>
+						</div> -->
+
+						<div class="form-group row">
+							<div class="col-sm-3">
+							</div>
+							<div class="col-sm-6">
+								<button type="submit" class="btn btn-outline-danger btn-block btn-user">
+									Cập nhật
+								</button>
+								<?= $this->formElement($oForm->get('csrf')); ?>
+							</div>
+						</div>
+
+					</form>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>

@@ -1,0 +1,40 @@
+
+
+<?php if ( isset($menu['child']) ): ?>
+
+	<li class="treeview">
+		<a href="<?= $menu['url']; ?>">
+			<i class="ti-more"></i>
+			<?= $menu['name']; ?>
+			<span class="pull-right-container">
+	  			<i class="fa fa-angle-right pull-right"></i>
+			</span>
+		</a>
+		<ul class="treeview-menu">
+			<?php 
+				foreach ( $menu['child'] as $child ) {
+				   echo $this->partial(
+					   'layout/sub-menu.phtml',
+					   array(
+						   'menu' => $child,
+					   )
+				   ); 
+			   }
+			?>			
+		</ul>
+	</li> 
+
+<?php else: ?>
+	
+	<?php 
+		$sFocus = '';
+		if ( $menu['focus'] == 1 ) $sFocus = 'class="active"';
+	?>
+	<li <?= $sFocus; ?>>
+		<a href="<?= $menu['url']; ?>">
+			<i class="ti-more"></i>
+			<?= $menu['name']; ?>
+		</a>
+	</li>
+
+<?php endif; ?>

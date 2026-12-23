@@ -1,0 +1,34 @@
+<?php 
+	$sName = '';
+	if ( !empty($name) ) {
+		$sName = 'name="'. trim($name) .'"';
+	}
+
+	$sId = '';
+	if ( !empty($id) ) {
+		$sId = 'id="'. trim($id) .'"';
+	}
+
+	$sClass = '';
+	if ( !empty($class) ) {
+		$sClass = 'class="'. trim($class) .'"';
+	}
+
+	$sMultiple = '';
+	if ( !empty($multiple) && $multiple == 'multiple' ) {
+		$sMultiple = 'multiple="multiple"';
+	}
+?>
+
+<select <?php echo $sName;?> <?php echo $sId;?> <?php echo $sClass;?> <?php echo $sMultiple;?>>
+	<?php if ( isset($default) ) : ?>
+  	<option <?php if ($selected == $default): ?>selected="selected"<?php endif;?> value="<?php echo $default;?>">
+    	<?php echo $default_name;?>
+   	</option>
+  <?php endif; ?>
+  <?php foreach ($aData as $key => $val) : ?>
+    <option <?php if ($selected == $key): ?>selected="selected"<?php endif;?> value="<?php echo $key;?>">
+      <?php echo $val;?>
+    </option>
+  <?php endforeach; ?>
+</select>

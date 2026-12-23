@@ -1,0 +1,663 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+<script>
+	$(function() {
+		$("#from-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+		$("#to-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+		$("#new-date-expiry").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+	});
+</script>
+
+<!-- DataTales Example -->
+<div class="card shadow">
+
+	<div class="card-header">
+		<div class="row">
+			<div class="col-sm align-self-center">
+				<h6 class="m-0 font-weight-bold text-primary">Danh sách Thẻ trả trước</h6>
+			</div>
+			<!--
+			<div class="col-sm text-right">
+				<a class="btn btn-outline-danger btn-sm" href="/card/prepaid/add" role="button">
+					<i class="fa fa-plus"></i> Khai báo
+				</a>
+			</div>
+			-->
+		</div>
+	</div>
+
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form method="get" class="user">
+			<div class="form-group row">
+				<div class="col">
+					<input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>" class="form-control input-sm" placeholder="Thẻ..." />
+				</div>
+
+				<div class="col">
+					<input type="text" name="mobile" value="<?= $this->escapeHtml($aFilter['mobile']); ?>" class="form-control input-sm" placeholder="SĐT..." />
+				</div>
+				<div class="col">
+					<input type="text" name="card_name" value="<?= $this->escapeHtml($aFilter['card_name']); ?>" class="form-control input-sm" placeholder="Tên..." />
+				</div>
+			</div>
+
+			<div class="form-group row">
+
+				<div class="col">
+					<input type="text" id="from-date" name="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>" class="form-control input-sm" placeholder="Ngày tạo thẻ...">
+				</div>
+				<div class="col">
+					<input type="text" id="to-date" name="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>" class="form-control input-sm" placeholder="Đến...">
+				</div>
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'department_id',
+							'id' => '',
+							'class' => 'form-control form-control',
+							'default' => '0',
+							'default_name' => '- Phòng ban -',
+							'selected' => $this->escapeHtml($aFilter['department_id']),
+							'aData' => $optionPartnerDepartment,
+						)
+					);
+					?>
+				</div>
+			</div>
+			<div class="row">
+
+				<div class="col text-center">
+					<button type="submit" name="search" value="search" class="btn btn-primary btn-sm">
+						<i class="fa fa-search"></i> Tìm kiếm
+					</button>
+					<button type="submit" name="excel" value="excel" class="btn btn-danger btn-sm">
+						<i class="fa fa-file-excel"></i> Xuất Excel
+					</button>
+				</div>
+
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?php
+		echo $this->paginationControl(
+			$this->oPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'card/prepaid',
+				'options' => ['action' => 'index'],
+				'query' => $aFilter,
+			]
+		);
+		?>
+
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="TableContainer" style="font-size: 0.75rem; width:100%">
+				<thead>
+					<tr>
+						<th class="text-center">STT</th>
+						<th class="text-center">Thẻ</th>
+						<th class="text-center">Phòng ban</th>
+						<th class="text-center">Số dư</th>
+						<th class="text-center">Ngày phát hành</th>
+						<th class="text-center">Ngày hết hạn</th>
+						<th class="text-center">Trạng thái</th>
+						<th class="text-center">Thao tác</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ($this->oPaginator as $item) : ?>
+						<tr>
+							<td class="text-center">
+								<?php echo ++$iOffset; ?>
+							</td>
+							<td>
+								<a href="/card/prepaid/edit?id=<?= $item->id; ?>">
+									<?= $item->card_number; ?>
+								</a>
+								<br>
+								<?= $item->mobile; ?>
+								<br>
+								<?= $item->card_name; ?>
+
+							</td>
+							<td class="text-center">
+								<?php
+								if (isset($optionPartnerDepartment[$item['department_id']])) {
+									echo $optionPartnerDepartment[$item['department_id']];
+								} else {
+									echo 'Chưa khai báo';
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<a href="/card/prepaid/update-balance?card_number=<?= $item->card_suffix; ?>">
+									<?php echo number_format($item->balance); ?>
+								</a>
+
+							</td>
+							<td class="text-center">
+								<?php
+								if (!empty($item->issued_date)) {
+									$oDateTime = new \DateTime($item->issued_date);
+									echo $oDateTime->format('d-m-Y');
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<?php
+								$sExpiryDate = '';
+								if (!empty($item->expiry_date)) {
+									$oDateTime = new \DateTime($item->expiry_date);
+									$sExpiryDate = $oDateTime->format('d-m-Y');
+									echo $sExpiryDate;
+								}
+								?>
+								<br>
+								<a href="javascript:;" class="badge badge-info" onClick="showFrmUpdateExpiry(<?= $item->id; ?>, '<?= $sExpiryDate; ?>')">
+									Gia hạn
+								</a>
+							</td>
+							<td class="text-center">
+
+								<?php if ($item->active_status == 1) : ?>
+									<?php
+									if ($item->unblock_status == 0) {
+										echo "Locked ";
+									} elseif ($item->unblock_status == 1) {
+										echo "Normal";
+									} elseif ($item->unblock_status == 2) {
+										echo "Closed";
+									} elseif ($item->unblock_status == 3) {
+										echo "Expired";
+									}
+									?>
+								<?php else : ?>
+									<span class="text-danger">Inactive</span>
+								<?php endif; ?>
+
+							</td>
+
+							<td class="text-center">
+
+								<?php if ($item->active_status == 1 && $item->unblock_status == 1) : ?>
+
+									<a href="javascript:;" onClick="updateCardBlockV2(<?= $item->id; ?>, <?= $item->unblock_status; ?>)">
+										<span class="badge badge-warning">Khóa thẻ</span>
+									</a>
+
+								<?php elseif ($item->active_status == 1 && $item->unblock_status == 0) : ?>
+
+									<a href="javascript:;" onClick="updateCardBlockV2(<?= $item->id; ?>, <?= $item->unblock_status; ?>)">
+										<span class="badge badge-warning">Mở thẻ</span>
+									</a>
+
+								<?php endif; ?>
+
+								<a href="/card/prepaid/released?card_id=<?= $item->id; ?>">
+									<span class="badge badge-success">Xem Thẻ</span>
+								</a>
+
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+
+</div>
+<script type="text/javascript">
+	$('#TableContainer').DataTable({
+		// 'dataSrc': "",
+		'paging': false,
+		'lengthChange': false,
+		'searching': false,
+		'ordering': false,
+		'info': false,
+		'autoWidth': false,
+	});
+
+	$('.scrollbar-top').width($('table').width());
+	$('.wrapper-scrollbar-top').on('scroll', function(e) {
+		$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+	});
+
+	$('.table-responsive').on('scroll', function(e) {
+		$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+	});
+</script>
+
+<div class="modal fade" tabindex="-1" role="dialog" id="wraper-update-expiry">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="modal-title">Gia hạn sử dụng thẻ</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				<form class="form-horizontal" id="frmUpdateExpiry" method="post" action="/card/update-expiry">
+					<div class="form-group row">
+
+						<label class="col-sm-3 control-label no-padding-right">
+							Chọn ngày:
+						</label>
+
+						<div class="col-sm-9">
+							<input type="text" class="form-control" name="card_expiry" id="new-date-expiry" value="" />
+							<input type="hidden" class="form-control" name="card_id" value="" />
+						</div>
+
+					</div>
+				</form>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary btn-sm" onclick="updateCardExpiry()">
+					Cập nhật
+				</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" tabindex="-1" role="dialog" id="modal-update-block">
+	<div class="modal-dialog">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="blue bigger">Cập nhật trạng thái thẻ</h5>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+
+			<div class="modal-body">
+
+				<div class="alert alert-danger" id="alert-update-block" role="alert"></div>
+				<form class="form-horizontal" id="frmUpdateBlock" method="post" action="/card/update-block">
+					<div class="form-group  row">
+						<label class="col-sm-3 control-label no-padding-right">
+							Lý do:
+						</label>
+						<div class="col-sm-9">
+							<input type="text" class="form-control" name="reason" value="" />
+							<input type="hidden" class="form-control" name="card_id" value="" />
+						</div>
+					</div>
+				</form>
+
+			</div>
+
+			<div class="modal-footer">
+				<div class="align-center">
+					<button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+					<button class="btn btn-sm btn-primary" onclick="updateCardBlock()">
+						<i class="ace-icon fa fa-check"></i>
+						Lưu
+					</button>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" tabindex="-1" role="dialog" id="wraper-update-pin">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="modal-title">Cập nhật PIN</h5>
+
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				<div class="alert alert-danger" id="alert-update-pin" role="alert"></div>
+				<form class="form-horizontal" id="frmUpdatePin" method="post" action="/card/update-pin">
+
+					<div class="form-group row">
+						<label class="col-sm-4 control-label no-padding-right">
+							Nhập mã PIN:
+						</label>
+						<div class="col-sm-8">
+							<input type="text" class="form-control" name="card_pin" value="" required />
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-4 control-label no-padding-right">
+							Nhập lại mã PIN:
+						</label>
+						<div class="col-sm-8">
+							<input type="text" class="form-control" name="confirm_card_pin" value="" required />
+						</div>
+					</div>
+					<input type="hidden" class="form-control" name="card_id" value="" />
+
+				</form>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary btn-sm" onclick="updateCardPin()">
+					Cập nhật
+				</button>
+			</div>
+
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		<?php if ($this->flashMessenger()->hasSuccessMessages()) : ?>
+			Swal.fire({
+				text: "<?php echo $this->flashMessenger()->getSuccessMessages()[0]; ?>",
+				icon: "success",
+				showConfirmButton: false,
+
+			})
+		<?php elseif ($this->flashMessenger()->hasErrorMessages()) : ?>
+			Swal.fire({
+				text: "<?php echo $this->flashMessenger()->getErrorMessages()[0]; ?>",
+				icon: "error",
+				showConfirmButton: false,
+
+			})
+		<?php endif; ?>
+	});
+
+	function showFrmUpdateExpiry(id, expiry) {
+		$('#frmUpdateExpiry input[name="card_expiry"]').val(expiry);
+		$('#frmUpdateExpiry input[name="card_id"]').val(id);
+		$('#wraper-update-expiry').modal({
+			backdrop: 'static',
+			keyboard: false
+		});
+	}
+
+	function updateCardExpiry() {
+		$.ajax({
+				type: "POST",
+				cache: false,
+				url: '/card/prepaid/update-expiry',
+				data: $("#frmUpdateExpiry").serialize()
+			})
+			.done(function(data) {
+				// console.log(data);
+
+				if (data == 1) {
+					$('#wraper-update-expiry').modal('hide');
+					Swal.fire({
+						text: "Bạn đã gia hạn Thẻ thành công.",
+						icon: "success",
+						showConfirmButton: false,
+
+					}).then(function() {
+						location.reload();
+					})
+				} else if (data == 2) {
+					$('#wraper-update-expiry').modal('hide');
+					Swal.fire({
+						text: "Bạn không thể gia hạn Thẻ vì thời điểm gia hạn không hợp lệ.",
+						icon: "error",
+						showConfirmButton: false,
+					}).then(function() {
+						location.reload();
+					});
+				} else if (data == 0) {
+					$('#wraper-update-expiry').modal('hide');
+					Swal.fire({
+						text: "Bạn không thể gia hạn Thẻ vì thẻ chưa kích hoạt (Inactive).",
+						icon: "error",
+						showConfirmButton: false,
+					}).then(function() {
+						location.reload();
+					});
+				} else if (data == 10) {
+					$('#wraper-update-expiry').modal('hide');
+					Swal.fire({
+						text: "Bạn không thể gia hạn Thẻ vì thẻ bị khóa (Locked).",
+						icon: "error",
+						showConfirmButton: false,
+					}).then(function() {
+						location.reload();
+					});
+				} else if (data == 12) {
+					$('#wraper-update-expiry').modal('hide');
+					Swal.fire({
+						text: "Bạn không thể gia hạn Thẻ vì thẻ bị hủy (Closed).",
+						icon: "error",
+						showConfirmButton: false,
+					}).then(function() {
+						location.reload();
+					});
+				}
+			});
+	}
+
+	function showFrmUpdateBlock(id) {
+		$('#alert-update-block').hide();
+		$('#frmUpdateBlock input[name="card_id"]').val(id);
+		$('#modal-update-block').modal({
+			backdrop: 'static',
+			keyboard: false
+		});
+	}
+
+	function updateCardBlock() {
+		var reason = $('#frmUpdateBlock input[name="reason"]').val();
+		reason = $.trim(reason);
+		if (reason == '') {
+			$('#alert-update-block').html('Vui lòng nhập lý do');
+			$('#alert-update-block').show();
+			return false;
+		} else {
+			$('#alert-update-block').hide();
+		}
+		$.ajax({
+			url: "/card/prepaid/update-block",
+			method: "POST",
+			cache: false,
+			data: $('#frmUpdateBlock').serialize(),
+			dataType: "html"
+		}).done(function(data) {
+
+			//console.log(data);
+
+			if (data == 1) {
+				$('#modal-update-block').modal('hide');
+				Swal.fire({
+					text: "Bạn đã thay đổi thông tin trạng thái của Thẻ trả trước thành công.",
+					icon: "success"
+				}).then(function() {
+					location.reload();
+				});
+			}
+
+		});
+	}
+
+	function updateCardBlockV2(card_id, unblock_status) {
+		var msg1 = '';
+		var msg2 = '';
+		var msg = '';
+
+		if (unblock_status == 0) {
+			msg1 = '<b style="color:red;"> Đang khóa </b>';
+			msg2 = '<b style="color:green;"> Đang mở </b>';
+			msg = 'Bạn có muốn thay đổi thông tin trạng thái của Thẻ trả trước từ ' +
+				msg1 + ' sang ' + msg2 + ' không ?';
+		} else if (unblock_status == 1) {
+			msg1 = '<b style="color:green;"> Đang mở </b>';
+			msg2 = '<b style="color:red;"> Đang khóa </b>';
+			msg = 'Bạn có muốn thay đổi thông tin trạng thái của Thẻ trả trước từ ' +
+				msg1 + ' sang ' + msg2 + ' không ?';
+		} else {
+			msg = 'Bạn có muốn thay đổi thông tin trạng thái của Thẻ trả trước không ?';
+		}
+
+		Swal.fire({
+			icon: 'question',
+			html: msg,
+
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+
+			showDenyButton: true,
+			showCancelButton: false,
+
+		}).then((result) => {
+			if (result.isConfirmed) {
+				// ---------------
+				$.ajax({
+					url: "/card/prepaid/update-block",
+					method: "POST",
+					data: {
+						card_id: card_id
+					},
+					dataType: "html"
+				}).done(function(data) {
+
+					console.log(data);
+
+					if (data == 1) {
+						Swal.fire({
+							text: "Bạn đã thay đổi thông tin trạng thái của Thẻ trả trước thành công.",
+							icon: "success",
+							showConfirmButton: false,
+
+						}).then(function() {
+							location.reload();
+						});
+					} else if (data == 0) {
+						$('#wraper-update-expiry').modal('hide');
+						Swal.fire({
+							text: "Bạn không thể thay đổi thông tin trạng thái Thẻ vì thẻ chưa kích hoạt (Inactive).",
+							icon: "error",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					} else if (data == 12) {
+						$('#wraper-update-expiry').modal('hide');
+						Swal.fire({
+							text: "Bạn không thể thay đổi thông tin trạng thái Thẻ vì thẻ bị hủy (Closed).",
+							icon: "error",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					}
+				});
+				// ---------------
+			}
+		})
+
+	}
+
+	// function showFrmUpdatePin(id) {
+	// 	$('#alert-update-pin').hide();
+	// 	$('#frmUpdatePin input[name="card_id"]').val(id);
+	// 	$('#wraper-update-pin').modal({
+	// 		backdrop: 'static',
+	// 		keyboard: false
+	// 	});
+	// }
+
+	function updateCardPin() {
+		var card_pin = $('#frmUpdatePin input[name="card_pin"]').val();
+		var confirm_card_pin = $('#frmUpdatePin input[name="confirm_card_pin"]').val();
+		card_pin = $.trim(card_pin);
+		confirm_card_pin = $.trim(confirm_card_pin);
+		if (card_pin == '') {
+			$('#alert-update-pin').html('Vui lòng nhập PIN.');
+			$('#alert-update-pin').show();
+			return false;
+		} else {
+			$('#alert-update-pin').hide();
+		}
+		if (card_pin.length != 6) {
+			$('#alert-update-pin').html('PIN phải 6 ký tự.');
+			$('#alert-update-pin').show();
+			return false;
+		} else {
+			$('#alert-update-pin').hide();
+
+		}
+		if (card_pin != confirm_card_pin) {
+			$('#alert-update-pin').html('Xác thực PIN không đúng.');
+			$('#alert-update-pin').show();
+			return false;
+		} else {
+			$('#alert-update-pin').hide();
+		}
+		$.ajax({
+				type: "POST",
+				cache: false,
+				url: '/card/prepaid/update-pin',
+				data: $('#frmUpdatePin').serialize()
+			})
+			.done(function(data) {
+				console.log(data);
+
+				if (data == 1) {
+					$('#wraper-update-pin').modal('hide');
+					Swal.fire({
+						text: "Bạn đã cập nhật PIN Thẻ trả trước thành công.",
+						icon: "success",
+						showConfirmButton: false,
+
+					}).then(function() {
+						location.reload();
+					});
+				}
+			});
+	}
+</script>
+<!-- <script type="text/javascript">
+	$(document).ready(function() {
+		$('#dataTable').DataTable({
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+			"orderCellsTop": true,
+			"fnDrawCallback": function(oSettings) {}
+		});
+	});
+</script> -->

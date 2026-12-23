@@ -1,0 +1,42 @@
+<div class="media media-single" id="item-file-<?= $infoData->id; ?>">
+	<?php 
+		$iAccountId = $this->CurrentAccount()->id;
+		$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $infoData);
+
+		$sIconColor = $sIconFa = '';
+		$sFileUrl = $sFileName = '';
+
+		if ( $infoData->type == 'application/msword' || $infoData->type == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ) {
+			$sIconColor = 'text-info';
+			$sIconFa = '<i class="fa fa-file-word-o"></i>';
+		}
+		elseif ( $infoData->type == 'application/pdf' ) {
+			$sIconColor = 'text-success';
+			$sIconFa = '<i class="fa fa-file-pdf-o"></i>';
+		}
+		else {
+			$sIconColor = 'text-warning';
+			$sIconFa = '<i class="fa fa-file-image-o"></i>';
+		}
+
+		if ( $aConfig['envi'] == 'online' ) {
+			$sFileUrl = $aConfig['url'] . $infoData->source;
+		}
+		else {
+			$sFileUrl = $infoData->source;
+		}
+	?>
+	<span class="font-size-20 <?= $sIconColor; ?>">
+		<?= $sIconFa; ?>
+	</span>
+	<a href="<?= $sFileUrl; ?>" class="title" target="_blank">
+		<?php if ( !empty($infoData->caption) ) : ?>
+			<?= $infoData->caption; ?>
+		<?php else : ?>
+			<?= basename($infoData->source); ?>
+		<?php endif; ?>					
+	</a>
+	<a class="font-size-18 text-gray hover-danger" href="javascript:;" onClick="deleteManageFile('<?= $sTokenData; ?>')">
+		<i class="fa fa-close"></i>
+	</a>
+</div>

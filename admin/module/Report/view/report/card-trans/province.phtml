@@ -1,0 +1,195 @@
+<link rel="stylesheet" href="/assets/vendor_components/datatable/datatables.css">
+<link rel="stylesheet" href="/assets/vendor_components/datetimepicker/jquery.datetimepicker.css">
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body">
+                <form id="frmSearch" method="get" autocomplete="off">
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <div class="input-group">
+								<div class="input-group-prepend">
+									<?php
+									echo $this->partial(
+										'layout/select.phtml',
+										array(
+											'name' => 'year_statement',
+											'id' => 'year_statement',
+											'class' => 'form-control w-70',
+											'selected' => $aFilter['year_statement'],
+											'aData' => $optionStatementYear
+										)
+									);
+									?>
+								</div>
+								<select name="date_range" id="date_range" class="form-control">
+								</select>
+							</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group">
+                                <input type="text" name="from-datetime" id="from-datetime" value="<?= $this->escapeHtml($aFilter['from-datetime']); ?>" class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon btn-bet-date">
+                                    <i class="fa fa-angle-double-right"></i>
+                                </span>
+                                <input type="text" name="to-datetime" id="to-datetime" value="<?= $this->escapeHtml($aFilter['to-datetime']); ?>" class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                        <?php if ($iHeadquarter == 1) : ?>
+                            <div class="col-4">
+                                <?php
+                                echo $this->partial(
+                                    'layout/select.phtml',
+                                    array(
+                                        'name' => 'province_id',
+                                        'id' => 'select_search_province_id',
+                                        'class' => 'form-control',
+                                        'default' => '0',
+                                        'default_name' => '-- Đơn vị --',
+                                        'selected' => $aFilter['province_id'],
+                                        'aData' => $optionProvince
+                                    )
+                                );
+
+                                ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button class="btn btn-primary btn-fsearch" onClick="show()">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <button class="btn btn-default btn-fsearch" onClick="report()">
+                                <i class="fa fa-file-o"></i> Xuất file
+                            </button>
+                            <input type="hidden" name="act" value="1">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-scrollbar-top">
+                    <div class="scrollbar-top"></div>
+                </div>
+                <div class="table-responsive">
+                    <table id="tableFixedColumns" class="table  table-bordered table-hover table-striped align-middle display nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Mã đơn vị</th>
+                                <th class="text-center">Tên đơn vị</th>
+                                <th class="text-center">Số lượng giao dịch</th>
+                                <th class="text-center">Tổng GD thanh toán</th>
+                                <th class="text-center">Thẻ trả sau</th>
+                                <th class="text-center">Thẻ trả trước</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($this->oPaginator as $index => $item) : ?>
+                                <tr>
+                                    <td class="text-center">
+                                        <?php
+                                        echo ++$index;
+                                        ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?= $item['province_code']; ?>
+                                    </td>
+                                    <td>
+                                        <?= $item['province_name']; ?>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item['total_record']); ?>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item['total_amount']); ?>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item['total_amount_postpaid']); ?>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item['total_amount_prepaid']); ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<?= $this->inlineScript()
+    ->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+    ->appendFile($this->basePath('js/search.select.js'))
+    ->appendFile($this->basePath('js/common.js'))
+    ->appendFile($this->basePath('js/scroll-bar.js'))
+    ->appendFile($this->basePath('assets/vendor_components/datetimepicker/build/jquery.datetimepicker.full.js'))
+?>
+
+<script type="text/javascript">
+	var aStatementDate = <?= json_encode($aStatementDate) ?>;
+	var date_range_selected = '<?= $aFilter['date_range'] ?>';
+	
+    $(function() {
+        $('#tableFixedColumns').DataTable({
+            'dataSrc': "",
+            'paging': false,
+            'lengthChange': false,
+            'searching': false,
+            'ordering': false,
+            'info': false,
+            'autoWidth': false,
+        });
+
+        $("#from-datetime").datetimepicker({
+            format: 'd-m-Y H:i:s'
+        });
+        $("#to-datetime").datetimepicker({
+            format: 'd-m-Y H:i:s'
+        });
+
+        $("#select_search_province_id").select2();
+		
+		$('#year_statement').change(function() {	
+			optionStatementDate(aStatementDate, date_range_selected);
+    	});
+		
+		$('#date_range').change(function() {
+            showFilterDateTime();
+        });
+		
+		optionStatementDate(aStatementDate, date_range_selected);
+		showFilterDateTime(date_range_selected);
+    });
+
+    function show() {
+        $("#frmSearch input[name='act']").val(1);
+        document.getElementById("frmSearch").submit();
+    }
+
+    function report() {
+        $("#frmSearch input[name='act']").val(2);
+        document.getElementById("frmSearch").submit();
+    }
+</script>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <link rel="icon" href="/img/favicon.ico">
+
+    <title>ECard - Log in</title>
+  
+	<?= $this->headLink(['rel' => 'shortcut icon', 'type' => 'image/vnd.microsoft.icon', 'href' => $this->basePath() . '/img/favicon.ico'])
+		->prependStylesheet($this->basePath('main/css/skin_color.css'))
+		->prependStylesheet($this->basePath('main/css/style.css'))
+		->prependStylesheet($this->basePath('main/css/vendors_css.css'))
+	?>
+
+	<?= $this->headScript()->prependFile($this->basePath('main/js/vendors.min.js')); ?>	
+
+</head>
+	
+<body class="hold-transition theme-primary bg-img" data-overlay="5">
+	
+	<div class="container h-p100">
+		<div class="row align-items-center justify-content-md-center h-p100">	
+			
+			<div class="col-12">
+				<div class="row justify-content-center no-gutters">
+					<div class="col-lg-5 col-md-5 col-12">
+						<div class="bg-white rounded shadow-lg">
+							<div class="content-top-agile p-20 pb-0">
+								<h2 class="text-primary">Đăng nhập vào hệ thống</h2>
+							</div>
+							<div class="p-40">
+								<form id="frmLogin" action="" method="post">
+									<?php if ( !empty($isLoginError) ) : ?>
+									<div class="alert alert-danger" role="alert">
+											Tên đăng nhập hoặc mật khẩu không đúng 
+										</div>
+									<?php endif; ?>
+									<div class="form-group">
+										<div class="input-group mb-3">
+											<div class="input-group-prepend">
+												<span class="input-group-text bg-transparent"><i class="ti-user"></i></span>
+											</div>
+											<?= $this->formElement($oForm->get('username')); ?>
+										</div>
+									</div>
+									<div class="form-group">
+										<div class="input-group mb-3">
+											<div class="input-group-prepend">
+												<span class="input-group-text bg-transparent">
+													<i class="ti-lock"></i>
+												</span>
+											</div>
+											<?= $this->formElement($oForm->get('password')); ?>
+											<div class="input-group-append">
+												<span class="input-group-text">
+													<i id="input-eye" class="fa fa-eye-slash"></i>
+												</span>
+											</div>
+										</div>
+									</div>
+									  <div class="row">
+										<div class="col-6">
+										  <div class="checkbox">
+											<?= $this->formElement($oForm->get('remember_me')); ?>
+											<label for="basic_checkbox_1">Remember Me</label>
+										  </div>
+										</div>
+										
+										
+										<div class="col-12 text-center">
+										  	<button type="submit" class="btn btn-success btn-block">
+												Đăng nhập
+											</button>
+											
+										</div>
+										
+									  </div>
+									<?= $this->formElement($oForm->get('csrf')) ?>
+								</form>	
+								
+							</div>						
+						</div>
+						
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<?= $this->inlineScript()	
+		->prependFile($this->basePath('assets/icons/feather-icons/feather.min.js'))
+	?>
+	
+	<script type="text/javascript">
+		$(document).ready(function () {
+			$('#input-eye').click(function () {
+				$('#input-password').attr('type', $('#input-password').is(':password') ? 'text' : 'password');
+				if ($('#input-password').attr('type') === 'password') {
+					$('#input-eye').removeClass('fa-eye').addClass('fa-eye-slash');
+				} else {
+					$('#input-eye').removeClass('fa-eye-slash').addClass('fa-eye');
+				}
+			});
+		});
+
+	</script>
+
+</body>
+</html>
+
+

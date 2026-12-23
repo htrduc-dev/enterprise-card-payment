@@ -1,0 +1,63 @@
+<?php
+
+namespace Card\Model;
+
+use Laminas\Db\TableGateway\TableGatewayInterface;
+use Laminas\Db\Sql\Select;
+use Laminas\Db\Sql\Where;
+use Laminas\Paginator\Adapter\DbSelect;
+use Laminas\Paginator\Paginator;
+use Application\MyLib\FormatDateMyLib;
+
+class CardBalanceLogTable
+{
+    private $tableGateway;
+
+    public function __construct(TableGatewayInterface $tableGateway)
+    {
+        $this->tableGateway = $tableGateway;
+    }
+
+    // ---------------------------------------------
+    public function getList($aFilter)
+    {
+        $select = new Select();
+        $select->from('card_balance_log');
+        $where = new Where();
+        $where->equalTo('company_id',           $aFilter['company_id']);
+        $where->equalTo('province_id',          $aFilter['province_id']);
+        $where->equalTo('card_partner_id',      $aFilter['card_partner_id']);
+        $where->equalTo('card_type',            $aFilter['card_type']);
+
+        if (!empty($aFilter['from-date']) && !empty($aFilter['to-date'])) {
+            $sFromDate  = FormatDateMyLib::filterToYDM($aFilter['from-date'], '00:00:00');
+            $sToDate    = FormatDateMyLib::filterToYDM($aFilter['to-date'], '23:59:59');
+            if (!empty($sFromDate) && !empty($sToDate)) {
+                $where->expression(" (created_at BETWEEN ? AND ?) ", array($sFromDate, $sToDate));
+            }
+        }
+
+        $select->where($where);
+        $select->order('created_at DESC');
+
+        $paginatorAdapter = new DbSelect($select, $this->tableGateway->getAdapter());
+        $aResult = new Paginator($paginatorAdapter);
+        return $aResult;
+    }
+    // ---------------------------------------------
+
+    public function add($aData)
+    {
+        $aData['created_at'] = date('Y-m-d H:i:s');
+        $this->tableGateway->insert($aData);
+        return $this->tableGateway->lastInsertValue;
+    }
+
+    public function update($id, $aData)
+    {
+        $id = (int)$id;
+        if ($id > 0) {
+            $this->tableGateway->update($aData, array('id' => $id));
+        }
+    }
+}

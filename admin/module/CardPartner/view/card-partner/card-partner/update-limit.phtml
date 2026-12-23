@@ -1,0 +1,177 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<script src="/js/jquery.number.js"></script>
+<script src="/assets/vendor_components/select2/dist/js/select2.full.js"></script>
+
+<script>
+	$(function() {
+		$('#frmCardPartner .number-format').number(true);
+	});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					<?php
+						echo $this->Breadcrumbs()->currentPage();
+					?>
+				</h4>
+			</div>
+						
+			<form class="form" id="frmCardPartner" method="post">
+				<div class="box-body">
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-2">
+							<span class="text-danger">*</span> Khách hàng:
+						</label>
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('card_partner_id')); ?>
+							<?= $this->formElementErrors($oForm->get('card_partner_id'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row" style="display: none">
+						<label class="col-form-label text-right col-md-2">
+							Mã khách hàng:
+						</label>
+						<div class="col-md-5">
+							<span class="form-control-plaintext" id="plaintext-customer-code"></span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-2">
+							Mã hợp đồng:
+						</label>
+						<div class="col-md-5">
+							<span class="form-control-plaintext" id="plaintext-contract-code-postpaid"></span>
+						</div>
+					</div>
+				
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-2">
+							Địa chỉ:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext" id="plaintext-address"></span>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-2">
+							Hạn mức hiện tại:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext" id="plaintext-current-limit"></span>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-2">
+							Tiền ký quỹ:
+						</label>
+						<div class="col-md-5">
+							<span class="form-control-plaintext" id="plaintext-balance"></span>
+						</div>
+					</div>	
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-2">
+							<span class="text-danger">*</span> Hạn mức mới:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('amount_limit')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('amount_limit'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+				</div>
+				<div class="box-footer text-center">					
+					<button type="submit" class="btn btn-info">
+						<i class="ti-save-alt"></i> Cập nhật
+					</button>
+					<?= $this->formElement($oForm->get('csrf')); ?>
+					<input type="hidden" name="act" value="single">
+				</div>  
+			</form>
+		</div>
+	</div>
+	
+</div>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("#select_card_partner_id").select2({
+		placeholder: 'Tìm khách hàng...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card-partner/search-publish',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+    	getInfoCardPartner(selectedData.id);
+	});
+
+});
+	
+function getInfoCardPartner(card_partner_id)
+{
+	$.ajax({
+		url: "/card-partner/info-partner?card_partner_id=" + card_partner_id,
+		dataType: "json",
+		method: "GET",
+	}).done(function( data ) {
+		if ( typeof data.customer_code != 'undefined' ) {		
+			$("#plaintext-customer-code").html(data.customer_code);
+			$("#plaintext-contract-code-postpaid").html(data.contract_code_postpaid); 
+			$("#plaintext-address").html(data.address);
+			
+			var textPartnerLimit = $.number(data.partner_limit);
+			$("#plaintext-current-limit").html(textPartnerLimit + ' VND');
+			
+			var textBalance = $.number(data.balance);
+			$("#plaintext-balance").html(textBalance + ' VND');
+			
+			$("#frmCardPartner input[name=amount_limit]").val(data.partner_limit);
+		}
+		else {
+			$("#plaintext-customer-code").html('');
+			$("#plaintext-contract-code-postpaid").html('');  
+			$("#plaintext-address").html('');
+			$("#plaintext-current-limit").html('');
+			$("#plaintext-balance").html('');
+			
+			$("#frmCardPartner input[name=amount_limit]").val('');
+		}
+	});
+}
+</script> 

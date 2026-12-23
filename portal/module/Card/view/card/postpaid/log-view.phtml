@@ -1,0 +1,64 @@
+<!-- Content Row -->
+<!-- <div class="modal-body"> -->
+
+<div class="card" style="font-size: .8rem;">
+
+	<!-- Card Header -->
+	<div class="card-header">
+
+		<span class="m-0 font-weight-bold text-primary">Thông tin chuyến đi</span>
+		<span class="float-right">
+
+			<button type="button" class="close" data-dismiss="modal">
+				<span aria-hidden="true">&times;</span>
+			</button>
+
+		</span>
+
+	</div>
+
+	<!-- Card Body -->
+	<div class="card-body">
+
+		<div class="row mb-3">
+			<div class="col">
+				<label>Số tiền</label>
+				<input readonly type="text" class="form-control form-control-sm" value="<?= number_format($infoData['paid_amount']); ?>">
+			</div>
+			<div class="col">
+				<label>Thời điểm</label>
+				<input readonly type="text" class="form-control form-control-sm" value="<?php
+																						if (!empty($infoData['created_at'])) {
+																							$oDateTime = new \DateTime($infoData['created_at']);
+																							echo $oDateTime->format('d-m-Y H:i');
+																						}
+																						?>">
+			</div>
+			<div class="col">
+				<label>Số tài</label>
+				<input readonly type="text" class="form-control form-control-sm" value="<?= $infoData['taxi_code']; ?>">
+			</div>
+			<div class="col">
+				<label>Lái xe</label>
+				<input readonly type="text" class="form-control form-control-sm" value="<?= $infoData['driver_name']; ?>">
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col">
+
+				<?php
+				$decode = json_decode($infoData->request_info, true);
+				// echo "<pre>";
+				// print_r($decode);
+				// echo "</pre>";
+				?>
+				<li><?= $this->CommonView()->readmore($decode['address_start'], 20); ?></li>
+				<li><?= $this->CommonView()->readmore($decode['address_end'], 20); ?></li>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+<!-- </div> -->

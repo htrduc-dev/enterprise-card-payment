@@ -1,0 +1,157 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<script src="/js/jquery.number.js"></script>
+<script src="/assets/vendor_components/select2/dist/js/select2.full.js"></script>
+
+<script>
+	$(function() {
+		$('#frmCardPartnerPayment .number-format').number(true);
+
+	});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">Thanh toán công nợ khách hàng</h4>
+			</div>
+			<div class="box-body">
+				<?= $this->form()->openTag($oForm); ?>
+
+				<?= $this->flashMessenger()
+					->setMessageOpenFormat('<div%s><p>')
+					->setMessageSeparatorString('</p><p>')
+					->setMessageCloseString('</p></div>')
+					->render('error', ['alert', 'alert-flsms', 'alert-warning']); ?>
+
+				<?= $this->flashMessenger()
+					->setMessageOpenFormat('<div%s><p>')
+					->setMessageSeparatorString('</p><p>')
+					->setMessageCloseString('</p></div>')
+					->render('success', ['alert', 'alert-flsms', 'alert-success']); ?>
+
+				<div class="form-group row">
+					<label class="col-form-label text-right col-md-3">
+						<span class="text-danger">*</span> Khách hàng:
+					</label>
+					<div class="col-md-5">
+						<?= $this->formElement($oForm->get('card_partner_id')); ?>
+						<?= $this->formElementErrors($oForm->get('card_partner_id'), ['class' => 'text-danger']); ?>
+					</div>
+				</div>
+				
+				<div class="form-group row">
+					<label class="col-form-label text-right col-md-3">
+						Mã số thuế:
+					</label>
+					<div class="col-md-7">
+						<input type="text" name="customer_code" class="form-control-plaintext" value="" readonly>
+					</div>
+				</div>
+				
+				<div class="form-group row">
+					<label class="col-form-label text-right col-md-3">
+						Địa chỉ:
+					</label>
+					<div class="col-md-7">
+						<input type="text" name="address" class="form-control-plaintext" value="" readonly>
+					</div>
+				</div>
+				
+				<div class="form-group row">
+					<label class="col-form-label text-right col-md-3">
+						Công nợ:
+					</label>
+					<div class="col-md-7">
+						<input type="text" name="partner_debt" class="form-control-plaintext number-format" value="" readonly>
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<label class="col-form-label text-right col-md-3">
+						<span class="text-danger">*</span> Số tiền thanh toán:
+					</label>
+					<div class="col-md-5">
+						<div class="input-group">
+							<?= $this->formElement($oForm->get('amount')); ?>
+							<div class="input-group-append">
+								<div class="input-group-text">VNĐ</div>
+							</div>
+						</div>
+						<?= $this->formElementErrors($oForm->get('amount'), ['class' => 'text-danger']); ?>
+					</div>
+				</div>
+
+				<div class="form-group row">
+					<div class="text-center col-md-12">
+						<button type="submit" class="btn btn-info">
+							<i class="ti-save-alt"></i> Lưu
+						</button>
+						<?= $this->formElement($oForm->get('csrf')); ?>
+					</div>
+				</div>
+
+				<?= $this->form()->closeTag(); ?>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("#select_card_partner_id").select2({
+		placeholder: 'Tìm đối tác...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card/search-partner',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+    	getInfoCardPartner(selectedData.id);
+	});
+
+});
+	
+function getInfoCardPartner(card_partner_id)
+{
+	$.ajax({
+		url: "/card/info-partner?card_partner_id=" + card_partner_id,
+		dataType: "json",
+		method: "GET",
+	}).done(function( data ) {
+		if ( typeof data.customer_code != 'undefined' ) {
+			$("#frmCardPartnerPayment input[name=customer_code]").val(data.customer_code);
+			$("#frmCardPartnerPayment input[name=address]").val(data.address);
+			$("#frmCardPartnerPayment input[name=partner_debt]").val(data.partner_debt);
+		}
+		else {
+			$("#frmCardPartnerPayment input[name=customer_code]").val('');			
+			$("#frmCardPartnerPayment input[name=address]").val('');
+			$("#frmCardPartnerPayment input[name=partner_debt]").val(data.partner_debt);
+		}
+	});
+}
+</script> 

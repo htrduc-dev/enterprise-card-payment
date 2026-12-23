@@ -1,0 +1,147 @@
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<?php
+				echo $this->Breadcrumbs()->currentPage();
+				?>
+			</div>
+
+			<div class="box-body no-p-b">
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<div class="col-4">
+							<input type="text" name="keyword" 
+								   value="<?= $this->escapeHtml($aFilter['keyword']); ?>"
+                                   class="form-control" placeholder="Mã khách hàng, Mã hợp đồng, tên khách hàng ...">
+						</div>
+						<div class="col-4">
+                        	<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'agency_id',
+									'id' => 'sale_agency_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Nhân viên kinh doanh --',
+									'selected' => $aFilter['agency_id'],
+									'aData' => $optionAgency
+								)
+							);
+							?>
+                        </div>
+						<div class="col-4">
+							<button type="submit" class="btn btn-primary btn-fsearch-inline">
+								<i class="fa fa-search"></i> Tìm
+							</button>
+						</div>
+						
+					</div>
+					
+				</form>
+				
+				
+				<form id="frmUpdate" method="post" autocomplete="off">
+					<?php 
+					   $iDay = (int)date("d");
+					   $iMonth = (int)date("m");
+					?>
+					<?php if ( $iNotConfig == $iDay ) : ?>
+					<div class="form-group row">
+						<div class="col-12" style="padding-left: 30px; color: #FD0412; font-size: 14px;">
+							Hệ thống đang xử lý kỳ số liệu tháng <?= date("m"); ?>, dự kiện <?= date("23:59 d/m"); ?> sẽ xử lý xong.
+						</div>
+					</div>
+					<?php else : ?>
+					<div class="form-group row">
+						<div class="col-6" style="padding-left: 30px">
+							<input type="checkbox" name="cp_contract_all" value="1"
+								   class="cp_contract_all" id="checkbox_all">
+							<label for="checkbox_all" class="block">
+								Tất cả dữ liệu trên 1 nhân viên
+							</label>
+						</div>
+						<div class="col-6">
+							<button type="submit" class="btn btn-info btn-fdata-inline">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+														
+							<?= $this->formElement($oForm->get('agency_followup')); ?>
+							<?= $this->formElement($oForm->get('act')); ?>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+					<?php endif; ?>
+					
+					<div class="box box-bordered">
+						<div class="box-body">
+
+							<div class="form-group row">
+								<?php foreach ($this->aPaginator as $index => $item) : ?>
+								<div class="col-6">
+									<input type="checkbox" name="cp_contract[]" value="<?= $item->id; ?>"
+										   class="cp_contract_item" id="checkbox_<?= $item->id; ?>" 
+										   <?php if ($item->export_invoice == 1) : ?>checked<?php endif; ?>>
+									<label for="checkbox_<?= $item->id; ?>" class="block" style="font-size: 0.92rem;">
+										<?= $item->customer_code; ?>. 
+										<?= $item->code; ?>.
+										<?= $item->customer_name; ?>
+									</label>
+								</div>
+								<?php endforeach; ?>	
+							</div>
+
+						</div>
+					</div>
+					
+				</form>
+				
+				
+				<div>
+					<?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/paginator',
+						[
+							'route' => 'invoice/contract',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+				</div>
+			</div>
+
+
+		</div>
+
+	</div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('js/search.select.js'))
+	->appendFile($this->basePath('js/common.js'))
+	->appendFile($this->basePath('assets/vendor_components/datetimepicker/build/jquery.datetimepicker.full.js'))
+?>
+
+<script type="text/javascript">
+$(function() {
+
+	$("#sale_agency_id").select2();
+
+	$('#checkbox_all').click(function() {
+		var checkBoxAll = document.getElementById("checkbox_all");
+		if ( checkBoxAll.checked == true){
+			$('.cp_contract_item').prop('checked', true);
+		} 
+		else {
+			$('.cp_contract_item').prop('checked', false);
+		}
+	});
+});
+	
+
+</script>

@@ -1,0 +1,322 @@
+
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+	
+$(function() {
+	$( "#from-date" ).datepicker({ dateFormat: 'dd-mm-yy' }).datepicker("setDate", new Date());
+	$( "#to-date" ).datepicker({ dateFormat: 'dd-mm-yy' }).datepicker("setDate", '+3y');
+	
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<?php
+    				echo $this->Breadcrumbs()->currentPage();
+    			?>
+				<div class="box-tools pull-right">
+					<a href="/card/postpaid/add-multi" class="btn btn-info btn-sm">
+						<i class="fa fa-plus"></i> Thêm
+					</a>
+				</div>
+			</div>
+			
+			<div class="box-body">
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<div class="col-4">
+							<input type="text" name="name" value="<?= $this->escapeHtml($aFilter['name']);?>" class="form-control" placeholder="Tên lô thẻ...">
+						</div>
+						<div class="col-4">
+							<?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'card_partner_id',
+										'id' => 'card_partner_id',
+										'class' => 'form-control',
+										'default' => '0',
+										'default_name' => '-- Tìm khách hàng --',
+										'selected' => $aFilter['card_partner_id'],
+										'aData' => $optionCardPartner
+									)
+								);
+							?>
+						</div>
+						<div class="col-4">
+							<?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'active_status',
+										'id' => '',
+										'class' => 'form-control',
+										'default' => '-1',
+										'default_name' => '-- Trạng thái --',
+										'selected' => $aFilter['active_status'],
+										'aData' => $optionStatus
+									)
+								);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group">
+						<div class="col-sm-12 text-center">
+							<button type="submit" class="btn btn-primary">
+								<i class="fa fa-search"></i> Tìm
+							</button>
+						</div>
+					</div>
+				</form>
+			</div>
+			
+			<div class="box-body no-padding">
+				<div class="table-responsive">
+					<table class="table table-bordered table-hover table-striped">
+						<tr>
+							<th class="text-center">STT</th>
+							<th class="text-center">Tên</th>
+							<th class="text-center">Khách hàng</th>
+							<th class="text-center">Số lượng phát hành</th>
+							<th class="text-center">Ngày tạo</th>
+							<th class="text-center">Trạng thái</th>
+							<th class="text-center">Thao tác</th>						
+						</tr>
+						<?php foreach ($this->oPaginator as $item) :?>
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+							<td>
+								<?= $item->name; ?>								
+							</td>
+							<td>
+								<?= $item->card_partner_name; ?>								
+							</td>
+							<td class="text-center">
+								<?= $item->issue_number; ?>								
+							</td>
+							<td class="text-center">
+								<?php
+									echo $this->CommonView()->viewDate($item->created_at);			
+								?>
+							</td>
+							<td class="text-center">
+								<?php if ( isset($optionStatus[$item->active_status]) ) : ?>
+									<?php echo $optionStatus[$item->active_status];?>
+								<?php endif; ?>								
+							</td>
+							<td class="text-center">
+								<a href="javascript:;" class="badge badge-info" onClick="showFrmChangePin(<?= $item->id; ?>)">
+									Đổi Pin
+								</a>
+								<a href="javascript:;" class="badge badge-success" onClick="openCard(<?= $item->id; ?>)">
+									Mở thẻ
+								</a>	
+								<a href="javascript:;" class="badge badge-danger" onClick="lockCard(<?= $item->id; ?>)">
+									Khóa thẻ
+								</a>
+							</td>							
+						</tr>
+						<?php endforeach; ?>
+					</table>
+					
+				</div>
+			</div>
+			
+			<div class="box-footer">
+			  	<?php 
+					echo $this->paginationControl(					
+						$this->oPaginator,					
+						'Sliding',
+						'layout/paginator',
+						[
+							'route' => 'card/postpaid-batch',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+				?>
+			</div>
+			
+		</div>			
+		
+	</div>
+</div>
+
+<div class="modal center-modal fade" id="modal-card-change-pin" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+
+<script type="text/javascript">
+	
+$(function () {
+  	'use strict'
+	$("#card_partner_id").select2({
+		allowClear: true,
+		placeholder: 'Tìm khách hàng...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card/search-partner',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    });
+	
+});
+
+function showFrmChangePin(batch_id)
+{
+	$.ajax({
+        type: 'POST',
+        url: '/card/postpaid-batch/change-pin',
+		data: {
+			act: 'show',			
+			batch_id: batch_id
+		},
+        dataType: 'html',
+        success: function(response) {
+			if ( response == 'error' || response == -1 ){
+				Swal.fire({
+					icon: 'warning',					
+					text: 'Bạn không có quyền cập nhật chức năng này!'
+				});
+			}
+			else{				
+				$('#modal-card-change-pin .modal-content').html(response);
+				$('#modal-card-change-pin').modal({
+					backdrop: 'static',
+					keyboard: false
+				});
+			}
+        },
+        error:function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+	
+	
+function lockCard(batch_id)
+{
+	Swal.fire({
+		title: 'Xác nhận!',
+		text: "Bạn có muốn thực hiện chức năng này?",
+		icon: 'warning',
+		showCancelButton: true,
+		confirmButtonColor: '#3085d6',
+		cancelButtonColor: '#d33',
+		confirmButtonText: 'Cập nhật',
+		cancelButtonText: "Đóng",
+
+	}).then((result) => {
+		if (result.isConfirmed) {
+
+			$.ajax({
+				type: 'POST',
+				url: '/card/postpaid-batch/lock-card',
+				data: {			
+					batch_id: batch_id
+				},
+				dataType: 'html',
+				success: function(response) {
+					if ( response == 'error' || response == -1 ){
+						Swal.fire({
+							icon: 'warning',					
+							text: 'Bạn không có quyền cập nhật chức năng này!'
+						});
+					}
+					else{				
+						Swal.fire(
+							'Đã cập nhật!',
+							'Cập nhật thành công',
+							'success'
+						).then(() => {
+							location.reload();
+						});
+					}
+				},
+				error:function(request, status, error) {
+					console.log("ajax call went wrong:" + request.responseText);
+				}
+			});
+			
+		}
+	});
+	
+	
+}
+	
+function openCard(batch_id)
+{
+	Swal.fire({
+		title: 'Xác nhận!',
+		text: "Bạn có muốn thực hiện chức năng này?",
+		icon: 'warning',
+		showCancelButton: true,
+		confirmButtonColor: '#3085d6',
+		cancelButtonColor: '#d33',
+		confirmButtonText: 'Cập nhật',
+		cancelButtonText: "Đóng",
+
+	}).then((result) => {
+		if (result.isConfirmed) {
+			$.ajax({
+				type: 'POST',
+				url: '/card/postpaid-batch/open-card',
+				data: {			
+					batch_id: batch_id
+				},
+				dataType: 'html',
+				success: function(response) {
+					if ( response == 'error' || response == -1 ){
+						Swal.fire({
+							icon: 'warning',					
+							text: 'Bạn không có quyền cập nhật chức năng này!'
+						});
+					}
+					else{				
+						Swal.fire(
+							'Đã cập nhật!',
+							'Cập nhật thành công',
+							'success'
+						).then(() => {
+							location.reload();
+						});
+					}
+				},
+				error:function(request, status, error) {
+					console.log("ajax call went wrong:" + request.responseText);
+				}
+			});
+		}
+	});
+}
+</script>
+
+					

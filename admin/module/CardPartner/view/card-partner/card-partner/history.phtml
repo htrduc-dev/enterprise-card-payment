@@ -1,0 +1,323 @@
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+            <!-- /.box-header -->
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_partner_id',
+                                    'id' => 'ss_card_partner_id_v1',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm khách hàng --',
+                                    'selected' => $aFilter['card_partner_id'],
+                                    'aData' => $optionCardPartner
+                                )
+                            );
+                            ?>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="input-group">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon btn-bet-date">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+
+                        </div>
+						<?php if ($iHeadquarter == 1) : ?>
+                        <div class="col-4">
+                            <?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'province_id',
+										'id' => 'select_search_province_id',
+										'class' => 'form-control',
+										'default' => '0',
+										'default_name' => '-- Đơn vị --',
+										'selected' => $aFilter['province_id'],
+										'aData' => $optionProvince
+									)
+								);
+
+								?>
+                        </div>
+                        <?php endif; ?>	
+                    </div>
+
+                    <div class="form-group row">
+
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+							
+                            <input type="hidden" name="select_partner_name" value="">
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner',
+                            'options' => ['action' => 'history'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Khách hàng</th>
+                                <th class="text-center">Công nợ trước thanh toán</th>
+                                <th class="text-center">Thanh toán</th>
+                                <th class="text-center">Công nợ sau thanh toán</th>
+								<th class="text-center">Loại thanh toán</th>
+								<th class="text-center">Ghi chú</th>
+                                <th class="text-center">Ngày tạo</th>
+								<th class="text-center">Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                            <tr>
+                                <td class="text-center">
+									<?php
+										$iAccountId = $this->CurrentAccount()->id;
+										$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+
+										echo ++$iOffset;
+									?>
+                                </td>
+
+                                <td>
+                                    <?= $item->customer_name; ?>
+                                </td>
+
+                                <td align="right">
+                                    <?= number_format($item->old_balance); ?>
+
+                                </td>
+
+                                <td align="right">
+                                    <?= number_format($item->balance); ?>
+                                </td>
+
+                                <td align="right">
+                                    <?= number_format($item->new_balance); ?>
+                                </td>
+								<td class="text-center">
+                                    <?php
+                                    if ( $item->amount_type == 0 ) {
+										echo "Khách hàng thanh toán";
+									}
+									else {
+										echo "Cộng tiền chiết khấu";
+									}
+                                  	?>
+                                </td>
+								<td class="text-center">
+									<?= $item->note; ?>
+								</td>
+                                <td class="text-center">
+                                    <?php
+                                        echo $this->CommonView()->viewDateTime($item->created_date);
+                                        ?>
+                                </td>
+								<td class="text-center">
+									<?php if ($item->status == 0) : ?>
+									<a href="javascript:;" class="badge badge-success"
+										onClick="showFrmUpdateStatus('<?= $sTokenData; ?>')">
+										<i class="fa fa-upload"></i> Duyệt giao dịch
+									</a>
+									<?php else : ?>
+										<?php if (isset($optionStatus[$item->status])) : ?>
+											<?php echo $optionStatus[$item->status]; ?>
+										<?php endif; ?>
+									<?php endif; ?>
+								</td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+                <!-- /.box-body -->
+
+                <div>
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner',
+                            'options' => ['action' => 'history'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+
+                </div>
+
+
+
+            </div>
+            <!-- /.box -->
+
+        </div>
+        <!-- /.col -->
+
+    </div>
+    <!-- /.row -->
+	
+</div>
+
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group row">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+                    <input type="hidden" name="token_data" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus('yes')">
+                    <i class="ti-check-box"></i> Đồng ý duyệt
+                </button>
+                <button type="button" class="btn btn-danger float-right" onClick="updateStatus('no')">
+                    <i class="ti-close"></i> Từ chối duyệt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+	->appendFile($this->basePath('js/search.select.js'))
+	->appendFile($this->basePath('js/common.js'))
+	->appendFile($this->basePath('js/scroll-bar.js'))
+?>
+
+<script type="text/javascript">
+$(function() {
+	$('#tableFixedColumns').DataTable({
+        'dataSrc': "",
+        'paging': false,
+        'lengthChange': false,
+        'searching': false,
+        'ordering': false,
+        'info': false,
+        'autoWidth': false,
+    });
+	
+    $("#select_search_province_id").select2();
+});
+	
+	
+function showFrmUpdateStatus(token_data) {
+    $('#frmUpdateStatus input[name="token_data"]').val(token_data);
+    $('#modal-confirm-data').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
+}
+
+function updateStatus(act) {
+    var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+    notes = $.trim(notes);
+    if (notes == '') {
+        $('#modal-notes-error').show();
+        return false;
+    } else {
+        $('#modal-notes-error').hide();
+    }
+
+    $('#frmUpdateStatus input[name="act"]').val(act);
+    $.ajax({
+            type: "POST",
+            cache: false,
+            url: '/card/refund/process-trans',
+            data: $('#frmUpdateStatus').serialize()
+        })
+        .done(function(data) {
+
+            if (data == -1) {
+                Swal.fire({
+                    icon: 'warning!',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                Swal.fire(
+                    'Đã cập nhật!',
+                    'Cập nhật thành công',
+                    'success'
+                ).then(() => {
+                    location.reload();
+                });
+            }
+        });
+
+}
+</script>

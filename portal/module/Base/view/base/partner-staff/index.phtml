@@ -1,0 +1,337 @@
+<link rel="stylesheet" type="text/css" href="/vendor/DataTables/css/dataTables.bootstrap4.css">
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+
+
+<div class="card shadow mb-3">
+	<div class="card-header">
+
+		<div class="row">
+			<div class="col-sm align-self-center">
+				<h6 class="m-0 font-weight-bold text-primary">Danh sách nhân viên</h6>
+			</div>
+			<div class="col-sm text-right">
+				<a class="btn btn-outline-success btn-sm" href="/base/import" role="button">
+					<i class="fa fa-file-import"></i> Import
+				</a>
+				<a class="btn btn-outline-danger btn-sm" href="/base/partner-staff/add" role="button">
+					<i class="fa fa-plus"></i> Thêm
+				</a>
+			</div>
+		</div>
+
+	</div>
+
+	<div class="card-body">
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search" autocomplete="off">
+			<div class="form-group row">
+				<div class="col">
+					<input type="text" name="name" value="<?php echo $this->escapeHtml($aFilter['name']); ?>" class="form-control input-sm" placeholder="Tên ..">
+				</div>
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'department_id',
+							'id' => '',
+							'class' => 'form-control form-control',
+							'default' => '0',
+							'default_name' => '- Phòng ban -',
+							'selected' => $this->escapeHtml($aFilter['department_id']),
+							'aData' => $optionPartnerDepartment,
+						)
+					);
+					?>
+				</div>
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'status',
+							'id' => '',
+							'class' => 'form-control form-control',
+							'default' => '-1',
+							'default_name' => '- Trạng thái -',
+							'selected' => $this->escapeHtml($aFilter['status']),
+							'aData' => $optionStatus,
+						)
+					);
+					?>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button class="btn btn-primary btn-sm" onClick="show()">
+						<span class="fa fa-search"></span>
+						Tìm kiếm
+					</button>
+					<input type="hidden" name="act" value="1">
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?= $this->paginationControl(
+			$this->aPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'base/partner-staff',
+				'options' => ['action' => 'index'],
+				'query' => $aFilter
+			]
+		); ?>
+
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="TableContainer" style="font-size: 0.75rem; width:100%; ">
+				<thead>
+					<tr>
+						<th class="text-center" style="width: 30px;">STT</th>
+						<th class="text-center">Tên</th>
+						<!-- // -->
+						<th class="text-center">Chức vụ</th>
+						<th class="text-center">Hạn mức tháng</th>
+						<th class="text-center">Hạn mức ngày</th>
+						<th class="text-center">Thông tin thẻ</th>
+						<!-- // -->
+						<th class="text-center">Phòng ban</th>
+						<th class="text-center">Trạng thái</th>
+						<th class="text-center">Ngày cập nhật</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ($this->aPaginator as $item) : ?>
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+							<td>
+								<a href="/base/partner-staff/edit?id=<?= $item['id']; ?>">
+									<?= $this->escapeHtml($item['name']); ?>
+								</a>
+								<br>
+								<small class="text-muted">
+									<?= $item['mobile']; ?> | <?= $item['email']; ?>
+								</small>
+							</td>
+
+							<!-- // -->
+							<td class="text-center">
+								<?php if ($item->chuc_danh > 0) : ?>
+									<?php
+									if (isset($optionChucDanh[$item['chuc_danh']])) {
+										echo $optionChucDanh[$item['chuc_danh']];
+									}
+									?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+							</td>
+
+							<td class="text-center">
+								<?php
+								echo number_format($item->han_muc_thang);
+								?>
+
+							</td>
+							<td class="text-center">
+								<?php
+								echo number_format($item->han_muc_ngay);
+								?>
+
+							</td>
+							<td>
+								<p class="font-weight-bold text-danger mb-0">
+									<small>
+										[TS]
+										<?php if (isset($item['card_number_postpaid'])) : ?>
+											<?= $item['card_number_postpaid']; ?>
+										<?php else : ?>
+											<?php if ($item['status'] == 1) : ?>
+												<a href="/card/postpaid/add?staff_id=<?= $item['id']; ?>">
+													Tạo thẻ trả sau
+												</a>
+											<?php else : ?>
+												<a href="javascript:;" onClick="showAlert()">
+													Tạo thẻ trả sau
+												</a>
+											<?php endif; ?>
+										<?php endif; ?>
+									</small>
+								</p>
+								<p class="font-weight-bold text-danger mb-0">
+									<small>
+										[TT]
+										<?php if (isset($item['card_number_prepaid'])) : ?>
+											<?= $item['card_number_prepaid']; ?>
+										<?php else : ?>
+											<?php if ($item['status'] == 1) : ?>
+												<a href="/card/prepaid/add?staff_id=<?= $item['id']; ?>">
+													Tạo thẻ trả trước
+												</a>
+											<?php else : ?>
+												<a href="javascript:;" onClick="showAlert()">
+													Tạo thẻ trả trước
+												</a>
+											<?php endif; ?>
+										<?php endif; ?>
+									</small>
+								</p>
+							</td>
+							<!-- // -->
+
+							<td class="text-center">
+								<?php
+								if (isset($optionPartnerDepartment[$item['department_id']])) {
+									echo $optionPartnerDepartment[$item['department_id']];
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<a href="javascript:;" onclick="updateStatus(<?= $item['id']; ?>, <?= $item['status']; ?>)">
+									<?php if ($item['status'] == 1) : ?>
+										<div class="text-success">
+											<?php echo $optionStatus[$item->status]; ?>
+										</div>
+									<?php else : ?>
+										<div class="text-danger">
+											<?php echo $optionStatus[$item->status]; ?>
+										</div>
+									<?php endif; ?>
+								</a>
+							</td>
+							<td class="text-center">
+								<?php
+								echo $this->CommonView()->viewDate($item->create_date);
+								?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+
+		</div>
+
+	</div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('vendor/DataTables/js/jquery.dataTables.min.js'))
+	->appendFile($this->basePath('vendor/DataTables/js/dataTables.bootstrap4.min.js'))
+	->appendFile($this->basePath('vendor/sweetalert2/sweetalert2.min.js'))
+?>
+
+
+<script type="text/javascript">
+	$(document).ready(function() {
+
+		$('#TableContainer').DataTable({
+			'dataSrc': "",
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+		$('.scrollbar-top').width($('table').width());
+		$('.wrapper-scrollbar-top').on('scroll', function(e) {
+			$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+		});
+
+		$('.table-responsive').on('scroll', function(e) {
+			$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+		});
+
+		<?php if ($this->flashMessenger()->hasSuccessMessages()) : ?>
+			Swal.fire({
+				text: "<?php echo $this->flashMessenger()->getSuccessMessages()[0]; ?>",
+				icon: "success",
+				showConfirmButton: false,
+
+			})
+		<?php elseif ($this->flashMessenger()->hasErrorMessages()) : ?>
+			Swal.fire({
+				text: "<?php echo $this->flashMessenger()->getErrorMessages()[0]; ?>",
+				icon: "error",
+				showConfirmButton: false,
+
+			})
+		<?php endif; ?>
+
+
+	});
+
+	function updateStatus(id, status) {
+
+		//console.log('updateStatus:' + id + ':' + status);
+
+		var msg1 = '';
+		var msg2 = '';
+
+		if (status == 0) {
+			msg1 = '<b style="color:red;"> Inactive </b>';
+			msg2 = '<b style="color:green;"> Active </b>';
+		} else if (status == 1) {
+			msg1 = '<b style="color:green;"> Active </b>';
+			msg2 = '<b style="color:red;"> Inactive </b>';
+		}
+
+		Swal.fire({
+			icon: 'question',
+			html: 'Bạn có muốn thay đổi thông tin trạng thái của nhân viên từ ' +
+				msg1 + ' sang ' + msg2 + ' không ?',
+
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+
+			showDenyButton: true,
+			showCancelButton: false,
+
+		}).then((result) => {
+			if (result.isConfirmed) {
+				// ---------------
+				$.ajax({
+					url: "/base/partner-staff/update-status",
+					method: "POST",
+					data: {
+						id: id
+					},
+					dataType: "html"
+				}).done(function(data) {
+					if (data == 1) {
+						Swal.fire({
+							text: "Bạn đã thay đổi thông tin trạng thái của nhân viên thành công.",
+							icon: "success",
+							showConfirmButton: false,
+
+						}).then(function() {
+							location.reload();
+						});
+					}
+				});
+				// ---------------
+			}
+		})
+	}
+	
+	function showAlert()
+	{
+		Swal.fire({
+			text: "User không còn có hiệu lực trên hệ thống.",
+			icon: "info",
+			showConfirmButton: false,
+		});
+	}
+</script>

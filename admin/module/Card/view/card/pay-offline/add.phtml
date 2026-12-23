@@ -1,0 +1,266 @@
+
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+
+<script type="text/javascript">
+$(function() {
+	$("#frmOffline .inputmask").inputmask({
+		alias: 'decimal',
+		groupSeparator: ','
+	});
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmOffline" method="post" >
+					
+					<?php if ( !empty($sError) ) : ?>
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3"> &nbsp; </label>
+						<div class="col-md-7">
+							<div class="alert alert-danger alert-dismissible">
+								<i class="icon fa fa-warning"></i> <?= $sError?>							
+						  	</div>							
+						</div>		
+					</div>
+					<?php endif; ?>
+					
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Xử lý cho giao dịch:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('trans_id')); ?>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-default btn-sm" onClick="getInfoTrans()" >
+										<i class="fa fa-search"></i> Lấy thông tin
+									</button>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('trans_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Số thẻ:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('card_number')); ?>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-default btn-sm" onClick="lookupCard()" >
+										<i class="fa fa-search"></i> Tra cứu thẻ
+									</button>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('card_number'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row" id="wrapper-info-card" style="display: none;">
+						<label class="col-form-label text-right col-md-3"></label>
+						<div class="col-md-7" id="container-info-card">
+							
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Số tài:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('taxi_code')); ?>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-default btn-sm" onClick="lookupTaxi()" >
+										<i class="fa fa-search"></i> Tra cứu phương tiện
+									</button>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('taxi_code'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+					<div class="form-group row" id="wrapper-info-taxi" style="display: none;">
+						<label class="col-form-label text-right col-md-3"></label>
+						<div class="col-md-7" id="container-info-taxi">
+							
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Mã lái xe:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('driver_code')); ?>
+								<div class="input-group-append">
+									<button type="button" class="btn btn-default btn-sm" onClick="lookupDriver()" >
+										<i class="fa fa-search"></i> Tra cứu lái xe
+									</button>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('driver_code'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+					<div class="form-group row" id="wrapper-info-driver" style="display: none;">
+						<label class="col-form-label text-right col-md-3"></label>
+						<div class="col-md-7" id="container-info-driver">
+							
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Cước chuyến đi:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('amount')); ?>	
+							<?= $this->formElementErrors($oForm->get('amount'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Ghi chú:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('notes')); ?>
+							<?= $this->formElementErrors($oForm->get('notes'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+	
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info btn-fdata">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+	
+<script type="text/javascript">	
+function getInfoTrans()
+{
+	var trans_id = $('#frmOffline input[name="trans_id"]').val();
+	trans_id = parseInt(trans_id);
+	
+	if ( trans_id > 0 ) {
+		location.href = '/card/pay-offline/add?trans_id=' + trans_id;
+	}
+	else {
+		Swal.fire({
+		  icon: 'error',
+		  title: 'Mã giao dịch phải lớn hơn 0'
+		});
+	}
+}
+	
+function lookupCard()
+{	
+	var card_number = $('#frmOffline input[name="card_number"]').val();
+	card_number = $.trim(card_number);
+	
+	if ( card_number.length != 10 && card_number.length != 16 ) {
+		Swal.fire({
+		  icon: 'error',
+		  title: 'Vui lòng nhập 10 số cuối hoặc nhập đủ 16 số của thẻ'
+		});
+		return false;
+	}
+	
+	$.ajax({
+        type: 'GET',
+        url: '/card/pay-offline/lookup-card?card_number=' + card_number,		
+        dataType: 'html',
+        success: function(response) {
+			$('#wrapper-info-card').show();
+			$('#container-info-card').html(response);
+        },
+        error:function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+	
+function lookupTaxi()
+{	
+	var taxi_code = $('#frmOffline input[name="taxi_code"]').val();
+	
+	if ( taxi_code.length < 3 ) {
+		Swal.fire({
+		  icon: 'error',
+		  title: 'Vui lòng nhập số tài!'
+		});
+		return false;
+	}
+	
+	$.ajax({
+        type: 'GET',
+        url: '/card/pay-offline/lookup-taxi?taxi_code=' + taxi_code,		
+        dataType: 'html',
+        success: function(response) {
+			$('#wrapper-info-taxi').show();
+			$('#container-info-taxi').html(response);
+        },
+        error:function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+	
+function lookupDriver()
+{	
+	var driver_code = $('#frmOffline input[name="driver_code"]').val();
+	
+	if ( driver_code.length < 3 ) {
+		Swal.fire({
+		  icon: 'error',
+		  title: 'Vui lòng nhập mã lái xe!'
+		});
+		return false;
+	}
+	
+	$.ajax({
+        type: 'GET',
+        url: '/card/pay-offline/lookup-driver?driver_code=' + driver_code,		
+        dataType: 'html',
+        success: function(response) {
+			$('#wrapper-info-driver').show();
+			$('#container-info-driver').html(response);
+        },
+        error:function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+</script>

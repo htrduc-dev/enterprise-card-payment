@@ -1,0 +1,182 @@
+<div class="row">
+	<div class="col-lg-6 col-12">
+		<div class="box" style="min-height: 220px;">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					Upload file
+				</h4>
+			</div>
+			
+			<form class="form" method="post" id="frmUpload" enctype="multipart/form-data">
+				
+				<div class="box-body">
+					<div class="form-group row">
+						<div class="col-sm-9">
+							<div class="custom-file">
+								<?= $this->formElement($oForm->get('attached_file')); ?>
+								<label class="custom-file-label" for="customFile">
+									Thanh toán công nợ qua file
+								</label>
+							</div>
+							<?= $this->formElementErrors($oForm->get('attached_file'), ['class' => 'text-danger']); ?>
+						</div>
+						<div class="col-sm-3">
+							<button type="button" class="btn btn-info btn-block btn-frm-search" onClick="uploadFile()" >
+								<i class="ti-upload"></i> Upload
+							</button>
+							<?= $this->formElement($oForm->get('act')); ?>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+				</div>	
+				
+			</form>
+		</div>
+	</div>
+	
+	
+	<div class="col-lg-6 col-12">
+		<div class="box" style="min-height: 220px;">
+			<div class="box-header with-border">
+				<h4 class="box-title">Kết quả Upload</h4>
+			</div>
+			<div class="box-body">
+				<?php if ( isset($infoImportCard['id']) ) : ?>
+				<div class="row">
+					<div class="col-12">
+						<div>
+							<h4>
+								- Tổng số dư liệu:
+								<span class="text-dark font-weight-500 font-size-18">
+									<?= $infoImportCard['total_record'] ?>
+								</span> 
+							</h4>
+							<h4>
+								- Dữ liệu hợp lệ:
+								<span class="text-dark font-weight-500 font-size-18">
+									<?= $infoImportCard['total_valid_data'] ?>
+								</span>
+							</h4>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-12">
+						<a href="javascript:;" onClick="confirmImport(<?= $infoImportCard['id'] ?>)" class="btn btn-success mt-10 text-center">
+							<i class="ti-check"></i> Đồng ý cập nhật
+						</a>
+					</div>
+				</div>		
+				<?php endif; ?>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">Dữ liệu mẫu</h4>
+			</div>
+			<div class="table-responsive">
+          		<table class="table table-bordered table-striped">
+               		<thead>
+                  		<tr>
+                       		<th class="text-center">STT</th>
+							<th class="text-center">Mã KH mới</th>
+							<th class="text-center">Mã HĐ mới</th>
+							<th class="text-center">Mã HĐ Oracle</th>
+							<th class="text-center">Tên KH</th>
+							<th class="text-center">Số thẻ</th>
+                          	<th class="text-center">Tên in trên thẻ</th>
+                          	<th class="text-center">Hạn mức tháng</th>
+                      	</tr>
+                   	</thead>
+					<tbody>
+						<tr>
+							<td class="text-center">1</td>
+							<td class="text-center">CUS000010</td>
+							<td class="text-center">HDTS000025</td>
+							<td class="text-center">20010718</td>
+							<td>CÔNG TY CỔ PHẦN ABC</td>
+							<td>1207932124572119</td>
+							<td>THE CONG TY</td>
+							<td class="text-right">15000000</td>
+						</tr>
+						<tr>
+							<td class="text-center">2</td>
+							<td class="text-center">CUS000010</td>
+							<td class="text-center">HDTS000025</td>
+							<td class="text-center">20010718</td>
+							<td>CÔNG TY CỔ PHẦN ABC</td>
+							<td>1207932189043634</td>
+							<td>THE CONG TY</td>
+							<td class="text-right">9000000</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+
+function uploadFile()
+{
+	Swal.fire({
+		title: 'Please Wait !',
+		html: 'Dữ liệu đang được cập nhật',// add html attribute if you want or remove
+		allowOutsideClick: false,
+		onBeforeOpen: () => {
+			Swal.showLoading()
+		},
+	});
+	
+	$( "#frmUpload" ).submit();	
+}
+	
+function confirmImport(data_id)
+{
+	Swal.fire({
+		title: 'Please Wait !',
+		html: 'Dữ liệu đang được cập nhật',// add html attribute if you want or remove
+		allowOutsideClick: false,
+		onBeforeOpen: () => {
+			Swal.showLoading()
+		},
+	});
+	
+	$.ajax({
+		type: "POST",
+		cache: false,
+		url: '/head-office/import-card',
+		data: {
+			act: 'confirm',
+			data_id: data_id
+		}
+	})
+	.done(function( data ) {
+		if (data == -1) {
+			Swal.fire({				
+				icon: 'warning!',
+				text: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		} 
+		else {
+			Swal.fire(
+				'Đã cập nhật!',
+				'Cập nhật thành công',
+				'success'
+			).then(() => {
+				location.href = '/head-office/import-card';
+			});
+		}
+	});
+	
+	
+}
+	
+</script> 

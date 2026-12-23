@@ -1,0 +1,131 @@
+
+<script src="/js/jquery.number.js"></script>
+
+<script type="text/javascript">	
+$(function() {
+	$('#frmAddData .number-format').number(true);	
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">Sửa thông tin</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmAddData" method="POST" enctype="multipart/form-data" >
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> 
+							Tên:
+						</label>
+						<div class="col-md-6">							
+							<?php 				
+								echo $this->formElement($oForm->get('discount_id'));
+								echo $this->formElementErrors($oForm->get('discount_id'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">		
+							<span class="text-danger">*</span>
+							Mức dưới:
+						</label>
+						<div class="col-md-6">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('limit_down')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?php 
+								echo $this->formElementErrors($oForm->get('limit_down'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span>
+							Mức trên:
+						</label>
+						<div class="col-md-6">		
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('limit_up')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?php 				
+								echo $this->formElementErrors($oForm->get('limit_up'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">	
+							<span class="text-danger">*</span>
+							Tỷ lệ chiết khấu:
+						</label>
+						<div class="col-md-6">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('discount_rate')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">%</div>
+								</div>
+							</div>
+							<?php 
+								echo $this->formElementErrors($oForm->get('discount_rate'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Thứ tự:
+						</label>
+						<div class="col-md-6">							
+							<?php 				
+								echo $this->formElement($oForm->get('ordering'));
+								echo $this->formElementErrors($oForm->get('ordering'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">							
+							Trạng thái:
+						</label>
+						<div class="col-md-6">
+							<?php 
+								echo $this->formElement($oForm->get('status')); 
+								echo $this->formElementErrors($oForm->get('status'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+					
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>

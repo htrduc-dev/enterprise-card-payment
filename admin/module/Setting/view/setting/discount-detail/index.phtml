@@ -1,0 +1,123 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<?php
+    				echo $this->Breadcrumbs()->currentPage();
+    			?>
+				<div class="box-controls pull-right">
+					<a href="/setting/discount-detail/add?discount_id=<?= $aFilter['discount_id']; ?>" class="btn btn-info btn-sm">
+						<i class="fa fa-plus"></i> Thêm
+					</a>
+				</div>
+			</div>
+			
+			<div class="box-body">
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<div class="col-4">
+							<?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'discount_id',
+										'id' => '',
+										'class' => 'form-control',
+										'default' => '0',
+										'default_name' => '-- Tên chính sách --',
+										'selected' => $aFilter['discount_id'],
+										'aData' => $optionDiscount
+									)
+								);
+							?>
+						</div>
+						<div class="col-4">
+							<button type="submit" class="btn btn-primary btn-frm-search">
+								<i class="fa fa-search"></i> Tìm
+							</button>
+						</div>
+					</div>
+					
+				</form>
+			</div>
+			
+			
+			<div class="box-body no-padding">
+				<div class="table-responsive">
+					<table class="table table-bordered table-hover table-striped">
+						<tr>	
+							<th class="text-center">STT</th>
+							<th class="text-center">Mức dưới</th>
+							<th class="text-center">Mức trên</th>
+							<th class="text-center">Tỷ lệ chiết khấu (%)</th>
+							<th class="text-center">Người tạo</th>
+							<th class="text-center">Tên chính sách</th>	
+							<th class="text-center">Thứ tự</th>
+							<th class="text-center">Phân loại</th>	
+							<th class="text-center">Trạng thái</th>
+							<th class="text-center">Ngày tạo</th>
+							<th class="text-center">Ngày hiệu chỉnh</th>
+						</tr>
+						<?php foreach ($this->aResult as $index => $item) :?>
+						<tr>	
+							<td class="text-center">
+								<?= $index + 1; ?>								
+							</td>
+							<td class="text-right">
+								<a href="/setting/discount-detail/edit?id=<?= $item->id; ?>">
+									<?= number_format($item->limit_down); ?> 	
+								</a>						
+							</td>
+							<td class="text-right">
+								<a href="/setting/discount-detail/edit?id=<?= $item->id; ?>">
+									<?= number_format($item->limit_up); ?> 	
+								</a>
+							</td>
+							<td class="text-center">
+								<?= $item->discount_rate; ?>
+							</td>
+							<td>	
+								<?= $item->agency_name; ?>
+							</td>
+							<td>	
+								<?= $item->name; ?>
+							</td>
+							<td class="text-center">	
+								<?= $item->ordering; ?>
+							</td>
+							<td class="text-center">	
+								<?php 
+								if ( isset($optionType[$item->type]) ) {
+									echo $optionType[$item->type];
+								}
+								?>
+							</td>
+							<td class="text-center">	
+								<?php 
+								if ( isset($optionStatus[$item->status]) ) {
+									echo $optionStatus[$item->status];
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<?php
+									echo $this->CommonView()->viewDate($item->created_at);			
+								?>
+							</td>
+							<td class="text-center">
+								<?php
+									echo $this->CommonView()->viewDate($item->modified_at);			
+								?>
+							</td>
+						</tr>
+						<?php endforeach; ?>
+					</table>
+					
+				</div>
+			</div>
+			
+		</div>			
+		
+	</div>
+</div>
+					

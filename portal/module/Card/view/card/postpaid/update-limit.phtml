@@ -1,0 +1,281 @@
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+
+<div class="card shadow">
+
+	<div class="card-header">
+		<h6 class="m-0 font-weight-bold text-primary">Điều chỉnh hạn mức Thẻ trả sau</h6>
+	</div>
+
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search">
+			<div class="form-group row">
+				<div class="col">
+					<input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>" class="form-control input-sm" placeholder="Thẻ..." />
+				</div>
+				<div class="col">
+					<input type="text" name="card_name" value="<?= $this->escapeHtml($aFilter['card_name']); ?>" class="form-control input-sm" placeholder="Tên chủ thẻ..." />
+				</div>
+				<div class="col">
+					<input type="text" name="mobile" value="<?= $this->escapeHtml($aFilter['mobile']); ?>" class="form-control input-sm" placeholder="SĐT..." />
+				</div>
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'department_id',
+							'id' => '',
+							'class' => 'form-control form-control',
+							'default' => '0',
+							'default_name' => '- Phòng ban -',
+							'selected' => $this->escapeHtml($aFilter['department_id']),
+							'aData' => $optionPartnerDepartment,
+						)
+					);
+					?>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button type="submit" class="btn btn-primary btn-sm">
+						<i class="fa fa-search"></i> Tìm kiếm
+					</button>
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?php
+		echo $this->paginationControl(
+			$this->oPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'card/postpaid',
+				'options' => ['action' => 'update-limit'],
+				'query' => $aFilter,
+			]
+		);
+		?>
+
+		<div class="card-columns">
+			<?php foreach ($this->oPaginator as $item) : ?>
+				<div class="card border-success">
+
+					<div class="card-header">
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">Thẻ</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<?php
+								$id = $item['id'];
+								echo $item['card_number'];
+								?>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">Chủ thẻ</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<p class="card-text"><small class="text-muted"><?= $item['card_name']; ?></small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">SĐT chủ thẻ</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<p class="card-text"><small class="text-muted"><?= $item['mobile']; ?></small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">Phòng ban</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<p class="card-text"><small class="text-muted">
+										<?php
+										if (isset($optionPartnerDepartment[$item['department_id']])) {
+											echo $optionPartnerDepartment[$item['department_id']];
+										} else {
+											echo 'Chưa khai báo';
+										}
+										?>
+									</small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">Mã khách hàng</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<p class="card-text"><small class="text-muted"><?= $item['customer_code']; ?></small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">Dư nợ</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<p class="card-text"><small class="text-muted">
+										<?php echo number_format($item['balance']); ?>
+									</small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-sm-5">
+								<p class="card-text"><small class="text-muted">Trạng thái</small></p>
+							</div>
+							<div class="col-sm-7 text-right">
+								<p class="card-text">
+									<?php if ($item['unblock_status'] == 1) : ?>
+										<small class="text-muted">Đang mở</small>
+									<?php else : ?>
+										<small class="text-muted">Đang khóa</small>
+									<?php endif; ?>
+								</p>
+							</div>
+						</div>
+					</div>
+
+					<div class="card-body">
+						<form id="frmUpdateLimit<?= $id; ?>" class="user">
+							<div class="row">
+								<div class="col-sm-5">
+									<p class="card-text">
+										<small class="text-muted">Hạn mức tháng</small>
+									</p>
+								</div>
+								<div class="col-sm-7">
+									<div class="input-group input-group-sm mb-3">
+										<input type="text" name="card_limit" class="form-control inputmask" placeholder="" value="<?php echo number_format($item['card_limit']); ?>">
+										<div class="input-group-append">
+											<span class="input-group-text">VNĐ</span>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-sm-5">
+									<p class="card-text">
+										<small class="text-muted">Hạn mức ngày</small>
+									</p>
+								</div>
+								<div class="col-sm-7">
+									<div class="input-group input-group-sm mb-3">
+										<input type="text" name="card_limit_day" class="form-control inputmask" placeholder="" value="<?php echo number_format($item['card_limit_day']); ?>">
+										<div class="input-group-append">
+											<span class="input-group-text">VNĐ</span>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-sm-12">
+									<button type="button" class="btn btn-outline-danger btn-block btn-sm btn-user" onClick="updateLimit(<?= $id; ?>)">
+										Thiết lập hạn mức mới
+									</button>
+									<input type="hidden" name="card_id" value="<?= $id; ?>">
+								</div>
+							</div>
+						</form>
+					</div>
+
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+	</div>
+
+</div>
+
+<!-- SweetAlert2 -->
+
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+<script type="text/javascript">
+	$(function() {
+		
+		$(".inputmask").inputmask({
+			alias: 'decimal',
+			groupSeparator: ','
+		});
+		
+	});
+	
+	function updateLimit(id) {
+		var frm = 'frmUpdateLimit' + id;
+		var card_limit = $('#' + frm + ' input[name="card_limit"]').val();
+		var card_limit_day = $('#' + frm + ' input[name="card_limit_day"]').val();
+		if (card_limit <= 0 || card_limit_day <= 0) {
+			// alert('Hạn mức không hợp lệ');
+			Swal.fire({
+				text: "Hạn mức thay đổi không hợp lệ.",
+				icon: "warning",
+				showConfirmButton: false,
+			});
+			return false;
+		}
+		Swal.fire({
+			icon: 'question',
+			html: 'Bạn có muốn thay đổi hạn mức của Thẻ trả sau không ?',
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+			showDenyButton: true,
+			showCancelButton: false,
+		}).then((result) => {
+			if (result.isConfirmed) {
+				$.ajax({
+					type: "POST",
+					cache: false,
+					url: '/card/postpaid/update-limit',
+					data: $("#" + frm).serialize()
+				}).done(function(data) {
+					// console.log(data);
+					if (data == 1) {
+						Swal.fire({
+							text: "Bạn đã thay đổi hạn mức của Thẻ trả sau thành công.",
+							icon: "success",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					} 
+					else if (data == 2) {
+						Swal.fire({
+							text: "Hạn mức phải lớn hơn hoặc bằng 0.",
+							icon: "error",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					} 
+					else if (data == 3) {
+						Swal.fire({
+							text: "Hạn mức tháng không được nhỏ hơn hạn mức ngày.",
+							icon: "error",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					} 
+					else if (data == 4) {
+						Swal.fire({
+							text: "Vượt hạn mức tháng cho phép, vui lòng điều chỉnh lại hoặc liên hệ đơn vị ABC quản lý.",
+							icon: "error",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					}
+				});
+			}
+		})
+	}
+</script>

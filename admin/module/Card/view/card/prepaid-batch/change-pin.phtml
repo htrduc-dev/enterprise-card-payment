@@ -1,0 +1,101 @@
+<div class="modal-header">
+	<h5 class="modal-title">Cập nhật mã PIN theo lô</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+<div class="modal-body">
+	<div class="alert alert-danger" id="alert-update-pin" role="alert" style="display: none"></div>
+	<form id="frmUpdatePin" method="post">
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-4">
+				<span class="text-danger">*</span> Nhập mã PIN:
+			</label>
+			<div class="col-md-7">
+				<input type="text" name="card_pin" class="form-control" value="">
+			</div>
+		</div>
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-4">
+				<span class="text-danger">*</span> Xác nhận mã PIN:
+			</label>
+			<div class="col-md-7">
+				<input type="text" name="confirm_card_pin" class="form-control" value="">
+			</div>
+		</div>
+		<input type="hidden" name="batch_id" value="<?= $infoCardBatch['id']?>">
+		<input type="hidden" name="act" value="update">
+	</form>
+</div>
+<div class="modal-footer modal-footer-uniform">
+	<button type="button" class="btn btn-secondary" data-dismiss="modal">
+		<i class="fa fa-remove"></i> Đóng
+	</button>
+	<button type="button" class="btn btn-primary float-right" onClick="updateMultiPin()">
+		<i class="fa fa-save"></i> Lưu
+	</button>
+</div>
+
+<script type="text/javascript">
+	
+function updateMultiPin()
+{	
+	var card_pin = $('#frmUpdatePin input[name="card_pin"]').val();
+	var confirm_card_pin = $('#frmUpdatePin input[name="confirm_card_pin"]').val();
+	
+	card_pin = $.trim(card_pin);
+	confirm_card_pin = $.trim(confirm_card_pin);
+
+	if ( card_pin == '' ) {
+		$('#alert-update-pin').html('Vui lòng nhập mã PIN');
+		$('#alert-update-pin').show();
+		return false;
+	}
+	else {
+		$('#alert-update-pin').hide();
+	}
+
+	if ( card_pin.length != 6 ) {
+		$('#alert-update-pin').html('Mã PIN phải 6 ký tự số');
+		$('#alert-update-pin').show();
+		return false;
+	}
+	else {
+		$('#alert-update-pin').hide();
+
+	}
+
+	if ( card_pin != confirm_card_pin ) {
+		$('#alert-update-pin').html('Xác thực mã PIN không đúng');
+		$('#alert-update-pin').show();
+		return false;
+	}
+	else {
+		$('#alert-update-pin').hide();
+	}
+	
+	$.ajax({
+		type: "POST",
+		cache: false,
+		url: '/card/prepaid-batch/change-pin',
+		data: $('#frmUpdatePin').serialize()
+	})
+	.done(function( data ) {
+		if (data == -1) {
+			Swal.fire({				
+				icon: 'warning!',
+				text: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		} 
+		else {
+			Swal.fire(
+				'Đã cập nhật!',
+				'Cập nhật thành công',
+				'success'
+			).then(() => {
+				location.reload();
+			});
+		}
+	});
+}
+</script>

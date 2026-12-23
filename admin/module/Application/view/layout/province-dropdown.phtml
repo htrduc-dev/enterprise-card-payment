@@ -1,0 +1,92 @@
+<a href="#" class="waves-effect waves-light dropdown-toggle bg-lighter local-header-menu" data-toggle="dropdown">
+	<i class="mdi mdi-account-location"></i>
+	<?php		
+	
+		if (isset($aProvince[$iAccountProvinceId])) {
+			echo $aProvince[$iAccountProvinceId];
+		}
+
+		$i = 0;
+		$aProvince1 = $aProvince2 = $aProvince3 = $aProvince4 = array();
+		foreach ($aProvince as $id => $val) {
+			if ( ($i % 4) == 0 ) {
+				$aProvince1[$id] = $val;
+			}
+			elseif ( ($i % 4) == 1 ) {
+				$aProvince2[$id] = $val;
+			}
+			elseif ( ($i % 4) == 2 ) {
+				$aProvince3[$id] = $val;
+			}	
+			elseif ( ($i % 4) == 3 ) {
+				$aProvince4[$id] = $val;
+			}	
+			$i++;
+		}
+	?>
+	<span class="pull-right-container">
+		<i class="fa fa-sort-down pull-right"></i>
+	</span>
+</a>
+
+							
+<div class="dropdown-menu multi-column columns-4">
+	<div class="row">
+		<div class="col-sm-3">
+			<ul class="list-group list-group-flush">
+				<?php foreach ($aProvince1 as $id => $val) : ?>
+
+					<li class="list-group-item" onClick="changeAdminProvince(<?= $id;?>)">
+						<a href="javascript:;">
+							<i class="fa fa-map-marker"></i>
+							<?= $val; ?>
+						</a>
+					</li>
+
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<div class="col-sm-3">
+			<ul class="list-group list-group-flush">
+				<?php foreach ($aProvince2 as $id => $val) : ?>
+
+					<li class="list-group-item" onClick="changeAdminProvince(<?= $id;?>)">
+						<a href="javascript:;">
+							<i class="fa fa-map-marker"></i>
+							<?= $val; ?>
+						</a>
+					</li>
+
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<div class="col-sm-3">
+			<ul class="list-group list-group-flush">
+				<?php foreach ($aProvince3 as $id => $val) : ?>
+
+					<li class="list-group-item" onClick="changeAdminProvince(<?= $id;?>)">
+						<a href="javascript:;">
+							<i class="fa fa-map-marker"></i>
+							<?= $val; ?>
+						</a>
+					</li>
+
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<div class="col-sm-3">
+			<ul class="list-group list-group-flush">
+				<?php foreach ($aProvince4 as $id => $val) : ?>
+
+					<li class="list-group-item" onClick="changeAdminProvince(<?= $id;?>)">
+						<a href="javascript:;">
+							<i class="fa fa-map-marker"></i>
+							<?= $val; ?>
+						</a>
+					</li>
+
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,192 @@
+<?php
+$iOffset = ($aFilter['page_num'] - 1) * $aFilter['page_size'];
+$index = $iOffset;
+$aFirstRecord = current($oPaginator);
+?>
+
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script src="/js/jquery.number.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+    $('.number-format').number(true);
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'province_id',
+                                    'id' => 'select_search_province_id',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Đơn vị --',
+                                    'selected' => $aFilter['province_id'],
+                                    'aData' => $optionProvince
+                                )
+                            );
+
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="customer_name" value="<?= $this->escapeHtml($aFilter['customer_name']); ?>"
+                                class="form-control" placeholder="Tên khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon btn-bet-date">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button class="btn btn-primary" onClick="show()">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <button class="btn btn-info" onClick="report()">
+                                <i class="fa fa-file-o"></i> Xuất file
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                            <input type="hidden" name="act" value="1">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->partial('layout/paginator-manual.phtml', array(
+                        'sUrl'          => '/report/card-partner/total-ho',
+                        'iOffset'       => $iOffset,
+                        'iTotal'        => $iTotalRecord,
+                        'iLimit'        => $aFilter['page_size'],
+                        'iPage'         => $aFilter['page_num'],
+                        'aRequestUri'   => $aFilter,
+                    ));
+                    ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Đơn vị</th>
+                            <th class="text-center">Khách hàng</th>
+                            <th class="text-center">Mã khách hàng</th>
+                            <th class="text-center">Phát sinh trong kỳ</th>
+                            <th class="text-center">Trả sau</th>
+                            <th class="text-center">Trả trước</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?php
+                                    echo ++$index;
+                                    // if ($iTotalRecord == 0) {
+                                    // 	$iTotalRecord = $item['card_partner_total'];
+                                    // }
+                                    ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+                                    if ($optionProvince[$item['province_id']]) {
+                                        echo $optionProvince[$item['province_id']];
+                                    }
+                                    ?>
+                            </td>
+                            <td>
+                                <?= $item['customer_name']; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item['customer_code']; ?>
+                            </td>
+                            <td>
+                                <?php
+                                    $iTotal = $item['no_tra_sau'] + $item['no_tra_truoc'];
+                                    echo number_format($iTotal);
+                                    ?>
+                            </td>
+
+                            <td class="text-right">
+                                <?= number_format($item['no_tra_sau']); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item['no_tra_truoc']); ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+                </div>
+
+                <div>
+                    <?php
+                    echo $this->partial('layout/paginator-manual.phtml', array(
+                        'sUrl'          => '/report/card-partner/total-ho',
+                        'iOffset'       => $iOffset,
+                        'iTotal'        => $iTotalRecord,
+                        'iLimit'        => $aFilter['page_size'],
+                        'iPage'         => $aFilter['page_num'],
+                        'aRequestUri'   => $aFilter,
+                    ));
+                    ?>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function() {
+
+    $("#select_search_province_id").select2();
+
+});
+
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+</script>

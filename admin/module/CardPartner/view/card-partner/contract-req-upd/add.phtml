@@ -1,0 +1,154 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmUpdateData" method="post" >
+					<?php if ( !empty($sErrorMessage) ) : ?>
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							&nbsp;
+						</label>
+						<div class="col-md-9">
+							<p class="text-danger">
+								<strong><?= $sErrorMessage; ?></strong>
+							</p>
+						</div>
+					</div>
+					<?php endif; ?>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Mã hợp đồng:
+						</label>						
+						<div class="col-md-7">	
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('contract_code')); ?>
+								<span class="input-group-append">
+									<button class="btn btn-info btn-sm" type="button" onClick="getInfoData()">
+										Tra cứu
+									</button>
+								</span> 
+							</div>
+							<?= $this->formElementErrors($oForm->get('contract_code'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+				
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Chính sách chiết khấu:
+						</label>						
+						<div class="col-md-7">							
+							<?= $this->formElement($oForm->get('discount_id')); ?>
+							<?= $this->formElementErrors($oForm->get('discount_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Hạn mức:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('limit')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('limit'), ['class' => 'text-danger']); ?>							
+						</div>
+					</div>	
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số tiền ký quỹ:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('balance')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('balance'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Ghi chú:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('notes')); ?>
+							<?= $this->formElementErrors($oForm->get('notes'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							File đính kèm:
+						</label>
+						<div class="col-md-7">
+							<?php 					   
+								echo $this->partial(
+									'application/manage-file/manage-file.phtml',
+									[
+										'iObjectId' => 0,
+										'sObjectTable' => 'contract_req_upd',
+										'sCsrfToken' => $this->CommonView()->enSessionUpload($this->CurrentAccount()->id, 0, 'contract_req_upd')
+									]
+								); 
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info btn-fdata">
+								<i class="ti-save-alt"></i> Lưu
+							</button>						
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+		
+
+<script src="/js/manage.file.js"></script>
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$("#frmUpdateData .inputmask").inputmask({
+		alias: 'decimal',
+		groupSeparator: ','
+	});
+	
+});
+
+function getInfoData()
+{
+	var contract_code = $('#frmUpdateData input[name="contract_code"]').val();
+	location.href = "/card-partner/contract-req-upd/add?contract_code=" + contract_code;
+}
+	
+</script> 

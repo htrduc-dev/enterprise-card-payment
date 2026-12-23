@@ -1,0 +1,195 @@
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+					<?php
+						echo $this->Breadcrumbs()->currentPage();
+					?>
+				</h4>
+                <div class="box-tools pull-right">
+					<a href="/card-partner/enterprise/add" class="btn btn-info btn-sm">
+						<i class="fa fa-plus"></i> Thêm
+					</a>
+                </div>
+            </div>
+            
+			<div class="box-body">
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<div class="col-4">
+							<input type="text" name="name" value="<?= $this->escapeHtml($aFilter['name']);?>" class="form-control" placeholder="Tên...">
+						</div>
+						<div class="col-4">
+							<input type="text" name="customer_code" value="<?= $this->escapeHtml($aFilter['customer_code']);?>" class="form-control" placeholder="Mã khách hàng...">
+						</div>	
+						<div class="col-4">
+							<input type="text" name="tax_code" value="<?= $this->escapeHtml($aFilter['tax_code']);?>" class="form-control" placeholder="Mã số thuế...">
+						</div>
+					</div>		
+					
+					<div class="form-group row">
+						<div class="col-4">
+							<?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'status',
+										'id' => '',
+										'class' => 'form-control',
+										'default' => '-1',
+										'default_name' => '-- Trạng thái --',
+										'selected' => $aFilter['status'],
+										'aData' => $optionStatus
+									)
+								);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group">
+						<div class="col-sm-12 text-center">
+							<button type="submit" class="btn btn-primary ">
+								<i class="fa fa-search"></i> Tìm
+							</button>
+						</div>
+					</div>
+				</form>
+			</div>
+			
+			
+            <div class="box-body no-padding">
+				
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th class="text-center" rowspan="2">STT</th>
+                                <th class="text-center" rowspan="2">Tên</th>
+								<th class="text-center" rowspan="2">Mã khách hàng</th>
+								<th class="text-center" rowspan="2">Mã số thuế</th>
+                                <th class="text-center" rowspan="2">Điện thoại</th>
+								
+								<th class="text-center" colspan="2">Số lượng thẻ</th>
+								
+                                <th class="text-center" rowspan="2">Tiền ký quỹ</th>
+                                <th class="text-center" rowspan="2">Công nợ</th>
+                                <th class="text-center" rowspan="2">Hạn mức</th>
+                                <th class="text-center" rowspan="2">Trạng thái</th>
+                                <th class="text-center" rowspan="2">Ngày tạo</th>
+                                <th class="text-center" rowspan="2">Thao tác</th>
+                            </tr>
+							<tr>
+                                <th class="text-center">Trả trước</th>
+                                <th class="text-center">Trả sau</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                                <tr>
+                                    <td class="text-center">
+                                        <?= ++$iOffset; ?>
+                                    </td>
+
+                                    <td>
+                                        <a href="javascript:;" onClick="showInfoEnterprise(<?= $item->id; ?>)">
+                                            <?= $item->name; ?>
+                                        </a>
+
+                                    </td>
+									<td class="text-center">
+										<a href="/card-partner/enterprise/edit?id=<?= $item->id; ?>" >
+                                        	<?= $item->customer_code; ?>
+										</a>
+                                    </td>
+									<td class="text-center">
+                                        <?= $item->tax_code; ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?= $item->tel; ?>
+                                    </td>
+
+									<td align="right">
+										<a href="/card/prepaid?card_partner_id=<?= $item->id; ?>">
+                                       		<?= $item->num_card_prepaid; ?>
+										</a>
+                                    </td>
+									<td align="right">
+										<a href="/card/postpaid?card_partner_id=<?= $item->id; ?>">
+                                       		<?= $item->num_card_postpaid; ?>
+										</a>
+                                    </td>
+                                    <td align="right">
+										<?= number_format($item->balance); ?>
+                                    </td>
+
+                                    <td align="right">
+                                        <?= number_format($item->partner_debt); ?>
+                                    </td>
+
+                                    <td align="right">
+                                        <?= number_format($item->partner_limit); ?>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <?php if ( isset($optionStatus[$item->status]) ) : ?>
+											<?php echo $optionStatus[$item->status];?>
+										<?php endif; ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php
+                                        	echo $this->CommonView()->viewDateTime($item->create_date);
+                                        ?>
+                                    </td>
+                                    <td class="text-center">										
+                                        <a href="/card-partner/enterprise/change-password?id=<?= $item->id; ?>" class="btn btn-circle btn-warning btn-xs">
+                                            <i class="ti-key"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+            <!-- /.box-body -->
+
+            <div class="box-footer">
+                <?php
+                echo $this->paginationControl(
+                    $this->aPaginator,
+                    'Sliding',
+                    'layout/paginator',
+                    [
+                        'route' => 'card-partner/enterprise',
+                        //'options' => ['action' => 'index'],
+                        'request_uri' => $aFilter,
+                    ]
+                );
+                ?>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-update-status" tabindex="-1">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-card-partner-info" tabindex="-1">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content"></div>
+	</div>
+</div>
+
+<script src="/js/card.partner.js"></script>

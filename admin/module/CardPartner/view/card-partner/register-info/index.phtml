@@ -1,0 +1,233 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="name" value="<?= $this->escapeHtml($aFilter['name']); ?>" class="form-control" placeholder="Tên...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái --',
+                                    'selected' => $aFilter['status'],
+                                    'aData' => $optionStatus
+                                )
+                            );
+                            ?>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner/register-info',
+                            'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+
+                <!-- /.box-body -->
+                <div class="box-body no-padding">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">STT</th>
+                                    <th class="text-center">Tên doanh ngiệp</th>
+                                    <th class="text-center">MST</th>
+                                    <th class="text-center">Điện thoại</th>
+                                    <th class="text-center">Email</th>
+                                    <th class="text-center">Mã giới thiệu</th>
+                                    <th class="text-center">NVKD quản lý</th>
+                                    <th class="text-center">Trạng thái</th>
+                                    <th class="text-center">Ngày tạo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($this->aPaginator as $item) : ?>
+                                    <tr>
+                                        <td class="text-center">
+                                            <?= ++$iOffset; ?>
+                                        </td>
+                                        <td>
+                                            <?= $item->name; ?>
+                                        </td>
+                                        <td class="text-center">
+                                            <?= $item->tax_code; ?>
+                                        </td>
+                                        <td class="text-center">
+                                            <?= $item->phone; ?>
+                                        </td>
+                                        <td>
+                                            <?= $item->email; ?>
+                                        </td>
+                                        <td class="text-center">
+                                            <?= $item->referral_code; ?>
+                                        </td>
+                                        <td>
+                                            <?= $item->agency_fullname; ?>
+                                        </td>
+                                        <td class="text-center">
+                                            <?php if ($item->status == 0) : ?>
+                                                <a href="javascript:;" onClick="showFrmUpdateStatus(<?= $item['id']; ?>)">
+                                                    Chưa xử lý
+                                                </a>
+                                            <?php else : ?>
+                                                Đã liên hệ khách hàng & xử lý
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="text-center">
+                                            <?php
+                                            echo $this->CommonView()->viewDateTime($item->created_at);
+                                            ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+
+
+
+                    </div>
+                </div>
+                <!-- /.box-body -->
+                <div class="wrapper-paginator mt-1">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner/register-info',
+                            'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+                    <input type="hidden" name="data_id" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus('yes')">
+                    <i class="ti-check-box"></i> Đã liên hệ khách hàng & xử lý
+                </button>
+
+                <button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+                    <i class="ti-close"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    function showFrmUpdateStatus(data_id) {
+        $('#frmUpdateStatus input[name="data_id"]').val(data_id);
+        $('#modal-confirm-data').modal({
+            backdrop: 'static',
+            keyboard: false
+        });
+    }
+
+    function updateStatus(act) {
+        var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+        notes = $.trim(notes);
+        if (notes == '') {
+            $('#modal-notes-error').show();
+            return false;
+        } else {
+            $('#modal-notes-error').hide();
+        }
+
+        $('#frmUpdateStatus input[name="act"]').val(act);
+        $.ajax({
+                type: "POST",
+                cache: false,
+                url: '/card-partner/register-info/update-status',
+                data: $('#frmUpdateStatus').serialize()
+            })
+            .done(function(data) {
+
+                if (data == -1) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else {
+                    Swal.fire(
+                        'Đã cập nhật!',
+                        'Cập nhật thành công',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+
+    }
+</script>

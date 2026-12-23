@@ -1,0 +1,122 @@
+/* CSS Document */
+
+body {
+	font-size: 0.9rem;
+}
+
+.dropdown-menu {
+	min-width: 150px;
+}
+.dropdown-menu.columns-2 {
+	min-width: 300px;
+}
+.dropdown-menu.columns-3 {
+	min-width: 450px;
+}
+.dropdown-menu.columns-4 {
+	min-width: 600px;
+}
+@media (max-width: 767px) {
+	.dropdown-menu.multi-column {
+		min-width: 240px !important;
+		overflow-x: hidden;
+	}
+}
+ 
+.dropdown-menu.columns-3 .list-group-item,
+.dropdown-menu.columns-4 .list-group-item {
+	padding: 0.5rem 1.25rem;
+}
+
+.sidebar-menu > li {
+	margin: 0;
+}
+.sidebar-menu > li > a > i {
+	margin-right: 5px;
+}
+.treeview-menu > li > a {
+	padding: 3px 5px 3px 15px;
+}
+.treeview-menu > li > a > i {
+	padding-right: 5px;;
+}
+
+
+
+.table > tbody > tr > td  {
+	padding: 0.5rem;
+	font-size: 0.9rem;
+}
+
+.table-local > thead > tr > th {
+	padding: 0.75rem;
+	/*background-color: #e6e6e6;*/
+}
+
+.btn-frm-search, .btn-frm-vertical {
+	font-size: 1.1rem;
+	padding: 4px 12px;
+}
+
+.btn-bet-date {
+	border-radius: 0 !important;
+	background-color: #f7f7f9 !important;
+	font-weight: 400;
+	border-left: none !important;
+	border-right: none;
+}
+
+.local-header-menu {
+	text-align: left !important;	
+	font-size: 1.2rem !important;
+	min-width: 180px !important;
+}
+
+.alert-flsms {
+	
+}
+
+label.error {
+	color: #F7060A;
+}
+
+button[type="button"].close:focus
+{
+    outline: none;
+}
+
+
+form#frmSearch .form-control,
+form#frmSearch .select2-selection--single
+{
+	border-radius: 3px;
+	height: 32px;
+	border-color: #688cb4;
+}
+
+.dataTable-cp-name, 
+.dataTable-cp-note {
+	width: 300px !important; 
+	white-space: normal; 
+	display: block;
+}
+
+.btn-fdata {width: 150px;}
+.btn-fdata-inline {width: 120px; height: 32px; padding: 0px 16px;}
+.btn-fsearch {width: 120px;}
+.btn-fsearch-inline {width: 120px; height: 32px; padding: 0px 16px;}
+
+.wrapper-paginator {
+	margin-top: 10px;
+}
+
+.no-p-t {padding-top: 0 !important;}
+.no-p-b {padding-bottom: 0 !important;}
+.no-m-t {margin-top: 0 !important}
+.no-m-b {margin-bottom: 0 !important}
+
+
+.container-fluid {
+	padding-right: 0px;
+	padding-left: 0px;
+}

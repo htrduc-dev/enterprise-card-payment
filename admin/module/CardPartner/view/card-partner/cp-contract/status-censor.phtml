@@ -1,0 +1,335 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="contract_code" 
+								   value="<?= $this->escapeHtml($aFilter['contract_code']); ?>"
+                                   class="form-control" placeholder="Mã hợp đồng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="customer_name" 
+								   value="<?= $this->escapeHtml($aFilter['customer_name']); ?>" 
+								   class="form-control" placeholder="Tên khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'discount_id',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Chiết khấu --',
+									'selected' => $aFilter['discount_id'],
+									'aData' => $optionDiscount
+								)
+							);
+							?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'card_type',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Loại thẻ --',
+									'selected' => $aFilter['card_type'],
+									'aData' => array(
+										'0' => 'Trả sau',
+										'1' => 'Trả trước',
+									)
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'agency_id',
+									'id' => 'select_search_agency_bra',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Nhân viên quản lý --',
+									'selected' => $aFilter['agency_id'],
+									'aData' => $optionAgency
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group date">
+                                <input type="text" name="from-date" id="from-date" 
+									   value="<?= $this->escapeHtml($aFilter['from-date']); ?>" class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon" style="border-radius: 0;">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" 
+									   value="<?= $this->escapeHtml($aFilter['to-date']); ?>" 
+									   class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/contract',
+							'options' => ['action' => 'status-censor'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Mã hợp đồng</th>
+                                <th class="text-center">Khách hàng</th>
+                                <th class="text-center">Tổng số thẻ</th>
+                                <th class="text-center">Loại thẻ</th>
+                                <th class="text-center">NV trình duyệt</th>
+                                <th class="text-center">Ngày tạo HĐ</th>
+                                <th class="text-center">Ghi chú</th>
+                                <th class="text-center" style="width: 120px">
+                                    Thao tác
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                            <tr>
+                                <td class="text-center">
+                                    <?php
+										$iAccountId = $this->CurrentAccount()->id;
+										$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+										echo ++$iOffset;
+										?>
+                                </td>
+                                <td class="text-center">
+                                    <a href="javascript:;" onClick="showInfoContract(<?= $item->id; ?>)"
+                                        class="text-info">
+                                        <?= $item->code; ?>
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="javascript:;" onClick="showInfoCommon(<?= $item->card_partner_id; ?>)">
+                                        <?= $item->customer_name; ?>
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <?= number_format($item->number_card); ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php
+										if ($item['card_type'] == 1) {
+											echo "Trả trước";
+										} else {
+											echo "Trả sau";
+										}
+										?>
+                                </td>
+
+                                <td>
+                                    <?= $item->agency_name; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php
+										echo $this->CommonView()->viewDate($item->created_at);
+										?>
+                                </td>
+                                <td>
+                                    <?= $item['notes']; ?>
+                                </td>
+                                <td class="text-center">
+                                    <a href="javascript:;" class="badge badge-success"
+                                        onClick="showFrmUpdateStatus('<?= $sTokenData; ?>')">
+                                        <i class="fa fa-upload"></i> Duyệt HĐ
+                                    </a>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <!-- /.box-body -->
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/contract',
+							'options' => ['action' => 'status-censor'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-card-partner-info" tabindex="-1">
+    <div class="modal-dialog" style="max-width: 80%;">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-cp-contract-info" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung trình duyệt vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung trình duyệt
+                        </label>
+                    </div>
+                    <input type="hidden" name="token_data" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus('yes')">
+                    <i class="ti-check-box"></i> Đồng ý duyệt & trình thẩm định
+                </button>
+                <button type="button" class="btn btn-danger float-right" onClick="updateStatus('no')">
+                    <i class="ti-close"></i> Từ chối duyệt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('js/card.partner.js'))
+	->appendFile($this->basePath('js/search.select.js'))
+?>
+
+<script type="text/javascript">
+function showFrmUpdateStatus(token_data) {
+    $('#frmUpdateStatus input[name="token_data"]').val(token_data);
+    $('#modal-notes-error').hide();
+
+    $('#modal-confirm-data').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
+}
+
+function updateStatus(act) {
+    var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+    $('#frmUpdateStatus input[name="act"]').val(act);
+
+    notes = $.trim(notes);
+    if (notes == '') {
+        $('#modal-notes-error').show();
+        return false;
+    } else {
+        $('#modal-notes-error').hide();
+    }
+
+
+    $.ajax({
+            type: "POST",
+            cache: false,
+            url: '/card-partner/contract/status-censor',
+            data: $('#frmUpdateStatus').serialize()
+        })
+        .done(function(data) {
+            if (data == -1) {
+                Swal.fire({
+                    icon: 'warning!',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                Swal.fire(
+                    'Đã cập nhật!',
+                    'Cập nhật thành công',
+                    'success'
+                ).then(() => {
+                    location.reload();
+                });
+            }
+        });
+
+}
+</script>

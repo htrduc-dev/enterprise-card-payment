@@ -1,0 +1,165 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="driver_phone" value="<?= $this->escapeHtml($aFilter['driver_phone']); ?>"
+                                class="form-control" placeholder="SĐT...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="driver_code" value="<?= $this->escapeHtml($aFilter['driver_code']); ?>"
+                                class="form-control" placeholder="Biển số xe...">
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'transport-mana/driver',
+							//'options' => ['action' => 'log-topup'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Họ tên</th>
+                            <th class="text-center">SĐT</th>
+                            <th class="text-center">Mã lái xe</th>
+                            <th class="text-center">Mã QR</th>
+                            <th class="text-center">Ngày cập nhật</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td>
+                                <?= $item->fullname; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->phone; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->driver_code; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if (!empty($item->qr_url)) : ?>
+                                <img src="/uploads<?= $item->qr_url; ?>" height="30" />
+                                <?php else : ?>
+                                <a href="javascript:;" onClick="updateQRCode(<?= $item->id; ?>)">
+                                    Tạo QR
+                                </a>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->modidated_at);
+									?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+
+                </div>
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'transport-mana/driver',
+							//'options' => ['action' => 'log-topup'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+<script type="text/javascript">
+function updateQRCode(driver_id) {
+    $.ajax({
+        type: 'POST',
+        url: '/transport-mana/driver/qr-data',
+        data: {
+            act: 'update',
+            driver_id: driver_id
+        },
+        dataType: 'html',
+        success: function(response) {
+            if (response == 'error' || response == -1) {
+                Swal.fire({
+                    icon: 'warning',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                Swal.fire(
+                    'Đã cập nhật!',
+                    'Cập nhật thành công',
+                    'success'
+                ).then(() => {
+                    location.reload();
+                });
+            }
+        },
+        error: function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+</script>

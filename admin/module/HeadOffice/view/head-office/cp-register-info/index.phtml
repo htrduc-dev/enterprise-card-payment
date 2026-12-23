@@ -1,0 +1,164 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'province_id',
+                                    'id' => 'select_search_province_id',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Đơn vị --',
+                                    'selected' => $aFilter['province_id'],
+                                    'aData' => $optionProvince
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="name" value="<?= $this->escapeHtml($aFilter['name']); ?>" class="form-control"
+                                placeholder="Tên...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'status',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Trạng thái --',
+									'selected' => $aFilter['status'],
+									'aData' => $optionStatus
+								)
+							);
+							?>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'head-office/cp-register-info',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+
+                <!-- /.box-body -->
+                <div class="box-body no-padding">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Đơn vị</th>
+								<th class="text-center">Tên doanh ngiệp</th>
+                                <th class="text-center">MST</th>
+                                <th class="text-center">Điện thoại</th>
+                                <th class="text-center">Email</th>
+                                <th class="text-center">Mã giới thiệu</th>
+                                <th class="text-center">NVKD quản lý</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-center">Ngày tạo</th>
+                            </tr>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                            <tr>
+                                <td class="text-center">
+                                    <?= ++$iOffset; ?>
+                                </td>
+								<td class="text-center">
+									<?= $item->province_name; ?>
+								</td>
+                                <td>
+                                    <?= $item->name; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->tax_code; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->phone; ?>
+                                </td>
+                                <td>
+                                    <?= $item->email; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->referral_code; ?>
+                                </td>
+                                <td>
+                                    <?= $item->agency_fullname; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if ($item->status == 0) : ?>
+                                        Chưa xử lý
+                                    <?php else : ?>
+                                    	Đã liên hệ khách hàng & xử lý
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php
+										echo $this->CommonView()->viewDateTime($item->created_at);
+										?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </table>
+
+
+
+                    </div>
+                </div>
+                <!-- /.box-body -->
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'head-office/cp-register-info',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

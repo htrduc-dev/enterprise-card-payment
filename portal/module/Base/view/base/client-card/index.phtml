@@ -1,0 +1,270 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+<div class="card shadow mb-3">
+
+	<div class="card-header">
+		<h6 class="m-0 font-weight-bold text-primary">Thẻ đã liên kết</h6>
+	</div>
+
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search">
+			<div class="form-group row">
+
+				<div class="col">
+					<input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>" class="form-control input-sm" placeholder="Thẻ..." />
+				</div>
+				<div class="col">
+					<input type="text" name="card_name" value="<?= $this->escapeHtml($aFilter['card_name']); ?>" class="form-control input-sm" placeholder="Tên..." />
+				</div>
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'department_id',
+							'id' => '',
+							'class' => 'form-control form-control',
+							'default' => '0',
+							'default_name' => '- Phòng ban -',
+							'selected' => $this->escapeHtml($aFilter['department_id']),
+							'aData' => $optionPartnerDepartment
+						)
+					);
+					?>
+				</div>
+			</div>
+
+			<div class="form-group row">
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'card_type',
+							'id' => '',
+							'class' => 'form-control form-control',
+							'default' => '-1',
+							'default_name' => '- Loại thẻ -',
+							'selected' => $this->escapeHtml($aFilter['card_type']),
+							'aData' => $optionCardType
+						)
+					);
+					?>
+				</div>
+				<div class="col">
+					<input type="text" name="client_phone" value="<?= $this->escapeHtml($aFilter['client_phone']); ?>" class="form-control input-sm" placeholder="Tài khoản app..." />
+				</div>
+				<div class="col">
+				</div>
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button type="submit" class="btn btn-primary btn-sm">
+						<i class="fa fa-search"></i> Tìm kiếm
+					</button>
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?= $this->paginationControl(
+			$this->aPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'base/client-card',
+				'options' => ['action' => 'index'],
+				'query' => $aFilter
+			]
+		); ?>
+
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="dataTable" style="font-size: 0.75rem; width:100%">
+
+				<thead>
+					<tr>
+						<th class="text-center">STT</th>
+						<th class="text-center">Thẻ</th>
+						<th class="text-center">Loại thẻ</th>
+						<th class="text-center">SĐT chủ thẻ</th>
+						<th class="text-center">Phòng ban</th>
+						<th class="text-center">Tên nhân viên</th>
+						<th class="text-center">Tài khoản App</th>
+						<th class="text-center">Ngày tạo</th>
+						<th class="text-center">Thao tác</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<?php foreach ($this->aPaginator as $item) : ?>
+						<tr>
+
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+
+							<td>
+								<?= $item['card_number']; ?>
+								<br>
+								<?= $item->card_name; ?>
+							</td>
+							<td class="text-center">
+								<?php
+								if (isset($optionCardType[$item['card_type']])) {
+									echo $optionCardType[$item['card_type']];
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<?php if ($item->mobile != '') : ?>
+									<?= $item['mobile']; ?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+							</td>
+
+							<td class="text-center">
+								<?php if ($item->department_id > 0) : ?>
+									<?php
+									if (isset($optionPartnerDepartment[$item['department_id']])) {
+										echo $optionPartnerDepartment[$item['department_id']];
+									}
+									?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+							</td>
+
+							<td class="text-center">
+
+								<?php if ($item->staff_id > 0) : ?>
+									<?php
+									if (isset($optionPartnerStaff[$item['staff_id']])) {
+										echo $optionPartnerStaff[$item['staff_id']];
+									}
+									?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+
+							</td>
+
+							<td class="text-center">
+								<?= $item['client_phone']; ?>
+							</td>
+
+							<td class="text-center">
+								<?php
+								if (!empty($item['created_at'])) {
+									$oDateTime = new \DateTime($item['created_at']);
+									echo $oDateTime->format('d-m-Y');
+									echo "<br>";
+									echo $oDateTime->format('H:i:s');
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<?php if ($item->is_deleted == 0) : ?>
+
+									<a href="javascript:;" onclick="updateStatus(<?= $item['id']; ?>)">
+										<span class="badge badge-danger">Hủy liên kết</span>
+									</a>
+
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+
+</div>
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#dataTable').DataTable({
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+			"orderCellsTop": true,
+			"fnDrawCallback": function(oSettings) {}
+		});
+
+		$('.scrollbar-top').width($('table').width());
+		$('.wrapper-scrollbar-top').on('scroll', function(e) {
+			$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+		});
+
+		$('.table-responsive').on('scroll', function(e) {
+			$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+		});
+	});
+</script>
+
+<script type="text/javascript">
+	function updateStatus(id) {
+
+		Swal.fire({
+			icon: 'question',
+			html: 'Bạn có muốn hủy liên kết của Thẻ không ?',
+
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+
+			showDenyButton: true,
+			showCancelButton: false,
+
+		}).then((result) => {
+			if (result.isConfirmed) {
+				// ---------------
+				$.ajax({
+					url: "/base/client-card/update-status",
+					method: "POST",
+					data: {
+						id: id
+					},
+					dataType: "html"
+				}).done(function(data) {
+
+					if (data == 1) {
+						Swal.fire({
+							text: "Bạn đã hủy liên kết của Thẻ thành công.",
+							icon: "success",
+							showConfirmButton: false,
+
+						}).then(function() {
+							location.reload();
+						});
+					}
+
+				});
+				// ---------------
+			}
+		})
+	}
+</script>

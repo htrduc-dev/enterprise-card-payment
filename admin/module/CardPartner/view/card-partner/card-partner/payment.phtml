@@ -1,0 +1,202 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<script src="/js/jquery.number.js"></script>
+<script src="/assets/vendor_components/select2/dist/js/select2.full.js"></script>
+
+<script>
+	$(function() {
+		$('#frmCardPartnerPayment .number-format').number(true);
+	});
+</script>
+
+<div class="row">
+	<div class="col-lg-6 col-12">
+		<div class="box" style="min-height: 420px;">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					<?php
+						echo $this->Breadcrumbs()->currentPage();
+					?>
+				</h4>
+			</div>
+			<form class="form" id="frmCardPartnerPayment" method="post">
+				<div class="box-body">
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span> Khách hàng:
+						</label>
+						<div class="col-md-8">
+							<?= $this->formElement($oForm->get('card_partner_id')); ?>
+							<?= $this->formElementErrors($oForm->get('card_partner_id'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							Mã khách hàng:
+						</label>
+						<div class="col-md-8">
+							<span class="form-control-plaintext" id="plaintext-customer-code"></span>
+						</div>
+					</div>
+				
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							Địa chỉ:
+						</label>
+						<div class="col-md-8">							
+							<span class="form-control-plaintext" id="plaintext-address"></span>
+						</div>
+					</div>
+				
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							Công nợ:
+						</label>
+						<div class="col-md-8">
+							<span class="form-control-plaintext" id="plaintext-partner-debt"></span>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span> Số tiền thanh toán:
+						</label>
+						<div class="col-md-8">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('amount')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('amount'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+				</div>
+				<div class="box-footer text-center">					
+					<button type="button" class="btn btn-info" onClick="payment()">
+						<i class="ti-save-alt"></i> Gạch công nợ
+					</button>
+					<?= $this->formElement($oForm->get('csrf')); ?>
+					<input type="hidden" name="act" value="single">
+				</div>  
+			</form>
+		</div>
+	</div>
+	
+	
+	
+	<div class="col-lg-6 col-12">
+		<div class="box" style="min-height: 420px;">
+			<div class="box-header with-border">
+				<h4 class="box-title">Thanh toán công nợ qua file</h4>
+			</div>
+			<form class="form" id="frmUploadPayment" method="post" enctype="multipart/form-data">
+				<div class="box-body">
+					<div class="form-group row">
+						<div class="custom-file">
+							<?= $this->formElement($oForm->get('attached_file')); ?>
+							<label class="custom-file-label" for="customFile">
+								Thanh toán công nợ qua file
+							</label>
+						</div>
+						<?= $this->formElementErrors($oForm->get('attached_file'), ['class' => 'text-danger']); ?>
+					</div>
+				</div>
+				<div class="box-footer text-center">					
+					<button type="button" class="btn btn-info" onClick="paymentUpload()">
+						<i class="ti-upload"></i> Upload
+					</button>
+					<?= $this->formElement($oForm->get('csrf')); ?>
+					<input type="hidden" name="act" value="multi">
+				</div>  
+			</form>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("#select_card_partner_id").select2({
+		placeholder: 'Tìm khách hàng...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card/search-partner',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+    	getInfoCardPartner(selectedData.id);
+	});
+
+});
+	
+function getInfoCardPartner(card_partner_id)
+{
+	$.ajax({
+		url: "/card/info-partner?card_partner_id=" + card_partner_id,
+		dataType: "json",
+		method: "GET",
+	}).done(function( data ) {
+		if ( typeof data.customer_code != 'undefined' ) {
+			$("#plaintext-customer-code").html(data.customer_code);
+			$("#plaintext-address").html(data.address);
+			
+			var textPartnerDebt = $.number(data.partner_debt);
+			$("#plaintext-partner-debt").html(textPartnerDebt);			
+		}
+		else {
+			$("#plaintext-customer-code").html('');
+			$("#plaintext-address").html('');
+			$("#plaintext-partner-debt").html('');			
+		}
+	});
+}
+	
+function payment()
+{
+	Swal.fire({
+		title: 'Xác nhận!',
+		text: "Bạn có muốn thực hiện chức năng này?",
+		icon: 'info',
+		showCancelButton: true,
+		confirmButtonColor: '#3085d6',
+		cancelButtonColor: '#d33',
+		confirmButtonText: 'Gạch công nợ',
+		cancelButtonText: "Đóng",
+
+	}).then((result) => {
+		if (result.isConfirmed) {
+			$( "#frmCardPartnerPayment" ).submit();			
+		}
+	});
+}
+	
+function paymentUpload()
+{
+	Swal.fire({
+		title: 'Chức năng đang cập nhật.',
+		icon: 'warning'
+	});
+}
+</script> 

@@ -1,0 +1,89 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmUpdateData" method="post" enctype="multipart/form-data">
+					
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							&nbsp;
+						</label>
+						<div class="col-md-9">
+							<?php
+								echo $this->flashMessenger()->render('error');
+								echo $this->flashMessenger()->render('success', ['alert', 'alert-success']);
+							?>
+							<h4 class="text-info">
+								Tất cả dữ liệu hợp đồng và dữ liệu thẻ sẽ chuyển sang nhân viên khác.
+							</h4>
+						</div>
+					</div>
+					
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Từ nhân viên:
+						</label>
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('from_agency_id')); ?>
+							<?= $this->formElementErrors($oForm->get('from_agency_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Đến nhân viên:
+						</label>
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('to_agency_id')); ?>
+							<?= $this->formElementErrors($oForm->get('to_agency_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							Ghi chú:
+						</label>
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('note')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="col-md-12 offset-md-3">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Cập nhật
+							</button>						
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+					
+				</form>
+			</div>
+			
+		</div>
+	</div>
+</div>
+	
+
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$("#from_agency_id").select2({
+		placeholder: '--- Chọn nhân viên ---'
+	});
+	
+	$("#to_agency_id").select2({
+		placeholder: '--- Chọn nhân viên ---'
+	});
+	
+});
+</script>

@@ -1,0 +1,396 @@
+<script type="text/javascript">
+	$(function() {
+		$("#from-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+		$("#to-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+
+	});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					<?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+				</h4>
+			</div>
+
+			<div class="box-body no-p-b">
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="card_number" 
+								   value="<?= $this->escapeHtml($aFilter['card_number']); ?>" 
+								   class="form-control" placeholder="Số thẻ (6 số cuối)...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="card_name" 
+								   value="<?= $this->escapeHtml($aFilter['card_name']); ?>" 
+								   class="form-control" placeholder="Tên trên thẻ...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="mobile" 
+								   value="<?= $this->escapeHtml($aFilter['mobile']); ?>" 
+								   class="form-control" placeholder="SĐT thẻ...">
+                        </div>
+                    </div>
+
+					<div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_partner_id',
+                                    'id' => 'ss_card_partner_id_v1',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm khách hàng --',
+                                    'selected' => $aFilter['card_partner_id'],
+                                    'aData' => $optionCardPartner
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="customer_code" 
+								   value="<?= $this->escapeHtml($aFilter['customer_code']); ?>" class="form-control" placeholder="Mã khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="contract_code" 
+								   value="<?= $this->escapeHtml($aFilter['contract_code']); ?>" class="form-control" placeholder="Mã hợp đồng...">
+                        </div>
+                    </div>
+
+					<div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_batch_id',
+                                    'id' => 'select_search_card_batch_id',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm lô thẻ --',
+                                    'selected' => $aFilter['card_batch_id'],
+                                    'aData' => $optionBatch
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'active_status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái khai báo --',
+                                    'selected' => $aFilter['active_status'],
+                                    'aData' => $optionStatus
+                                )
+                            );
+                            ?>
+                        </div>
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'unblock_status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái hoạt động --',
+                                    'selected' => $aFilter['unblock_status'],
+                                    'aData' => $optionUnblock
+                                )
+                            );
+                            ?>
+                        </div>
+                    </div>
+					
+					<div class="form-group row">
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_class',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Phân hệ thẻ --',
+                                    'selected' => $aFilter['card_class'],
+                                    'aData' => $optionCardClass
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'source',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Phát hành từ --',
+                                    'selected' => $aFilter['source'],
+                                    'aData' => $optionSource
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'province_id',
+									'id' => 'select_search_province_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Đơn vị --',
+									'selected' => $aFilter['province_id'],
+									'aData' => $optionProvince
+								)
+							);
+							?>
+						</div>
+                    </div>
+					
+					<div class="form-group row">
+						<div class="col-4">
+                            <div class="input-group date">
+                                <input type="text" name="from-date" id="from-date" 
+									   value="<?= $this->escapeHtml($aFilter['from-date']); ?>" class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon" style="border-radius: 0;">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" 
+									   value="<?= $this->escapeHtml($aFilter['to-date']); ?>" class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+					</div>
+
+					<div class="form-group">
+						<div class="col-sm-12 text-center">
+
+							<button class="btn btn-primary btn-fsearch" onClick="show()">
+								<i class="fa fa-search"></i> Tìm
+							</button>
+							<button class="btn btn-default btn-fsearch" onClick="report()">
+								<i class="fa fa-file-o"></i> Xuất file
+							</button>
+
+							<input type="hidden" name="select_partner_name" value="<?= $aFilter['select_partner_name']; ?>">
+							<input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+							<input type="hidden" name="act" value="1">
+
+						</div>
+					</div>
+				</form>
+			</div>
+
+			<div class="box-body no-p-t">
+				<div class="wrapper-paginator">
+					<?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'head-office/card-postpaid',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+				</div>
+				<div class="wrapper-scrollbar-top">
+					<div class="scrollbar-top"></div>
+				</div>
+				<div class="table-responsive">
+					<table id="tableFixedColumns" class="table table-bordered table-hover table-striped display nowrap">
+						<tr>
+							<th class="text-center">STT</th>
+							<th class="text-center">Đơn vị</th>
+							<th class="text-center">Số thẻ</th>
+							<th class="text-center">Tên trên thẻ</th>
+							<th class="text-center">Tên khách hàng</th>
+							<th class="text-center">Hạn mức tháng</th>
+							<th class="text-center">Hạn mức ngày</th>
+							<th class="text-center">Dư nợ</th>
+							<th class="text-center">Phát hành</th>
+							<th class="text-center">Trạng thái</th>
+							<th class="text-center">Ngày tạo</th>
+						</tr>
+						<?php foreach ($this->oPaginator as $item) : ?>
+							<tr>
+								<td class="text-center">
+									<?php
+									$iAccountId = $this->CurrentAccount()->id;
+									$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+									echo ++$iOffset;
+									?>
+								</td>
+								<td class="text-center">
+									<?= $item->province_name; ?>
+								</td>
+								<td>
+									<?= $item->card_number; ?>
+								</td>
+								<td>
+									<?= $item->card_name; ?>
+								</td>
+								<td>
+									<span class="dataTable-cp-name">
+										<?= $item->customer_name; ?>
+									</span>
+								</td>
+								<td class="text-right">
+									<?= number_format($item->card_limit); ?>
+								</td>
+								<td class="text-right">
+									<?= number_format($item->card_limit_day); ?>
+								</td>
+								<td class="text-right">
+									<?= number_format($item->balance); ?>
+								</td>
+								<td class="text-center">
+									<?php if (isset($optionSource[$item->source])) : ?>
+										<?php echo $optionSource[$item->source]; ?>
+									<?php endif; ?>
+								</td>
+								<td class="text-center">
+									<?php if ($item->active_status == 3) : ?>
+										<a href="javascript:;" class="badge badge-primary" onClick="showFrmConfirmExpertise('<?= $sTokenData; ?>')" style="margin-top: 3px;">
+											<i class="fa fa-upload"></i> Xác nhận thẩm định
+										</a>
+									<?php else : ?>
+										<?php if (isset($optionStatus[$item->active_status])) : ?>
+											<?php echo $optionStatus[$item->active_status]; ?>
+										<?php endif; ?>
+									<?php endif; ?>
+
+									<?php if ($item->active_status == 1) : ?>
+										<br>
+										<?php if (isset($optionUnblock[$item->unblock_status])) : ?>
+											<?php echo $optionUnblock[$item->unblock_status]; ?>
+										<?php endif; ?>
+									<?php endif; ?>
+								</td>
+								<td class="text-center">
+									<?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</table>
+				</div>
+
+				<div class="wrapper-paginator">
+					<?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'head-office/card-postpaid',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+				</div>
+			</div>
+
+
+		</div>
+
+	</div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-confirm-expertise" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content">
+
+		</div>
+	</div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+	->appendFile($this->basePath('js/search.select.js'))
+	->appendFile($this->basePath('js/scroll-bar.js'))
+?>
+
+<script type="text/javascript">
+	$(function() {
+
+		$('#tableFixedColumns').DataTable({
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+		$("#select_search_province_id").select2();
+
+	});
+
+	function show() {
+		$("#frmSearch input[name='act']").val(1);
+		document.getElementById("frmSearch").submit();
+	}
+
+	function report() {
+		$("#frmSearch input[name='act']").val(2);
+		document.getElementById("frmSearch").submit();
+	}
+
+	function showFrmConfirmExpertise(token_data) {
+		$.ajax({
+			type: 'POST',
+			url: '/head-office/card-postpaid/confirm-expertise',
+			data: {
+				act: 'show',
+				token_data: token_data
+			},
+			dataType: 'html',
+			success: function(response) {
+				if (response == 'error' || response == -1) {
+					Swal.fire({
+						icon: 'warning',
+						text: 'Bạn không có quyền cập nhật chức năng này!'
+					});
+				} else {
+					$('#modal-confirm-expertise .modal-content').html(response);
+					$('#modal-confirm-expertise').modal({
+						backdrop: 'static',
+						keyboard: false
+					});
+				}
+			},
+			error: function(request, status, error) {
+				console.log("ajax call went wrong:" + request.responseText);
+			}
+		});
+
+	}
+</script>

@@ -1,0 +1,133 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+<script>
+	$(function() {
+		$("#from-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+		$("#to-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+	});
+</script>
+
+<div class="card shadow">
+	<div class="card-header">
+		<h6 class="m-0 font-weight-bold text-primary">Lịch sử nạp tiền</h6>
+	</div>
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form method="get" class="user">
+			<div class="form-group row">
+				<div class="col">
+					<input type="text" id="from-date" name="from-date" value="<?php echo $this->escapeHtml($aFilter['from-date']); ?>" class="form-control input-sm" placeholder="Ngày tạo thẻ...">
+				</div>
+				<div class="col">
+					<input type="text" id="to-date" name="to-date" value="<?php echo $this->escapeHtml($aFilter['to-date']); ?>" class="form-control input-sm" placeholder="Đến...">
+				</div>
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button type="submit" class="btn btn-primary btn-sm">
+						<i class="fas fa-search"></i> Tìm kiếm
+					</button>
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?=
+		$this->paginationControl(
+			$this->oPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'card/prepaid',
+				'options' => array('action' => 'card-balance-log'),
+				'query' => $aFilter
+			]
+		);
+		?>
+
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="dataTable" style="font-size: 0.75rem; width:100%">
+				<thead>
+					<tr>
+						<th class="text-center">STT</th>
+						<th class="text-center">Số thẻ</th>
+						<th class="text-center">Số dư đầu kỳ</th>
+						<th class="text-center">Số tiền nạp</th>
+						<th class="text-center">Số dư cuối kỳ</th>
+						<th class="text-center">Thời điểm thực hiện</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<?php foreach ($this->oPaginator as $item) : ?>
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+							<td class="text-center">
+								<?= $item['card_number']; ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item['old_balance']); ?>
+
+							</td>
+							<td class="text-center">
+								<?= number_format($item['balance']); ?>
+
+							</td>
+							<td class="text-center">
+								<?= number_format($item['new_balance']); ?>
+
+							</td>
+							<td class="text-center">
+								<?php
+								if (!empty($item['created_at'])) {
+									$oDateTime = new \DateTime($item['created_at']);
+									echo $oDateTime->format('d-m-Y H:i:s');
+								}
+								?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+
+			</table>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#dataTable').DataTable({
+			// 'dataSrc': "",
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+		$('.scrollbar-top').width($('table').width());
+		$('.wrapper-scrollbar-top').on('scroll', function(e) {
+			$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+		});
+
+		$('.table-responsive').on('scroll', function(e) {
+			$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+		});
+	});
+</script>

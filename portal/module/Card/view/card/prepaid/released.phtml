@@ -1,0 +1,139 @@
+<link href="/css/card.css" media="screen" rel="stylesheet" type="text/css">
+
+<!-- Content Row -->
+<div class="row">
+	<!-- Company Profile -->
+	<div class="col-xl-12 col-lg-12">
+		<div class="card shadow">
+
+			<!-- Card Header -->
+			<div class="card-header">
+
+				<span class="m-0 font-weight-bold text-primary">In Thẻ</span>
+				<span class="float-right">
+					<a href="/card/prepaid" class="btn btn-outline-danger btn-sm">
+						<i class="fa fa-reply"></i>
+					</a>
+				</span>
+
+			</div>
+
+			<!-- Card Body -->
+			<div class="card-body">
+				<form id="frmCardPrinter" method="post">
+					<div class="form-group row">
+						<div class="col mb-3">
+
+							<div class="tbl-card" id="canvas-card-printer-<?= $infoData['id']; ?>">
+								<img class="img-bg" src="<?= $sTemplate; ?>" />
+								<span class="qr-code">
+									<?= $this->CommonView()->showImageV2($infoData['qr_url'], $infoData); ?>
+								</span>
+								<span class="series">
+									<?php
+										$iAccountId = $this->CurrentAccount()->id;
+										$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $infoData);
+									
+										$aFilter['card_token'] = $infoData['card_token'];
+										$sCardNumber = $this->cardManager->decrypt($aFilter);
+
+										echo substr($sCardNumber, 0, 4);
+										echo ' ' . substr($sCardNumber, 4, 4);
+										echo ' ' . substr($sCardNumber, 8, 4);
+										echo ' ' . substr($sCardNumber, 12);
+									?>
+								</span>
+								<span class="txt-last">
+									<?= $infoData['customer_name']; ?>
+								</span>
+								<span class="txt-name">
+									<?= $infoData['card_name']; ?>
+								</span>
+								<span class="to-date">
+									<?php
+									if (!empty($infoData['expiry_date'])) {
+										$oCreateDate = new \DateTime($infoData['expiry_date']);
+										echo $oCreateDate->format('m/y');
+									}
+									?>
+								</span>
+							</div>
+
+						</div>
+
+						<div class="col text-center my-auto">
+							<?php if ($infoData['staff_id'] > 0) : ?>
+							<a href="javascript:;" onClick="sendMail('<?= $sTokenData; ?>')" class="btn btn-outline-danger">
+								<i class="fas fa-envelope"></i> Gửi thẻ về email
+							</a>
+							<?php endif ?>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+
+<script type="text/javascript">
+	function sendMail(id) {
+		Swal.fire({
+			icon: 'question',
+			html: 'Bạn có muốn gửi mail không ?',
+
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+
+			showDenyButton: true,
+			showCancelButton: false,
+
+		}).then((result) => {
+
+			if (result.isConfirmed) {
+				
+				Swal.fire({
+					title: 'Please Wait !',
+					html: 'Vui lòng chờ đợi...',
+					allowOutsideClick: false,
+					onBeforeOpen: () => {
+						Swal.showLoading()
+					},
+				});
+				
+				$.ajax({
+					type: "POST",
+					cache: false,
+					url: '/card/send-mail',
+					data: {token_data: token_data}
+            	}).done(function(data) {
+                	if (data == '00') {
+						Swal.fire({
+							text: "Bạn đã gửi email thành công.",
+							icon: "success",
+							showConfirmButton: false,
+						});
+					} 
+					else if (res == '01') {
+						Swal.fire({
+							text: "Email không hợp lệ.",
+							icon: "warning",
+							showConfirmButton: false,
+						});
+					} 
+					else {
+						Swal.fire({
+							text: "Lõi gửi mail.",
+							icon: "warning",
+							showConfirmButton: false,
+						});
+					}
+            	});
+
+			}
+		});
+	}
+</script>

@@ -1,0 +1,185 @@
+<form id="frmUpdateInvoice" class="form" method="post">
+
+	<div class="modal-header">
+		<h5 class="modal-title">Cập nhật thông tin</h5>
+		<button type="button" class="close" data-dismiss="modal">
+			<span aria-hidden="true">&times;</span>
+		</button>
+	</div>
+
+	<div class="modal-body">
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-3">
+				Tên khách hàng:
+			</label>
+			<div class="col-md-8">				
+				<p class="form-control-plaintext"><?= $infoData['name']?></p>
+			</div>
+		</div>
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-3">
+				Mã số thuế:
+			</label>
+			<div class="col-md-8">			
+				<p class="form-control-plaintext"><?= $infoData['tax_code']?></p>
+			</div>
+		</div>
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-3">
+				Địa chỉ:
+			</label>
+			<div class="col-md-8">
+				<p class="form-control-plaintext"><?= $infoData['address']?></p>
+			</div>
+		</div>
+
+	
+		<hr>
+	
+
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-3">
+				Công ty mẹ:
+			</label>
+			<div class="col-md-8">
+				<select name="parent_id" id="select_card_partner_id" class="form-control" style="width: 100%;">
+					<?php 
+						if ( $infoData['parent_id'] > 0 ) {
+							echo '<option value="'. $infoData['parent_id'] .'" selected="selected">'. $infoData['parent_name'] .'</option>';
+						}
+					?>
+				</select>
+				<small class="form-text text-danger">
+					(Sử dụng cho trường hợp đối tác muốn xuất hóa đơn về cho công ty mẹ)
+				</small>
+			</div>
+		</div>
+
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-3">
+				Mã số thuế:
+			</label>
+			<div class="col-md-8">
+				<input type="text" readonly name="invoice_tax_code" class="form-control" value="<?= $infoDataParent['tax_code']?>">
+			</div>
+		</div>
+
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-3">
+				Địa chỉ:
+			</label>
+			<div class="col-md-8">
+				<input type="text" readonly name="invoice_address" class="form-control" value="<?= $infoDataParent['address']?>">
+			</div>
+		</div>
+		
+		<input type="hidden" name="token_data" value="<?= $sTokenData?>">
+		<input type="hidden" name="act" value="update">
+
+	</div>
+
+	<div class="modal-footer modal-footer-uniform" style="width: 100%;">
+		<button type="button" class="btn btn-secondary" data-dismiss="modal">
+			<i class="fa fa-remove"></i> Đóng
+		</button>	
+		<button type="submit" class="btn btn-primary pull-right">
+			<i class="fa fa-save"></i> Lưu
+		</button>
+	</div>
+	
+</form>
+
+
+<script src="/js/jquery.validate.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("select#select_card_partner_id").select2({
+		placeholder: 'Tìm đối tác...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card-partner/search-publish',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            }
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+    	getInfoCardPartner(selectedData.id);
+	});
+	
+	
+	
+	$("#frmUpdateInvoice").validate({
+		rules: {
+			invoice_tax_code: "required",  
+			invoice_address: "required"
+		},
+		messages: {
+			invoice_tax_code: "Vui lòng nhập thông tin",
+			invoice_address: "Vui lòng nhập thông tin"
+		},
+		submitHandler: function(form) {
+			$.ajax({
+				type: "POST",
+				cache: false,
+				url: '/card-partner/update-invoice',
+				data: $('#frmUpdateInvoice').serialize()
+			})
+			.done(function( data ) {
+				if (data == -1) {
+					Swal.fire({				
+						icon: 'warning!',
+						text: 'Bạn không có quyền cập nhật chức năng này!'
+					});
+				} 
+				else {
+					Swal.fire(
+						'Đã cập nhật!',
+						'Cập nhật thành công',
+						'success'
+					).then(() => {
+						location.reload();
+					});
+				}
+			});
+		}
+	});
+	
+});
+	
+	
+function getInfoCardPartner(card_partner_id)
+{
+	$.ajax({
+		url: "/card-partner/info-partner?card_partner_id=" + card_partner_id,
+		dataType: "json",
+		method: "GET",
+	}).done(function( data ) {
+		if ( typeof data.tax_code != 'undefined' ) {
+			$("#frmUpdateInvoice input[name=invoice_tax_code]").val(data.tax_code);
+			$("#frmUpdateInvoice input[name=invoice_address]").val(data.address);			
+		}
+		else {
+			$("#frmUpdateInvoice input[name=invoice_tax_code]").val('');			
+			$("#frmUpdateInvoice input[name=invoice_address]").val('');
+		}
+	});
+}
+	
+</script>

@@ -1,0 +1,199 @@
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmUpdateData" method="post" enctype="multipart/form-data">
+					<div class="form-group row" >
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Khách hàng:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_partner_id')); ?>
+							<?= $this->formElementErrors($oForm->get('card_partner_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Tên:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('name')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Nhóm khách hàng:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('vip_type')); ?>
+							<?= $this->formElementErrors($oForm->get('vip_type'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							MST:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('tax_code')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Điện thoại:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('tel')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Email doanh nghiệp:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('email')); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Địa chỉ ĐKKD:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('address')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Địa chỉ xuất hóa đơn:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('invoice_address')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Người đại diện pháp luật:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('representative_man')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã khách hàng (Oracle):
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('orc_code')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã PO (Oracle):
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('orc_po_code')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã nhân viên kinh doanh (Oracle):
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('orc_sale_code')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							File đính kèm:
+						</label>
+						<div class="col-md-7">
+							<?php 					   
+							echo $this->partial(
+								'application/manage-file/manage-file.phtml',
+								[
+									'iObjectId' => 0,
+									'sObjectTable' => 'card_partner_req_upd',
+									'sCsrfToken' => $this->CommonView()->enSessionUpload($this->CurrentAccount()->id, 0, 'card_partner_req_upd')
+								]
+							); 
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>						
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+		
+<script src="/js/manage.file.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	$("#select_card_partner_id").select2({
+		placeholder: 'Tìm khách hàng...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card-partner/search-publish',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+	});
+
+});
+	
+</script> 

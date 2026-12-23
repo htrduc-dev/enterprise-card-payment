@@ -1,0 +1,115 @@
+
+<script src="/js/jquery.number.js"></script>
+
+<script type="text/javascript">	
+$(function() {
+	$('#frmAddData .number-format').number(true);	
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">Thêm thông tin</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmAddData" method="POST" enctype="multipart/form-data" >
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span> 
+							Tên đối tác:
+						</label>
+						<div class="col-md-6">							
+							<?php 				
+								echo $this->formElement($oForm->get('name'));
+								echo $this->formElementErrors($oForm->get('name'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span>
+							Mệnh giá cao nhất cho 1 Voucher:
+						</label>
+						<div class="col-md-6">
+							<?php 
+								echo $this->formElement($oForm->get('voucher_max_price')); 
+								echo $this->formElementErrors($oForm->get('voucher_max_price'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span>
+							Số lượng Voucher cao nhất cho 1 lô:
+						</label>
+						<div class="col-md-6">
+							<?php 
+								echo $this->formElement($oForm->get('voucher_max_num')); 
+								echo $this->formElementErrors($oForm->get('voucher_max_num'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span>
+							Tổng giá trị cao nhất cho 1 lô:
+						</label>
+						<div class="col-md-6">
+							<?php 
+								echo $this->formElement($oForm->get('vbatch_max_price')); 
+								echo $this->formElementErrors($oForm->get('vbatch_max_price'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+		
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span>
+							Số lượng Voucher phát hành trong ngày:
+						</label>
+						<div class="col-md-6">
+							<?php 
+								echo $this->formElement($oForm->get('voucher_max_of_day')); 
+								echo $this->formElementErrors($oForm->get('voucher_max_of_day'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-4">
+							<span class="text-danger">*</span>
+							Số lượng Voucher phát hành trong tháng:
+						</label>
+						<div class="col-md-6">
+							<?php 
+								echo $this->formElement($oForm->get('voucher_max_of_month')); 
+								echo $this->formElementErrors($oForm->get('voucher_max_of_month'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+					
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>

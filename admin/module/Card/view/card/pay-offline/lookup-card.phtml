@@ -1,0 +1,103 @@
+<?php if ( isset($infoData['id']) ) : ?>	
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Đơn vị phát hành:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text">
+				<?php 
+					if ( isset($optionProvince[$infoData->province_id]) ) {
+						echo $optionProvince[$infoData->province_id];
+					}
+				?>
+			</p>
+		</div>
+	</div>	
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Chủ thẻ:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text"><?= $infoData->card_name; ?></p>
+		</div>
+	</div>	
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Số ĐT chủ thẻ:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text"><?= $infoData->mobile; ?></p>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col">
+			<p class="card-text">- Loại thẻ:</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text">
+				<?php if ( $infoData->card_type == 1 ) : ?>
+					Trả trước			
+				<?php else: ?>				
+					Trả sau
+				<?php endif; ?>	
+			</p>
+		</div>
+	</div>
+
+	<?php if ( $infoData->card_type == 1 ) : ?>
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Số dư:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text">
+				<?= number_format($infoData->balance); ?>
+			</p>
+		</div>
+	</div>		
+	<?php else: ?>				
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Số dư khả dụng:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text">
+				<?= number_format($infoData->card_limit + $infoData->balance); ?>
+			</p>
+		</div>
+	</div>		
+	<?php endif; ?>	
+
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Trạng thái:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text">
+				<?php if ( $infoData->unblock_status == 1 ) : ?>
+					Đang mở		
+				<?php else: ?>				
+					Đang khóa
+				<?php endif; ?>
+			</p>
+		</div>
+	</div>
+<?php else : ?>
+	<div class="row">
+		<div class="col">
+			<p class="card-text">Không tìm thấy thông tin thẻ</p>
+		</div>		
+	</div>
+<?php endif; ?>

@@ -1,0 +1,646 @@
+
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+                <div class="box-tools pull-right">
+                    <a href="/card-partner/contract/add" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus"></i> Thêm
+                    </a>
+                </div>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="contract_code" value="<?= $this->escapeHtml($aFilter['contract_code']); ?>" class="form-control" placeholder="Mã hợp đồng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="customer_name" value="<?= $this->escapeHtml($aFilter['customer_name']); ?>" class="form-control" placeholder="Tên khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="customer_code" value="<?= $this->escapeHtml($aFilter['customer_code']); ?>" class="form-control" placeholder="Mã khách hàng...">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'discount_id',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Chiết khấu --',
+                                    'selected' => $aFilter['discount_id'],
+                                    'aData' => $optionDiscount
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_type',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Loại thẻ --',
+                                    'selected' => $aFilter['card_type'],
+                                    'aData' => array(
+                                        '0' => 'Trả sau',
+                                        '1' => 'Trả trước',
+                                    )
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'agency_id',
+                                    'id' => 'select_search_agency_bra',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Nhân viên quản lý --',
+                                    'selected' => $aFilter['agency_id'],
+                                    'aData' => $optionAgency
+                                )
+                            );
+                            ?>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'active_status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái khai báo --',
+                                    'selected' => $aFilter['active_status'],
+                                    'aData' => $optionActiveStatus
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'unblock_status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái hợp đồng --',
+                                    'selected' => $aFilter['unblock_status'],
+                                    'aData' => $optionUnblockStatus
+                                )
+                            );
+                            ?>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch" onClick="show()">
+                                <i class=" fa fa-search"></i> Tìm
+                            </button>
+
+                            <button class="btn btn-default btn-fsearch" onClick="report()">
+                                <i class="fa fa-file-o"></i> Xuất file
+                            </button>
+
+                            <input type="hidden" name="act" value="1">
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner/contract',
+                            //'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+
+                <div class="wrapper-scrollbar-top">
+                    <div class="scrollbar-top"></div>
+                </div>
+                <div class="table-responsive">
+                    <table id="tableFixedColumns" class="table table-bordered table-hover table-striped display nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Mã khách hàng</th>
+                                <th class="text-center">Mã hợp đồng</th>
+                                <th class="text-center">Khách hàng</th>
+                                <th class="text-center">Tổng số thẻ</th>
+                                <th class="text-center">Loại thẻ</th>
+                                <th class="text-center">Ký quỹ</th>
+                                <th class="text-center">Hạn mức HĐ</th>
+                                <th class="text-center" style="width: 160px;">
+                                    Chính sách chiết khấu
+                                </th>
+                                <th class="text-center">NVKD quản lý</th>
+                                <th class="text-center">Nhập liệu</th>
+                                <th class="text-center">Ngày tạo HĐ</th>
+                                <th class="text-center">Ngày thẩm định HĐ</th>
+                                <th class="text-center">
+                                    Trạng thái
+                                </th>
+                                <th class="text-center" style="width: 120px">
+                                    Thao tác
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                                <tr>
+                                    <td class="text-center">
+                                        <?php
+                                        $iAccountId = $this->CurrentAccount()->id;
+                                        $sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+
+                                        echo ++$iOffset;
+                                        ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?= $item->customer_code; ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="javascript:;" onClick="showInfoContract(<?= $item->id; ?>)" class="text-info">
+                                            <?= $item->code; ?>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span style="width: 250px !important; white-space: normal; display: block;">
+                                            <a href="javascript:;" onClick="showInfoCommon(<?= $item->card_partner_id; ?>)">
+                                                <?= $item->customer_name; ?>
+                                            </a>
+                                        </span>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item->number_card); ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php
+                                        if ($item['card_type'] == 1) {
+                                            echo "Trả trước";
+                                        } else {
+                                            echo "Trả sau";
+                                        }
+                                        ?>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item->balance); ?>
+                                    </td>
+                                    <td class="text-right">
+                                        <?= number_format($item->partner_limit); ?>
+                                    </td>
+                                    <td>
+                                        <?php if (isset($optionDiscount[$item->discount_id])) : ?>
+                                            <?php echo $optionDiscount[$item->discount_id]; ?>
+                                        <?php else : ?>
+                                            Chưa có
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?= $item->agency_fullname; ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php if ($item->import_id > 0) : ?>
+                                            File
+                                        <?php else : ?>
+                                            Manual
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php
+                                        echo $this->CommonView()->viewDate($item->created_at);
+                                        ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php
+                                        if ($item->active_status == 1) {
+                                            echo $this->CommonView()->viewDate($item->process_at);
+                                        }
+                                        ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php
+                                        $iStatus = (int)$item->active_status;
+                                        if (isset($optionActiveStatus[$iStatus])) {
+                                            echo $optionActiveStatus[$iStatus];
+                                        }
+                                        if ($iStatus == 1) {
+                                            if (isset($optionUnblockStatus[$item->unblock_status])) {
+                                                echo '<br><p class="text-warning">' . $optionUnblockStatus[$item->unblock_status] . '</p>';
+                                            }
+                                        }
+                                        ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php if ( $item->active_status == 0 ) : ?>
+                                            <a href="/card-partner/contract/edit?token=<?= $sTokenData; ?>" class="btn btn-circle btn-info btn-xs">
+                                                <i class="ti-slice"></i>
+                                            </a>
+                                        <?php endif; ?>
+
+                                        <?php if ($item->active_status == 1) : ?>
+                                            <?php if ($item->unblock_status == 1) : ?>
+                                                <a href="javascript:;" class="badge badge-danger" onClick="showFrmUpdateStatus('<?= $sTokenData; ?>', 0)">
+                                                    Khóa
+                                                </a>
+                                            <?php endif; ?>
+
+                                            <?php if ($item->unblock_status == 0) : ?>
+                                                <a href="javascript:;" class="badge badge-success" onClick="showFrmUpdateStatus('<?= $sTokenData; ?>', 1)">
+                                                    Mở khóa
+                                                </a>
+                                            <?php endif; ?>
+
+                                            <?php if (in_array($item->unblock_status, [0, 1])) : ?>
+                                                <br>
+                                                <a href="javascript:;" class="badge badge-warning" onClick="showFrmUpdateStatus('<?= $sTokenData; ?>', 2)">
+                                                    Yêu cầu thanh lý
+                                                </a>
+                                            <?php endif; ?>
+
+                                            <?php if ($item->unblock_status == 2) : ?>
+                                                <a href="javascript:;" class="badge badge-warning" onClick="showFrmConfirmLiquidation('<?= $sTokenData; ?>')">
+                                                    Xác nhận thanh lý
+                                                </a>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+                <!-- /.box-body -->
+
+                <div class="wrapper-paginator ">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'card-partner/contract',
+                            //'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-card-partner-info" tabindex="-1">
+    <div class="modal-dialog" style="max-width: 80%;">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-cp-contract-info" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+
+                    <input type="hidden" name="token_data" value="">
+                    <input type="hidden" name="contract_status" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform" id="modal-confirm-data-btn">
+                <button type="button" class="btn btn-danger" onClick="lockData()">
+                    <i class="ti-lock"></i> Khóa hợp đồng
+                </button>
+                <button type="button" class="btn btn-success" onClick="openData()">
+                    <i class="ti-unlock"></i> Mở khóa hợp đồng
+                </button>
+                <button type="button" class="btn btn-warning" onClick="liquidationData()">
+                    Yêu cầu thanh lý
+                </button>
+
+                <button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+                    <i class="ti-close"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-confirm-liquidation" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmConfirmLiquidation" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error-liquidation" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+
+                    <input type="hidden" name="token_data" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-warning" onClick="confirmLiquidation('Yes')">
+                    Xác nhận thanh lý
+                </button>
+
+                <button type="button" class="btn btn-danger float-right" onClick="confirmLiquidation('No')">
+                    <i class="ti-close"></i> Từ chối thanh lý
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->inlineScript()
+    ->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+    ->appendFile($this->basePath('js/card.partner.js'))
+    ->appendFile($this->basePath('js/scroll-bar.js'))
+    ->appendFile($this->basePath('js/search.select.js'))
+?>
+<script>
+    function show() {
+        $("#frmSearch input[name='act']").val(1);
+        document.getElementById("frmSearch").submit();
+    }
+
+    function report() {
+        $("#frmSearch input[name='act']").val(2);
+        document.getElementById("frmSearch").submit();
+    }
+</script>
+
+<script type="text/javascript">
+    $(function() {
+        $('#tableFixedColumns').DataTable({
+            'paging': false,
+            'lengthChange': false,
+            'searching': false,
+            'ordering': false,
+            'info': false,
+            'autoWidth': false,
+        });
+    });
+
+    function showFrmUpdateStatus(token_data, contract_status) {
+        $('#modal-confirm-data-btn .btn-danger').hide();
+        $('#modal-confirm-data-btn .btn-success').hide();
+        $('#modal-confirm-data-btn .btn-warning').hide();
+        $('#modal-notes-error').hide();
+
+        $('#frmUpdateStatus input[name="token_data"]').val(token_data);
+        $('#frmUpdateStatus input[name="contract_status"]').val(contract_status);
+
+
+        if (contract_status == 0) $('#modal-confirm-data-btn .btn-danger').show();
+        if (contract_status == 1) $('#modal-confirm-data-btn .btn-success').show();
+        if (contract_status == 2) $('#modal-confirm-data-btn .btn-warning').show();
+
+        $('#modal-confirm-data').modal({
+            backdrop: 'static',
+            keyboard: false
+        });
+    }
+
+    function lockData() {
+        var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+        notes = $.trim(notes);
+        if (notes == '') {
+            $('#modal-notes-error').show();
+            return false;
+        } else {
+            $('#modal-notes-error').hide();
+        }
+
+        $.ajax({
+                type: "POST",
+                cache: false,
+                url: '/card-partner/contract/lock',
+                data: $('#frmUpdateStatus').serialize()
+            })
+            .done(function(data) {
+
+                if (data == -1) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else {
+                    Swal.fire(
+                        'Đã cập nhật!',
+                        'Cập nhật thành công',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+    }
+
+    function openData() {
+        var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+        notes = $.trim(notes);
+        if (notes == '') {
+            $('#modal-notes-error').show();
+            return false;
+        } else {
+            $('#modal-notes-error').hide();
+        }
+
+        $.ajax({
+                type: "POST",
+                cache: false,
+                url: '/card-partner/contract/open',
+                data: $('#frmUpdateStatus').serialize()
+            })
+            .done(function(data) {
+
+                if (data == -1) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else {
+                    Swal.fire(
+                        'Đã cập nhật!',
+                        'Cập nhật thành công',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+    }
+
+    function liquidationData() {
+        var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+        notes = $.trim(notes);
+        if (notes == '') {
+            $('#modal-notes-error').show();
+            return false;
+        } else {
+            $('#modal-notes-error').hide();
+        }
+
+        $.ajax({
+                type: "POST",
+                cache: false,
+                url: '/card-partner/contract/liquidation',
+                data: $('#frmUpdateStatus').serialize()
+            })
+            .done(function(data) {
+
+                if (data == -1) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else if (data == -2) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Khách hàng vẫn còn công nợ, không thể thanh lý!'
+                    });
+                } else {
+                    Swal.fire(
+                        'Đã cập nhật!',
+                        'Cập nhật thành công',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+
+    }
+
+
+    function showFrmConfirmLiquidation(token_data) {
+        $('#modal-notes-error').hide();
+
+        $('#frmConfirmLiquidation input[name="token_data"]').val(token_data);
+
+        $('#modal-confirm-liquidation').modal({
+            backdrop: 'static',
+            keyboard: false
+        });
+    }
+
+    function confirmLiquidation(act) {
+        var notes = $('#frmConfirmLiquidation textarea[name="notes"]').val();
+
+        notes = $.trim(notes);
+        if (notes == '') {
+            $('#modal-notes-error-liquidation').show();
+            return false;
+        } else {
+            $('#modal-notes-error-liquidation').hide();
+        }
+
+        $('#frmConfirmLiquidation input[name="act"]').val(act);
+        $.ajax({
+                type: "POST",
+                cache: false,
+                url: '/card-partner/contract/confirm-liquidation',
+                data: $('#frmConfirmLiquidation').serialize()
+            })
+            .done(function(data) {
+
+                if (data == -1) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Bạn không có quyền cập nhật chức năng này!'
+                    });
+                } else if (data == -2) {
+                    Swal.fire({
+                        icon: 'warning!',
+                        text: 'Khách hàng vẫn còn công nợ, không thể thanh lý!'
+                    });
+                } else {
+                    Swal.fire(
+                        'Đã cập nhật!',
+                        'Cập nhật thành công',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+
+    }
+</script>

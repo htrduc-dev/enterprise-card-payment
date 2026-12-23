@@ -1,0 +1,395 @@
+<div class="row">
+    <div class="col-sm-12">
+
+        <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Thông tin doanh nghiệp</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Thông tin thêm</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Thông tin hợp đồng</a>
+            </li>
+			<!--
+            <li class="nav-item">
+                <a class="nav-link" id="pills-file-tab" data-toggle="pill" href="#pills-file" role="tab" aria-controls="pills-file" aria-selected="false">File upload</a>
+            </li>
+			-->
+        </ul>
+		
+        <div class="tab-content" id="pills-tabContent">
+
+            <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                <div class="card shadow" style="font-size: .8rem;">
+                    <!-- Card Body -->
+                    <div class="card-body">
+
+                        <div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Tên doanh nghiệp:
+                                </label>
+                                <input readonly type="text" name="name" class="form-control form-control-sm" value="<?php echo $infoData->name; ?>">
+                            </div>
+                            <div class="col">
+                                <label class="control-label">
+                                    Email doanh nghiệp:
+                                </label>
+                                <input readonly type="text" name="email" class="form-control form-control-sm" value="<?php echo $infoData->email; ?>">
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Mã khách hàng:
+                                </label>
+                                <input readonly type="text" name="customer_code" class="form-control form-control-sm" value="<?php echo $infoData->customer_code; ?>">
+                            </div>
+                            <div class="col">
+                                <label class="control-label">
+                                    Mã số thuế:
+                                </label>
+                                <input readonly type="text" name="tax_code" class="form-control form-control-sm" value="<?php echo $infoData->tax_code; ?>">
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Điện thoại:
+                                </label>
+                                <input readonly type="text" name="tel" class="form-control form-control-sm" value="<?php echo $infoData->tel; ?>">
+                            </div>
+                            <div class="col">
+                                <label class="control-label">
+                                    Địa chỉ:
+                                </label>
+                                <input readonly type="text" name="address" class="form-control form-control-sm" value="<?php echo $infoData->address; ?>">
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Người đại diện pháp luật:
+                                </label>
+                                <input readonly type="text" name="representative_man" class="form-control form-control-sm" value="<?php echo $infoData->representative_man; ?>">
+                            </div>
+                            <div class="col">
+                                <label class="control-label">
+                                    Lĩnh vực kinh doanh:
+                                </label>
+                                <input readonly type="text" name="business_areas" class="form-control form-control-sm" value="<?php echo $infoData->business_areas; ?>">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+			
+            <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+
+                <div class="card shadow" style="font-size: .8rem;">
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        <?= $this->form()->openTag($oForm); ?>
+
+                        <div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Họ tên người liên hệ:
+                                </label>
+                                <?= $this->formElement($oForm->get('contact_name')); ?>
+                                <?= $this->formElementErrors($oForm->get('contact_name')); ?>
+
+                            </div>
+
+                            <div class="col">
+                                <label class="control-label">
+                                    Điện thoại người liên hệ:
+                                </label>
+                                <?= $this->formElement($oForm->get('contact_phone')); ?>
+                                <?= $this->formElementErrors($oForm->get('contact_phone')); ?>
+                            </div>
+                        </div>
+						
+						<div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Email người liên hệ:
+                                </label>
+                                <?= $this->formElement($oForm->get('contact_email')); ?>
+                                <?= $this->formElementErrors($oForm->get('contact_email')); ?>
+                            </div>
+                            <div class="col">
+                                <label class="control-label">
+                                    Địa chỉ thư tín:
+                                </label>
+                                <?= $this->formElement($oForm->get('contact_mail')); ?>
+                                <?= $this->formElementErrors($oForm->get('contact_mail')); ?>
+                            </div>
+                        </div>
+						
+						<div class="form-group row">
+                            <div class="col">
+                                <label class="control-label">
+                                    Quy mô doanh nghiệp theo số lao động:
+                                </label>
+                                <?= $this->formElement($oForm->get('partner_scale')); ?>
+                                <?= $this->formElementErrors($oForm->get('partner_scale')); ?>
+                            </div>
+                            <div class="col">
+                                <label class="control-label">
+                                	Tài khoản ngân hàng doanh nghiệp:
+                                </label>
+                                <?= $this->formElement($oForm->get('bank_account')); ?>
+                                <?= $this->formElementErrors($oForm->get('bank_account')); ?>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-sm-3"></div>
+
+                            <div class="col-sm-6">
+                                <button type="submit" class="btn btn-outline-danger btn-block btn-user">
+                                    Lưu
+                                </button>
+                                <?= $this->formElement($oForm->get('csrf')); ?>
+                            </div>
+                        </div>
+
+                        <?= $this->form()->closeTag(); ?>
+
+                    </div>
+                </div>
+
+            </div>
+			
+			
+            <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+
+				<?php if ( count($aPostpaidContract) > 0 ) : ?>	
+                <div class="card shadow mb-2" style="font-size: .8rem;">
+					<div class="card-header">
+						<h6 class="m-0 font-weight-bold text-primary">
+							Hợp đồng thẻ trả sau
+						</h6>
+					</div>	
+					
+					<?php foreach ($aPostpaidContract as $item) : ?>
+					<div class="card-body">
+						<?php if ($item->unblock_status == 2) : ?>
+						<div class="alert alert-warning" role="alert">
+							Hợp đồng đang chờ thanh lý
+						</div>
+						<?php endif; ?>
+						<?php if ($item->unblock_status == 3) : ?>
+						<div class="alert alert-warning" role="alert">
+							Hợp đồng đã thanh lý
+						</div>
+						<?php endif; ?>
+
+						<div class="form-group row">
+							<div class="col">
+								<label class="control-label">
+									Mã hợp đồng:
+								</label>
+								<div class="input-group input-group-sm">
+									<input readonly type="text" name="balance" class="form-control" value="<?= $item->code; ?>">
+								</div>
+							</div>
+							<div class="col">
+								<label class="control-label">
+									Công nợ:
+								</label>
+								<div class="input-group input-group-sm">
+									<input readonly type="text" name="partner_debt" class="form-control" value="<?= number_format($item->partner_debt); ?>">
+									<div class="input-group-append">
+										<span class="input-group-text">VNĐ</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="form-group row">
+							<div class="col">
+								<label class="control-label">
+									Ký quỹ:
+								</label>
+								<div class="input-group input-group-sm">
+									<input readonly type="text" name="balance" class="form-control" value="<?= number_format($item->balance); ?>">
+									<div class="input-group-append">
+										<span class="input-group-text">VNĐ</span>
+									</div>
+								</div>
+							</div>
+							<div class="col">
+								<label class="control-label">
+									Hạn mức:
+								</label>
+								<div class="input-group input-group-sm">
+									<input readonly type="text" name="partner_limit" class="form-control" value="<?= number_format($item->partner_limit); ?>">
+									<div class="input-group-append">
+										<span class="input-group-text">VNĐ</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="form-group row">
+							<div class="col">
+								<label class="control-label">
+									Thời hạn thanh toán:
+								</label>
+								<div class="input-group input-group-sm">
+									<input readonly type="text" name="balance" class="form-control" value="<?= $item->statement_payment_duedate; ?>">
+									<div class="input-group-append">
+										<span class="input-group-text">NGÀY</span>
+									</div>
+								</div>
+							</div>
+							<div class="col">
+								<label class="control-label">
+									Chính sách chiết khấu:
+								</label>
+								<div class="input-group input-group-sm">
+
+									<?php if ( $item->discount_id > 0 ) : ?>
+										<input readonly type="text" name="partner_limit" class="form-control" value="<?= $item->discount_name; ?>">
+										<div class="input-group-append">
+											<a href="javascript:;" class="input-group-text text-primary" onClick="showDiscount(<?= $item->discount_id; ?>)">
+												Xem chi tiết 
+											</a>
+										</div>
+									<?php else : ?>
+										<input readonly type="text" name="partner_limit" class="form-control" value="Chưa có">
+									<?php endif; ?>
+								</div>
+
+							</div>
+						</div>
+
+
+					</div>
+
+					<hr>
+					<?php endforeach; ?>
+
+                </div>
+				<?php endif; ?>
+				
+
+                <div class="card shadow" style="font-size: .8rem;">
+
+                    <?php if (isset($infoContract_TT)) : ?>
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Hợp đồng trả trước</h6>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="card-body">
+
+                            <div class="form-group row">
+
+                                <div class="col">
+                                    <label class="control-label">
+                                        Mã hợp đồng:
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <input readonly type="text" name="balance" class="form-control" value="<?php echo $infoContract_TT->code; ?>">
+                                    </div>
+                                </div>
+
+                                <div class="col">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+		
+        </div>
+
+
+    </div>
+</div>
+
+
+<div class="modal fade" tabindex="-1" role="dialog" id="modal-detail-discount">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Chi tiết chiết khấu</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body"></div>
+		</div>
+	</div>
+</div>
+
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        <?php if ($this->flashMessenger()->hasSuccessMessages()) : ?>
+            Swal.fire({
+                text: "<?php echo $this->flashMessenger()->getSuccessMessages()[0]; ?>",
+                icon: "success",
+                showConfirmButton: false,
+            })
+        <?php endif; ?>
+    });
+
+    function pay() {
+        var amount = $('#frmPay input[name="amount"]').val();
+        // if (!(amount > 0 && amount <= <?php echo $infoData->partner_debt ?>)) {
+        //     alert('Số tiền thanh toán không hợp lệ!');
+        //     return false;
+        // }
+        $.ajax({
+                type: "POST",
+                url: '/account/card-partner/pay',
+                data: {
+                    amount: amount
+                }
+            })
+            .done(function(data) {
+                if (data == 1) {
+                    Swal.fire({
+                        html: 'Chức năng này cần kết nối Cổng thanh toán. <br> Chúng tôi đang thực hiện kết nối.',
+                        icon: 'error',
+                        showConfirmButton: false,
+                    });
+                }
+            });
+	}
+	
+function showDiscount(discount_id) 
+{	
+	$.ajax({
+        type: 'GET',
+        url: '/account/card-partner/show-discount?discount_id=' + discount_id,
+        dataType: 'html',
+        success: function(response) {
+			$('#modal-detail-discount .modal-content').html(response);
+			$('#modal-detail-discount').modal();
+        },
+        error:function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+}
+</script>

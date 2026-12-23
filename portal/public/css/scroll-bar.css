@@ -1,0 +1,51 @@
+:root {
+	/*Firefox*/
+	scrollbar-color: #DDDDDD white;
+	scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+	height: 8px;
+	width: 8px;
+	/*Firefox*/
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background-color: #dadada;
+	border-radius: 1rem;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background-color: #c0c0c2;
+	/* border: solid 1px #423e3e; */
+}
+
+::-webkit-scrollbar-thumb:active {
+	background-color: #595959d1;
+	/* border: solid 1px #423e3e; */
+}
+
+.wrapper-scrollbar-top,
+.table-responsive {
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	/*Firefox*/
+	scrollbar-color: #DDDDDD white;
+	scrollbar-width: thin;
+}
+
+.wrapper-scrollbar-top {
+	height: 8px;
+}
+
+.scrollbar-top {
+	height: 8px;
+}
+
+.scrollbar-bottom {
+	overflow: none;
+}

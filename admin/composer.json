@@ -1,0 +1,81 @@
+{
+	"name" : "laminas/laminas-mvc-skeleton",
+	"description" : "Laminas MVC Skeleton Application",
+	"type" : "project",
+	"license" : "BSD-3-Clause",
+	"keywords" : [
+		"laminas",
+		"mvc",
+		"skeleton",
+		"framework"
+	],
+	"require" : {
+		"php" : "^7.4",
+		"laminas/laminas-component-installer" : "^1.0 || ^2.1",
+		"laminas/laminas-development-mode" : "^3.2",
+		"laminas/laminas-mvc" : "^3.1.1",
+		"laminas/laminas-db" : "^2.11",
+		"laminas/laminas-paginator" : "^2.9",
+		"laminas/laminas-cache" : "^2.9",
+		"laminas/laminas-authentication" : "^2.7",
+		"laminas/laminas-session" : "^2.9",
+		"laminas/laminas-form" : "^2.15",
+		"laminas/laminas-view" : "^2.11",
+		"laminas/laminas-i18n" : "^2.10",
+		"laminas/laminas-math" : "^3.2",
+		"laminas/laminas-crypt" : "^3.3",
+		"mpdf/qrcode" : "^1.0",
+		"laminas/laminas-mvc-plugin-flashmessenger" : "^1.2",
+		"phpoffice/phpspreadsheet" : "^1.15",
+		"mpdf/mpdf" : "^8.0",
+		"laminas/laminas-mail" : "^2.13",
+		"mongodb/mongodb" : "^1.8",
+		"monolog/monolog" : "^2.3"
+	},
+	"autoload" : {
+		"psr-4" : {
+			"Application\\" : "module/Application/src/",
+			"Account\\" : "module/Account/src",
+			"CardPartner\\" : "module/CardPartner/src",
+			"Card\\" : "module/Card/src",
+			"TransportMana\\" : "module/TransportMana/src",
+			"BusinessData\\" : "module/BusinessData/src",
+			"LookupInfo\\" : "module/LookupInfo/src",
+			"Voucher\\" : "module/Voucher/src",
+			"Setting\\" : "module/Setting/src",
+			"HeadOffice\\" : "module/HeadOffice/src",
+			"Report\\" : "module/Report/src",
+			"Invoice\\" : "module/Invoice/src",
+			"Airtime\\" : "module/Airtime/src"
+		}
+	},
+	"autoload-dev" : {
+		"psr-4" : {
+			"ApplicationTest\\" : "module/Application/test/"
+		}
+	},
+	"scripts" : {
+		"cs-check" : "phpcs",
+		"cs-fix" : "phpcbf",
+		"development-disable" : "laminas-development-mode disable",
+		"development-enable" : "laminas-development-mode enable",
+		"development-status" : "laminas-development-mode status",
+		"post-create-project-cmd" : [
+			"@development-enable",
+			"php bin/update-gitignore.php",
+			"php -r 'if (file_exists(\"bin/remove-package-artifacts.php\")) include \"bin/remove-package-artifacts.php\";'",
+			"php -r 'if (file_exists(\"CHANGELOG.md\")) unlink(\"CHANGELOG.md\");'"
+		],
+		"serve" : "php -S 0.0.0.0:8080 -t public",
+		"test" : "phpunit"
+	},
+	"scripts-descriptions" : {
+		"cs-check" : "Run coding standards checks.",
+		"cs-fix" : "Automatically fix coding standard issues.",
+		"development-disable" : "Disable development mode.",
+		"development-enable" : "Enable development mode.",
+		"development-status" : "Detail whether or not the application is in development mode.",
+		"serve" : "Start the built-in PHP web server and serve the application.",
+		"test" : "Run unit tests."
+	}
+}

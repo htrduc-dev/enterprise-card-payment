@@ -1,0 +1,181 @@
+
+<ul class="menu sm-scrol">
+	
+	<!-- Khách hàng -->
+	<?php if ( $aNotify['cp_khoitao'] > 0 ): ?>
+	<li>
+		<a href="/card-partner/cpcommon/status-creation">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['cp_khoitao'];?>
+			</span>
+			Khách hàng mới tạo
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( $aNotify['cp_kiemduyet'] > 0 ): ?>
+	<li>
+		<a href="/card-partner/cpcommon/status-censor">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['cp_kiemduyet'];?>
+			</span>												
+			Khách hàng đang chờ kiểm duyệt
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( $aNotify['cp_thamdinh'] > 0 ): ?>
+	<li>
+		<a href="/head-office/card-partner?status=3">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['cp_thamdinh'];?>
+			</span>												
+			Khách hàng đang chờ thẩm định
+		</a>
+	</li>
+	<?php endif; ?>
+
+
+	<!-- Hợp đồng -->
+	<?php if ( $aNotify['contract_khoitao'] > 0 ): ?>
+	<li>
+		<a href="/card-partner/contract/status-creation">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['contract_khoitao'];?>
+			</span>
+			Hợp đồng mới tạo
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( $aNotify['contract_kiemduyet'] > 0 ): ?>
+	<li>
+		<a href="/card-partner/contract/status-censor">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['contract_kiemduyet'];?>
+			</span>
+			Hợp đồng đang chờ kiểm duyệt
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( $aNotify['contract_thamdinh'] > 0 ): ?>
+	<li>
+		<a href="/head-office/card-partner-contract?&card_type=-1&active_status=3">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['contract_thamdinh'];?>
+			</span>												
+			Hợp đồng đang chờ thẩm định
+		</a>
+	</li>
+	<?php endif; ?>
+
+
+
+	<!-- Lô thẻ trả trước -->
+	<?php if ( isset($aNotify['card_batch_khoitao']) && $aNotify['card_batch_khoitao'] > 0 ): ?>
+	<li>
+		<a href="/card/batch/status-creation?card_type=-1">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_batch_khoitao'];?>
+			</span>
+			Lô thẻ mới tạo
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( isset($aNotify['card_batch_kiemduyet']) && $aNotify['card_batch_kiemduyet'] > 0 ): ?>
+	<li>
+		<a href="/card-partner/contract/status-censor?card_type=-1">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_batch_kiemduyet'];?>
+			</span>
+			Lô thẻ chờ kiểm duyệt
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( isset($aNotify['card_batch_thamdinh']) && $aNotify['card_batch_thamdinh'] > 0 ): ?>
+	<li>
+		<a href="/head-office/card-batch?card_type=-1&active_status=3">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_batch_thamdinh'];?>
+			</span>												
+			Lô thẻ chờ thẩm định
+		</a>
+	</li>
+	<?php endif; ?>
+
+	
+	
+	<!-- Thẻ trả sau -->	
+	<?php if ( isset($aNotify['card_post_khoitao']) && $aNotify['card_post_khoitao'] > 0 ): ?>
+	<li>
+		<a href="/card/postpaid/status-creation">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_post_khoitao'];?>
+			</span>
+			Thẻ mới tạo
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( isset($aNotify['card_post_kiemduyet']) && $aNotify['card_post_kiemduyet'] > 0 ): ?>
+	<li>
+		<a href="/card/postpaid/status-censor">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_post_kiemduyet'];?>
+			</span>
+			Thẻ chờ kiểm duyệt
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( isset($aNotify['card_post_thamdinh']) && $aNotify['card_post_thamdinh'] > 0 ): ?>
+	<li>
+		<a href="/head-office/card-postpaid?active_status=3">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_post_thamdinh'];?>
+			</span>												
+			Thẻ chờ thẩm định
+		</a>
+	</li>
+	<?php endif; ?>
+	
+	
+	
+	<!-- Thẻ trả trước -->	
+	<?php if ( isset($aNotify['card_pre_khoitao']) && $aNotify['card_pre_khoitao'] > 0 ): ?>
+	<li>
+		<a href="/card/prepaid/status-creation">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_pre_khoitao'];?>
+			</span>
+			Thẻ mới tạo
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( isset($aNotify['card_pre_kiemduyet']) && $aNotify['card_pre_kiemduyet'] > 0 ): ?>
+	<li>
+		<a href="/card/prepaid/status-censor">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_pre_kiemduyet'];?>
+			</span>
+			Thẻ chờ kiểm duyệt
+		</a>
+	</li>
+	<?php endif; ?>
+
+	<?php if ( isset($aNotify['card_pre_thamdinh']) && $aNotify['card_pre_thamdinh'] > 0 ): ?>
+	<li>
+		<a href="/head-office/card-prepaid?active_status=3">
+			<span class="badge badge-pill badge-danger">
+				<?= $aNotify['card_pre_thamdinh'];?>
+			</span>												
+			Thẻ chờ thẩm định
+		</a>
+	</li>
+	<?php endif; ?>
+</ul>
+	

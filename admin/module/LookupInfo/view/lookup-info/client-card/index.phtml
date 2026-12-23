@@ -1,0 +1,139 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="client_phone" value="<?= $this->escapeHtml( $aFilter['client_phone']); ?>"
+                                class="form-control" placeholder="ĐT khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>"
+                                class="form-control" placeholder="Số thẻ (6 số cuối)...">
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon btn-bet-date">
+                                    Thời điểm cập nhật
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'lookup-info/client-card',
+							//'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Số thẻ</th>
+                            <th class="text-center">Tên trên thẻ</th>
+                            <th class="text-center">Tên trên App</th>
+                            <th class="text-center">Tài khoản App</th>
+                            <th class="text-center">Thời điểm cập nhật</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->card_number; ?>
+                            </td>
+                            <td>
+                                <?= $item->card_name; ?>
+                            </td>
+                            <td>
+                                <?= $item->client_name; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->client_phone; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->modified_at);
+									?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+
+                </div>
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'lookup-info/client-card',
+							//'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,266 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+						<div class="col-4">
+                            <input type="text" name="fullname" value="<?= $this->escapeHtml($aFilter['fullname']); ?>" class="form-control"
+                                placeholder="Họ tên...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="username" value="<?= $this->escapeHtml($aFilter['username']); ?>" class="form-control"
+                                placeholder="Tên đăng nhập...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'role_id',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Nhóm quyền --',
+                                    'selected' => $aFilter['role_id'],
+                                    'aData' => $optionRole
+                                )
+                            );
+                            ?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng Thái --',
+                                    'selected' => $aFilter['status'],
+                                    'aData' => $optionStatus
+                                )
+                            );
+                            ?>
+                        </div>
+                        <?php if ($iHeadquarter == 1) : ?>
+                        <div class="col-4">
+                            <?php
+                                echo $this->partial(
+                                    'layout/select.phtml',
+                                    array(
+                                        'name' => 'province_id',
+                                        'id' => 'select_search_province_id',
+                                        'class' => 'form-control',
+                                        'default' => '0',
+                                        'default_name' => '-- Đơn vị --',
+                                        'selected' => $aFilter['province_id'],
+                                        'aData' => $optionProvince
+                                    )
+                                );
+
+                                ?>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-group">
+                            <div class="col-sm-12 text-center">
+                                <button class="btn btn-primary btn-fsearch" onClick="show()">
+                                    <i class="fa fa-search "></i> Tìm
+                                </button>
+                                <button class="btn btn-default btn-fsearch" onClick="report()">
+                                    <i class="fa fa-file-o"></i> Xuất file
+                                </button>
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $aFilter['pagination_limit']; ?>">
+                                <input type="hidden" name="act" value="1">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'report/agency',
+                            //'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Mã ĐV</th>
+                            <th class="text-center">Tên ĐV</th>
+                            <th class="text-center">Phân quyền</th>
+							<th class="text-center">Mã NV</th>
+                            <th class="text-center">Họ và tên</th>
+                            <th class="text-center">Tên đăng nhập</th>
+                            <th class="text-center">Tình trạng</th>
+                            <th class="text-center">Email</th>
+                            <th class="text-center">Điện thoại</th>
+							<th class="text-center">Người tạo</th>
+                            <th class="text-center">Thời điểm tạo</th>
+                        </tr>
+                        <?php foreach ($this->aPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->province_code; ?>
+                            </td>
+                            <td>
+								<a href="javascript:;" onClick="showProvinceList('<?= $item->province_list; ?>')">
+									<?= $item->province_name; ?>
+								</a>
+                            </td>
+                            <td>
+								<?= $item->role_name; ?>
+                            </td>
+							<td class="text-center">
+                                <?= $item->id; ?>
+                            </td>
+                            <td>
+                                <?= $item->fullname; ?>
+                            </td>
+                            <td>
+                                <?= $item->username; ?>
+                            </td>
+
+                            <td class="text-center">
+                                <?php
+                                    if (isset($optionStatus[$item->status])) {
+                                        echo $optionStatus[$item->status];
+                                    }
+                                    ?>
+                            </td>
+                            <td>
+                                <?= $item->email; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->phone; ?>
+                            </td>
+							<td>
+                                <?= $item->creator_fullname; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+
+                </div>
+
+                <div>
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'report/agency',
+                            //'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-province-list" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="max-height: 450px; overflow-y: scroll;">
+			<div class="modal-header">
+				<h5 class="modal-title">Danh sách đơn vị</h5>
+				<button type="button" class="close" data-dismiss="modal">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<table class="table table-bordered table-hover table-striped display nowrap">
+					<thead>
+						<tr>
+							<th class="text-center">STT</th>
+							<th class="text-center">Tên</th>
+						</tr>										
+					</thead>
+					<tbody id="modal-province-list-item">
+						
+					</tbody>
+				</table>
+			</div>
+        </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+	
+var jProvince = <?= json_encode($optionProvince);?>;
+	
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+
+function showProvinceList(sProvinceSelected) {
+	if (sProvinceSelected != '') {
+		const aProvinceSelected = sProvinceSelected.split(",");
+		
+		var stt = 0;
+		var resultHtml = '';
+		$.each(jProvince, function(index, value) {
+			bTrue = aProvinceSelected.includes(index);
+			if ( bTrue ) {
+				stt++;
+				resultHtml = resultHtml + '<tr><td class="text-center">'+ stt +'</td><td>'+ value +'</td></tr>';
+			}
+		}); 
+
+		$('#modal-province-list-item').html(resultHtml);
+		$('#modal-province-list').modal();
+	}
+}
+</script>

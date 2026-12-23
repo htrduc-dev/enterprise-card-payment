@@ -1,0 +1,267 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+                <div class="box-tools pull-right">
+                    <a href="/voucher/voucher/add" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus"></i> Thêm
+                    </a>
+                </div>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="name" value="<?= $this->escapeHtml($aFilter['name']); ?>" class="form-control"
+                                placeholder="Tên lô voucher...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'status',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Trạng thái --',
+									'selected' => $aFilter['status'],
+									'aData' => $optionStatus
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-primary btn-frm-search">
+                                <i class="fa fa-search"></i> Tìm
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $aFilter['pagination_limit']; ?>">
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'voucher/campaign',
+							//'options' => ['action' => 'log-topup'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Tên lô voucher</th>
+                            <th class="text-center">Mệnh giá</th>
+                            <th class="text-center">Số lượng Voucher</th>
+                            <th class="text-center">Ngày tạo</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?php
+									$iAccountId = $this->CurrentAccount()->id;
+									$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+									echo ++$iOffset;
+									?>
+                            </td>
+                            <td>
+                                <a href="/voucher?campaign_id=<?= $item->id; ?>">
+                                    <?= $item->name; ?>
+                                </a>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->voucher_price); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= $item->number_voucher; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php if (isset($optionStatus[$item->status])) : ?>
+                                <?php echo $optionStatus[$item->status]; ?>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <a href="javascript:;" class="badge badge-success"
+                                    onClick="openVoucher('<?= $sTokenData; ?>')">
+                                    Mở voucher
+                                </a>
+                                <a href="javascript:;" class="badge badge-danger"
+                                    onClick="lockVoucher('<?= $sTokenData; ?>')">
+                                    Khóa voucher
+                                </a>
+                            </td>
+
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'voucher/campaign',
+							//'options' => ['action' => 'log-topup'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<script type="text/javascript">
+function lockVoucher(token_data) {
+    Swal.fire({
+        title: 'Xác nhận!',
+        text: "Bạn có muốn thực hiện chức năng này?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Cập nhật',
+        cancelButtonText: "Đóng",
+        input: 'text',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'Vui lòng nhập lý do khóa thẻ ...'
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+
+            $.ajax({
+                type: 'POST',
+                url: '/voucher/campaign/lock',
+                data: {
+                    token_data: token_data,
+                    notes: result.value
+                },
+                dataType: 'html',
+                success: function(response) {
+                    if (response == 'error' || response == -1) {
+                        Swal.fire({
+                            icon: 'warning',
+                            text: 'Bạn không có quyền cập nhật chức năng này!'
+                        });
+                    } else {
+                        Swal.fire(
+                            'Đã cập nhật!',
+                            'Cập nhật thành công',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    }
+                },
+                error: function(request, status, error) {
+                    console.log("ajax call went wrong:" + request.responseText);
+                }
+            });
+
+        }
+    });
+
+
+}
+
+function openVoucher(token_data) {
+    Swal.fire({
+        title: 'Xác nhận!',
+        text: "Bạn có muốn thực hiện chức năng này?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Cập nhật',
+        cancelButtonText: "Đóng",
+        input: 'text',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'Vui lòng nhập lý do khóa thẻ ...'
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                type: 'POST',
+                url: '/voucher/campaign/open',
+                data: {
+                    token_data: token_data,
+                    notes: result.value
+                },
+                dataType: 'html',
+                success: function(response) {
+                    if (response == 'error' || response == -1) {
+                        Swal.fire({
+                            icon: 'warning',
+                            text: 'Bạn không có quyền cập nhật chức năng này!'
+                        });
+                    } else {
+                        Swal.fire(
+                            'Đã cập nhật!',
+                            'Cập nhật thành công',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    }
+                },
+                error: function(request, status, error) {
+                    console.log("ajax call went wrong:" + request.responseText);
+                }
+            });
+        }
+    });
+}
+</script>

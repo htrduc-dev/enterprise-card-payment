@@ -1,0 +1,236 @@
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+			
+			<div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="title" 
+								   value="<?= $this->escapeHtml($aFilter['title']); ?>"
+                                   class="form-control" placeholder="Tiêu đề...">
+                        </div>
+                        <div class="col-4">
+                           	<?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'agency_id',
+										'id' => 'select_search_agency_com',
+										'default' => '0',
+										'default_name' => '-- Nhân viên quản lý --',
+										'class' => 'form-control',
+										'selected' => $aFilter['agency_id'],
+										'aData' => $optionAgency
+									)
+								);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group date">
+                                <input type="text" name="from-date" id="from-date" 
+									   value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                       class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon" style="border-radius: 0;">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" 
+									   value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                       class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                    </div>
+					
+					<div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch">
+                                <i class="fa fa-search"></i> Tìm
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $aFilter['pagination_limit']; ?>">
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                
+                <!-- /.box-body -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped display nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Tiêu đề</th>
+								<th class="text-center">File gốc</th>
+								<th class="text-center">Dữ liệu thành công</th>
+                                <th class="text-center">Tổng số</th>
+                                <th class="text-center">Hợp lệ</th>
+                                <th class="text-center">Ngày tạo</th>
+                                <th class="text-center">Người tạo</th>
+								<th class="text-center">Người duyệt</th>
+                                <th class="text-center">Ghi chú</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $index => $item) : ?>
+                            <tr>
+                                <td class="text-center">
+                                    <?php
+                                        $iAccountId = $this->CurrentAccount()->id;
+                                        $sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+                                        echo $index + 1;
+                                  	?>
+                                </td>
+                                <td>
+									<a href="/card-partner/cpcommon?import_id=<?= $item['id']; ?>">
+										<?= $item['title']; ?>
+									</a>
+                                </td>
+								<td class="text-center">
+									<a href="<?= $item['file']; ?>">
+										Download
+									</a>
+                                </td>
+								<td class="text-center">
+									<a href="/card-partner/import-cp/export-succ-data?import_id=<?= $item['id']; ?>">
+										Download
+									</a>
+                                </td>
+                                <td class="text-center">
+                                	<?= $item['total_record']; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item['total_valid_data']; ?>
+                                </td>
+								<td class="text-center">
+                                    <?php
+                                        echo $this->CommonView()->viewDateTime($item['created_at']);
+                                   	?>
+                                </td>
+                                <td>
+                                    <?= $item['agency_creator']; ?>
+                                </td>
+								<td>
+                                    <?= $item['agency_name']; ?>
+                                </td>
+                                <td>
+                                    <?= $item['note']; ?>
+                                </td>
+                                <td class="text-center">
+                                    <a href="javascript:;" class="badge badge-success"
+                                        onClick="showFrmUpdateStatus('<?= $sTokenData; ?>')">
+                                        <i class="fa fa-upload"></i> Trình duyệt
+                                    </a>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+                
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung trình duyệt vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="note"></textarea>
+                        <label id="modal-note-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung trình duyệt
+                        </label>
+                    </div>
+                    <input type="hidden" name="token_data" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus()">
+                    <i class="ti-check-box"></i> Trình duyệt
+                </button>
+                <button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+                    <i class="ti-close"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('js/search.select.js'))
+?>
+
+
+<script type="text/javascript">
+function showFrmUpdateStatus(token_data) {
+    $('#frmUpdateStatus input[name="token_data"]').val(token_data);
+    $('#modal-note-error').hide();
+
+    $('#modal-confirm-data').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
+}
+
+function updateStatus() {
+    var note = $('#frmUpdateStatus textarea[name="note"]').val();
+
+    note = $.trim(note);
+    if (note == '') {
+        $('#modal-note-error').show();
+        return false;
+    } else {
+        $('#modal-note-error').hide();
+    }
+
+
+    $.ajax({
+            type: "POST",
+            cache: false,
+            url: '/card-partner/import-cp/status-creation',
+            data: $('#frmUpdateStatus').serialize()
+        })
+        .done(function(data) {
+            if (data == -1) {
+                Swal.fire({
+                    icon: 'warning!',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                Swal.fire(
+                    'Đã cập nhật!',
+                    'Cập nhật thành công',
+                    'success'
+                ).then(() => {
+                    location.reload();
+                });
+            }
+        });
+
+}
+
+</script>

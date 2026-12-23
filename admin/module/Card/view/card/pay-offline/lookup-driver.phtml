@@ -1,0 +1,46 @@
+<?php if ( isset($infoData['phone']) ) : ?>	
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Đơn vị:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text">
+				<?php 
+					if ( isset($optionProvince[$infoData->province_id]) ) {
+						echo $optionProvince[$infoData->province_id];
+					}
+				?>
+			</p>
+		</div>
+	</div>	
+
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Họ tên:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text"><?= $infoData->fullname; ?></p>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col">
+			<p class="card-text">
+				- Số điện thoại:
+			</p>
+		</div>
+		<div class="col text-right">
+			<p class="card-text"><?= $infoData->phone; ?></p>
+		</div>
+	</div>
+<?php else : ?>
+	<div class="row">
+		<div class="col">
+			<p class="card-text">Không tìm thấy thông tin lái xe</p>
+		</div>		
+	</div>
+<?php endif; ?>

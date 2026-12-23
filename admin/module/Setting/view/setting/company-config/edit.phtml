@@ -1,0 +1,173 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">Sửa thông tin</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form method="POST" enctype="multipart/form-data" >
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> 
+							Điểm tích lũy:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('config_loyal_point')); ?>
+								<span class="input-group-addon" style="border-radius: 0;">
+									%
+								</span>
+							</div>
+							<?php 								
+								echo $this->formElementErrors($oForm->get('config_loyal_point'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span>
+							Thẻ trên tài khoản:
+						</label>
+						<div class="col-md-5">
+							<?php 
+								echo $this->formElement($oForm->get('config_card')); 
+								echo $this->formElementErrors($oForm->get('config_card'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span>
+							Gửi SMS:
+						</label>
+						<div class="col-md-5">
+							<?php 
+								echo $this->formElement($oForm->get('send_sms')); 
+								echo $this->formElementErrors($oForm->get('send_sms'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span>
+							Ngày tạo bảng kê:
+						</label>
+						<div class="col-md-5">
+							<?php 
+								echo $this->formElement($oForm->get('debt_statement_day')); 
+								echo $this->formElementErrors($oForm->get('debt_statement_day'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span>
+							Số ngày duyệt bảng kê:
+						</label>
+						<div class="col-md-5">
+							<?php 
+								echo $this->formElement($oForm->get('verify_statement_numday')); 
+								echo $this->formElementErrors($oForm->get('verify_statement_numday'), ['class' => 'text-danger']);
+							?>
+							<div class="help-block">
+								Số ngày chạy duyệt bảng kê sau ngày tạo bảng kê.
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> 
+							VAT:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('vat_tax_percent')); ?>
+								<span class="input-group-addon" style="border-radius: 0;">
+									%
+								</span>
+							</div>
+							<?php 								
+								echo $this->formElementErrors($oForm->get('vat_tax_percent'), ['class' => 'text-danger']);
+							?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Template thẻ trả sau:
+						</label>
+						<div class="col-md-5">
+							<div class="custom-file">
+								<?= $this->formElement($oForm->get('card_postpaid_template')); ?>
+								<label class="custom-file-label" for="customFile">
+									Chọn template
+								</label>
+							</div>
+							<?= $this->formElementErrors($oForm->get('card_postpaid_template'), ['style' => 'color:red']); ?>
+							<?php if ( !empty($infoData->card_postpaid_template) ) : ?>
+								<?= $this->CommonView()->showImageFormV2($infoData->card_postpaid_template); ?>
+							<?php endif; ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Template thẻ trả trước:
+						</label>
+						<div class="col-md-5">
+							<div class="custom-file">
+								<?= $this->formElement($oForm->get('card_prepaid_template')); ?>
+								<label class="custom-file-label" for="customFile">
+									Chọn template
+								</label>
+							</div>
+							<?= $this->formElementErrors($oForm->get('card_prepaid_template'), ['style' => 'color:red']); ?>
+							<?php if ( !empty($infoData->card_prepaid_template) ) : ?>
+								<?= $this->CommonView()->showImageFormV2($infoData->card_prepaid_template); ?>
+							<?php endif; ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Template voucher:
+						</label>
+						<div class="col-md-5">
+							<div class="custom-file">
+								<?= $this->formElement($oForm->get('voucher_template')); ?>
+								<label class="custom-file-label" for="customFile">
+									Chọn template
+								</label>
+							</div>
+							<?= $this->formElementErrors($oForm->get('voucher_template'), ['style' => 'color:red']); ?>
+							<?php if ( !empty($infoData->voucher_template) ) : ?>
+								<?= $this->CommonView()->showImageFormV2($infoData->voucher_template); ?>
+							<?php endif; ?>
+						</div>
+					</div>				
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+					
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>

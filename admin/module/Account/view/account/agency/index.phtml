@@ -1,0 +1,200 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+                <div class="box-controls pull-right">
+                    <a href="/account/agency/add" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus"></i> Thêm
+                    </a>
+                </div>
+            </div>
+
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="username"
+								   value="<?= $this->escapeHtml($aFilter['username']); ?>"
+								   class="form-control" placeholder="Tên đăng nhập..." autocomplete="off">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'role_id',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Nhóm quyền --',
+									'selected' => $aFilter['role_id'],
+									'aData' => $optionRole
+								)
+							);
+							?>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'account/agency',
+							//'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <!-- /.box-body -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+							<th class="text-center">Mã NV</th>
+                            <th class="text-center">Họ tên</th>
+                            <th class="text-center">Tên đăng nhập</th>
+                            <th class="text-center">Nhóm</th>
+                            <th class="text-center">Tình trạng</th>
+							<th class="text-center">Người tạo</th>
+                            <th class="text-center">Thời điểm tạo</th>
+                            <th class="text-center">Thời điểm cập nhật</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        <?php foreach ($this->aPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+							<td class="text-center">
+                                <?= $item->id; ?>
+                            </td>
+                            <td>
+                                <?= $item->fullname; ?>
+                            </td>
+                            <td>
+                                <?= $item->username; ?>
+                            </td>
+                            <td>
+                                <?php
+									if (isset($optionRole[$item->role_id])) {
+										echo $optionRole[$item->role_id];
+									}
+									?>
+                            </td>
+                            <td class="text-center">
+                                <a href="javascript:;" onclick="updateStatus(<?= $item->id; ?>)">
+                                    <?php
+										if (isset($optionStatus[$item->status])) {
+											echo $optionStatus[$item->status];
+										}
+										?>
+                                </a>
+                            </td>
+							<td>
+                                <?= $item->creator_fullname; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->modified);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									$bolEdit = false;
+									if ($this->CurrentAccount()->super_admin == 1) {
+										$bolEdit = true;
+									} else {
+										if ($this->CurrentAccount()->id != $item->id) {
+											$bolEdit = true;
+										}
+									}
+									?>
+                                <?php if ($bolEdit) : ?>
+                                <a href="/account/agency/edit?id=<?= $item->id; ?>"
+                                    class="btn btn-circle btn-info btn-xs">
+                                    <i class="ti-marker-alt"></i>
+                                </a>
+                                <?php endif; ?>
+
+                                <a href="/account/agency/change-password?id=<?= $item->id; ?>"
+                                    class="btn btn-circle btn-warning btn-xs">
+                                    <i class="ti-key"></i>
+                                </a>
+
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+                </div>
+                <!-- /.box-body -->
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'account/agency',
+							//'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <script type="text/javascript">
+    function updateStatus(id) {
+        $.ajax({
+            url: "/account/agency/update-status",
+            method: "POST",
+            data: {
+                id: id
+            },
+            dataType: "html"
+        }).done(function(data) {
+            if (data == 'error' || data == -1) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                location.reload();
+            }
+        });
+    }
+    </script>

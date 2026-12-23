@@ -1,0 +1,172 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script src="/js/jquery.number.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+    $('.number-format').number(true);
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>"
+                                class="form-control" placeholder="Số thẻ (6 số cuối)...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="client_phone" value="<?= $this->escapeHtml($aFilter['client_phone']); ?>"
+                                class="form-control" placeholder="SDT khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="driver_name" value="<?= $this->escapeHtml($aFilter['driver_name']); ?>"
+                                class="form-control" placeholder="Họ tên lái xe...">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="request_id" value="<?= $this->escapeHtml($aFilter['request_id']); ?>"
+                                class="form-control" placeholder="Mã chuyến đi...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="amount" value="<?= $this->escapeHtml($aFilter['amount']); ?>"
+                                class="form-control number-format" placeholder="Số tiền giao dịch...">
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon btn-bet-date">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $aFilter['pagination_limit']; ?>">
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card/postpaid',
+							'options' => ['action' => 'trans'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Mã chuyến đi</th>
+                            <th class="text-center">Số thẻ</th>
+                            <th class="text-center">Số tài</th>
+                            <th class="text-center">Số xe</th>
+                            <th class="text-center">Họ tên lái xe</th>
+                            <th class="text-center">Mã lái xe</th>
+                            <th class="text-center">Số tiền</th>
+                            <th class="text-center">Ghi chú</th>
+                            <th class="text-center">Thời điểm giao dịch</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->trans_id; ?>
+                            </td>
+                            <td>
+                                <?= $item->card_number; ?>
+                            </td>
+                            <td>
+                                <?= $item->taxi_code; ?>
+                            </td>
+                            <td>
+                                <?= $item->taxi_serial; ?>
+                            </td>
+                            <td>
+                                <?= $item->driver_name; ?>
+                            </td>
+                            <td>
+                                <?= $item->driver_code; ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->paid_amount); ?>
+                            </td>
+                            <td>
+                                <?= $item->notes; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->created_at);
+									?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+
+                </div>
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card/postpaid',
+							'options' => ['action' => 'trans'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>

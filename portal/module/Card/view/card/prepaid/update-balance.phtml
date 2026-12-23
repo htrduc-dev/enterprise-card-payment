@@ -1,0 +1,216 @@
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+
+<div class="card shadow">
+
+	<div class="card-header">
+		<h6 class="m-0 font-weight-bold text-primary">Nạp tiền Thẻ trả trước</h6>
+	</div>
+
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search">
+			<div class="form-group row">
+
+				<div class="col">
+					<input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>" class="form-control input-sm" placeholder="Thẻ..." />
+				</div>
+				<div class="col">
+					<input type="text" name="card_name" value="<?= $this->escapeHtml($aFilter['card_name']); ?>" class="form-control input-sm" placeholder="Tên chủ thẻ..." />
+				</div>
+
+
+			</div>
+
+			<div class="row">
+
+				<div class="col text-center">
+					<button type="submit" class="btn btn-primary btn-sm">
+						<i class="fa fa-search"></i> Tìm kiếm
+					</button>
+				</div>
+
+			</div>
+
+		</form>
+
+		<hr class="my-3">
+
+		<?php
+		echo $this->paginationControl(
+			$this->oPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'card/prepaid',
+				'options' => ['action' => 'update-balance'],
+				'query' => $aFilter,
+			]
+		);
+		?>
+
+		<div class="card-columns">
+			<?php foreach ($this->oPaginator as $item) : ?>
+				<div class="card border-success">
+					<div class="card-header">
+						<div class="row">
+							<div class="col">
+								<p class="card-text"><small class="text-muted">Thẻ</small></p>
+							</div>
+							<div class="col text-right">
+								<?php
+								$id = $item['id'];
+								echo $item['card_number'];
+								?>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col">
+								<p class="card-text"><small class="text-muted">Chủ thẻ</small></p>
+							</div>
+							<div class="col text-right">
+								<p class="card-text"><small class="text-muted"><?= $item['card_name']; ?></small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col">
+								<p class="card-text"><small class="text-muted">Số CMND</small></p>
+							</div>
+							<div class="col text-right">
+								<p class="card-text"><small class="text-muted"><?= $item['customer_code']; ?></small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col">
+								<p class="card-text"><small class="text-muted">Số dư</small></p>
+							</div>
+							<div class="col text-right">
+								<p class="card-text"><small class="text-muted">
+										<?php echo number_format($item['balance']); ?>
+									</small></p>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col">
+								<p class="card-text"><small class="text-muted">Trạng thái</small></p>
+							</div>
+							<div class="col text-right">
+								<p class="card-text"><small class="text-muted">
+										<?php if ($item['active_status'] == 1) : ?>
+											Active
+										<?php else : ?>
+											Inactive
+										<?php endif; ?>
+									</small></p>
+							</div>
+						</div>
+					</div>
+					<div class="card-body">
+						<form id="frmUpdateBalance<?= $id; ?>" class="user">
+							<div class="row">
+								<div class="col-sm-3">
+									<p class="card-text">
+										<small class="text-muted">Số tiền</small>
+									</p>
+								</div>
+								<div class="col-sm-9">
+									<div class="input-group input-group-sm mb-3">
+										<input type="text" name="balance" class="form-control inputmask">
+										<div class="input-group-append">
+											<span class="input-group-text">VNĐ</span>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-sm-12">
+									<button type="button" class="btn btn-outline-danger btn-block btn-sm btn-user" onClick="updateBalance(<?= $id; ?>)">Nạp tiền</button>
+									<input type="hidden" name="card_id" value="<?= $id; ?>">
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+	</div>
+</div>
+
+<!-- SweetAlert2 -->
+
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+<script type="text/javascript">
+	$(function() {
+		
+		$(".inputmask").inputmask({
+			alias: 'decimal',
+			groupSeparator: ','
+		});
+		
+	});
+	
+	function updateBalance(id) {
+
+		var frm = 'frmUpdateBalance' + id;
+		var balance = $('#' + frm + ' input[name="balance"]').val();
+
+
+		if (balance <= 0) {
+			// alert('Số tiền nạp không hợp lệ');
+
+			// console.log(balance);
+
+			Swal.fire({
+				text: "Số tiền nạp không hợp lệ.",
+				icon: "warning",
+				showConfirmButton: false,
+
+			});
+
+			return false;
+
+		}
+
+		Swal.fire({
+			icon: 'question',
+			html: 'Bạn có muốn nạp tiền Thẻ trả trước không ?',
+
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+
+			showDenyButton: true,
+			showCancelButton: false,
+
+		}).then((result) => {
+			
+			if (result.isConfirmed) {
+				// ---------------
+				$.ajax({
+					type: "POST",
+					cache: false,
+					url: '/card/prepaid/update-balance',
+					data: $("#" + frm).serialize()
+				}).done(function(data) {
+					//location.reload();
+
+					if (data == 1) {
+						if (data == 1) {
+							Swal.fire({
+								html: 'Chức năng này cần kết nối Cổng thanh toán. <br> Chúng tôi đang thực hiện kết nối.',
+								icon: 'error',
+								showConfirmButton: false,
+							});
+						}
+					}
+
+				});
+				// ---------------
+			}
+		})
+
+
+	}
+</script>

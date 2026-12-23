@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="">
+	<meta name="author" content="">
+	<link rel="icon" href="/img/app-icon.ico">
+
+	<title>ECard - Đăng nhập</title>
+
+ <?=
+			$this->headLink(['rel' => 'shortcut icon', 'type' => 'image/vnd.microsoft.icon', 'href' => $this->basePath() . '/img/favicon.ico'])
+				->prependStylesheet($this->basePath('/css/sb-admin-2.css'))
+				->prependStylesheet($this->basePath('/vendor/fontawesome-free/css/all.css'))
+			?> 
+
+	<link href="/vendor/fontawesome-free/css/all.css" rel="stylesheet" type="text/css">
+	<link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet' type='text/css'>
+
+
+	<link href="/css/sb-admin-2.css" rel="stylesheet">
+
+	<?= $this->headScript() ?>
+
+</head>
+
+<body class="bg-gradient-light">
+
+	<div class="container">
+
+		<!-- Outer Row -->
+		<div class="row justify-content-center">
+			<div class="col-xl-10 col-lg-12 col-md-9">
+				<div class="card o-hidden border-0 shadow-lg my-5">
+					<div class="card-body p-0">
+
+						<!-- Nested Row within Card Body -->
+						<div class="row">
+							<div class="col-lg-6 d-none d-lg-block bg-login-image"></div>
+							<div class="col-lg-6">
+								<div class="p-5">
+
+									<div class="text-center">
+										<h1 class="h4 text-gray-900 mb-4">ECARD PORTAL</h1>
+									</div>
+
+									<form id="frmLogin" action="" method="post" class="user">
+										<?php if (!empty($sMessages)) : ?>
+											<div class="alert alert-danger" role="alert">
+												<small>
+													<?= $sMessages ?>
+												</small>
+											</div>
+										<?php endif; ?>
+										<div class="form-group">
+											<?= $this->formElement($oForm->get('username')); ?>
+										</div>
+
+										<div class="form-group">
+											<div class="input-group">
+												<?= $this->formElement($oForm->get('password')); ?>
+												<div class="input-group-append">
+													<span class="input-group-text">
+														<i id="input-eye" class="fa fa-eye-slash"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+
+										<!-- <div class="form-group">
+											<div class="custom-control custom-checkbox small">
+												<?= $this->formElement($oForm->get('remember_me')); ?>
+												<label>Remember
+													Me</label>
+											</div>
+										</div> -->
+
+										<button type="submit" class="btn btn-google btn-user btn-block">
+											Đăng nhập
+										</button>
+
+										<?= $this->formElement($oForm->get('csrf')) ?>
+
+									</form>
+									<div class="text-center mt-2" style="font-size: 12px !important;">
+										<a href="/forget-password">Quên mật khẩu?</a>
+									</div>
+
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<?= $this->inlineScript()
+		->prependFile($this->basePath('/js/sb-admin-2.min.js'))
+		->prependFile($this->basePath('/vendor/jquery-easing/jquery.easing.min.js'))
+		->prependFile($this->basePath('/vendor/bootstrap/js/bootstrap.bundle.min.js'))
+		->prependFile($this->basePath('/vendor/jquery/jquery.min.js'))
+	?>
+
+	<script type="text/javascript">
+		$(document).ready(function() {
+			$('#input-eye').click(function() {
+				$('#input-password').attr('type', $('#input-password').is(':password') ? 'text' : 'password');
+				if ($('#input-password').attr('type') === 'password') {
+					$('#input-eye').removeClass('fa-eye').addClass('fa-eye-slash');
+				} else {
+					$('#input-eye').removeClass('fa-eye-slash').addClass('fa-eye');
+				}
+			});
+		});
+	</script>
+
+</body>
+
+</html>

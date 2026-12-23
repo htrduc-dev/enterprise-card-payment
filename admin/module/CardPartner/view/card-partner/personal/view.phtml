@@ -1,0 +1,125 @@
+<div class="modal-header">
+	<h5 class="modal-title">Thông tin đối tác</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+
+<div class="modal-body">
+	<div class="table-responsive">
+		<table class="table">
+			<tbody>
+				<tr style="border-top: none;">
+					<td width="250" style="border-top: none;">Tên</td>
+					<td style="border-top: none;">  
+						<?= $infoData->name; ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Phân loại khách hàng</td>
+					<td>  
+						<?php 
+							if ( isset($optionPersionalType[$infoData->personal_type]) ) {
+								echo $optionPersionalType[$infoData->personal_type];
+							}
+						?>
+					</td>
+				</tr>
+				<tr>
+					<td>Mã số thuế/Mã khách hàng</td>
+					<td>  
+						<?= $infoData->customer_code; ?>
+					</td>
+				</tr>
+				<tr>
+					<td>File đính kèm</td>
+					<td>  
+						<?php if ( !empty($infoData->attached_file) ) :?>
+							<a href="/upload<?= $infoData->attached_file; ?>" target="_blank">
+								Download
+							</a>
+						<?php endif;?>
+					</td>
+				</tr>
+				<tr>
+					<td>Điện thoại</td>
+					<td>  
+						<?= $infoData->tel; ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Địa chỉ</td>
+					<td>  
+						<?= $infoData->address; ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Hạn mức</td>
+					<td>  						
+						<?= number_format($infoData->partner_limit); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Số tiền ký quỹ</td>
+					<td>  						
+						<?= number_format($infoData->balance); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Công nợ</td>
+					<td>  						
+						<?= number_format($infoData->partner_debt); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Ngày ký</td>
+					<td>  						
+						<?= $this->CommonView()->viewDate($infoData->date_sign); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Ngày hết hạn</td>
+					<td>  						
+						<?= $this->CommonView()->viewDate($infoData->date_expire); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Ngày ký quỹ</td>
+					<td>  						
+						<?= $this->CommonView()->viewDate($infoData->date_kyquy); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Ngày trả ký quỹ</td>
+					<td>  						
+						<?= $this->CommonView()->viewDate($infoData->date_pay_kyquy); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Nhân viên</td>
+					<td>  						
+						
+					</td>
+				</tr>
+				<tr>
+					<td>Số chứng từ ký quỹ</td>
+					<td>  						
+						<?= $infoData->pay_doccument; ?>
+					</td>
+				</tr>
+				<tr>
+					<td>Tên đăng nhập</td>
+					<td>  						
+						<?= $infoData->partner_username; ?>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<div class="modal-footer modal-footer-uniform">
+	<button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+		<i class="fa fa-remove"></i> Đóng
+	</button>
+</div>

@@ -1,0 +1,278 @@
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'merchant_id',
+										'id' => '',
+										'class' => 'form-control',
+										'default' => '-1',
+										'default_name' => '-- Đối tác --',
+										'selected' => $aFilter['merchant_id'],
+										'aData' => $optionMerchant
+									)
+								);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'status',
+										'id' => '',
+										'class' => 'form-control',
+										'default' => '-1',
+										'default_name' => '-- Trạng thái --',
+										'selected' => $aFilter['status'],
+										'aData' => $optionStatus
+									)
+								);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group date">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon" style="border-radius: 0;">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-fsearch">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'airtime/merchant',
+							'options' => ['action' => 'topup-list'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+							<th class="text-center">Đối tác</th>
+                            <th class="text-center">Tiền airtime</th>
+                            <th class="text-center">Chiết khấu (%)</th>
+							<th class="text-center">Tiền phải nộp</th>
+                            <th class="text-center">NV thực hiện</th>
+                            <th class="text-center">Thời gian tạo</th>
+							<th class="text-center">Ghi chú</th>
+							<th class="text-center">NV duyệt</th>
+                            <th class="text-center">Thời gian xử lý</th>
+							<th class="text-center">Ghi chú</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td>
+                                <?= $item->merchant_name; ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->airtime_money); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= $item->discount; ?>
+                            </td>
+							<td class="text-right">
+                                <?= number_format($item->deposit_money); ?>
+                            </td>
+							<td>
+                                <?= $item->name_creator; ?>
+                            </td>
+							<td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->created_at);
+								?>
+                            </td>
+                            <td>
+                                <?= $item->note; ?>
+                            </td>
+							<td>
+                                <?= $item->name_approver; ?>
+                            </td>
+							<td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->approved_at);
+								?>
+                            </td>
+                            <td>
+                                <?= $item->approved_note; ?>
+                            </td>
+                            <td class="text-center">
+                               	<?php if ($item->status == 0) : ?>
+                                <a href="javascript:;" class="badge badge-success"
+                                    onClick="showFrmUpdateStatus(<?= $item['id']; ?>)">
+                                    <i class="fa fa-upload"></i> Duyệt giao dịch
+                                </a>
+                                <?php else : ?>
+                                	<?php if (isset($optionStatus[$item->status])) : ?>
+                                		<?php echo $optionStatus[$item->status]; ?>
+                                	<?php endif; ?>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+                </div>
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'airtime/merchant',
+							'options' => ['action' => 'topup-list'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group row">
+                        <textarea class="form-control" name="note"></textarea>
+                        <label id="modal-note-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+                    <input type="hidden" name="data_id" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus('yes')">
+                    <i class="ti-check-box"></i> Đồng ý duyệt
+                </button>
+                <button type="button" class="btn btn-danger float-right" onClick="updateStatus('no')">
+                    <i class="ti-close"></i> Từ chối duyệt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+});
+	
+function showFrmUpdateStatus(data_id) {
+    $('#frmUpdateStatus input[name="data_id"]').val(data_id);
+    $('#modal-confirm-data').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
+}
+
+function updateStatus(act) {
+    var note = $('#frmUpdateStatus textarea[name="note"]').val();
+
+    note = $.trim(note);
+    if (note == '') {
+        $('#modal-note-error').show();
+        return false;
+    } else {
+        $('#modal-note-error').hide();
+    }
+
+    $('#frmUpdateStatus input[name="act"]').val(act);
+    $.ajax({
+		type: "POST",
+		cache: false,
+		url: '/airtime/merchant/process-topup',
+		data: $('#frmUpdateStatus').serialize()
+	})
+	.done(function(data) {
+		
+		if ( data == -1 ) {
+			Swal.fire({
+				icon: 'warning!',
+				text: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		}
+		else {
+			Swal.fire(
+				'Đã cập nhật!',
+				'Cập nhật thành công',
+				'success'
+			).then(() => {
+				location.reload();
+			});
+		}
+
+	});
+
+}
+</script>

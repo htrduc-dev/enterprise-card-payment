@@ -1,0 +1,267 @@
+<?php
+$iOffset = ($aFilter['page_num'] - 1) * $aFilter['page_size'];
+$index = $iOffset;
+$aFirstRecord = current($oPaginator);
+if ($aFirstRecord) {
+    $iTotalRecord = isset($aFirstRecord['card_partner_total']) ? ($aFirstRecord['card_partner_total']) : 0;
+}
+?>
+
+<link rel="stylesheet" href="/assets/vendor_components/datatable/datatables.css">
+<link rel="stylesheet" href="/assets/vendor_components/datetimepicker/jquery.datetimepicker.css">
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="customer_name" 
+								   value="<?= $this->escapeHtml($aFilter['customer_name']); ?>" 
+								   class="form-control" placeholder="Tên khách hàng...">
+                        </div>
+						<div class="col-4">
+                            <input type="text" name="customer_code" 
+								   value="<?= $this->escapeHtml($aFilter['customer_code']); ?>" 
+								   class="form-control" placeholder="Mã khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'agency_id',
+                                    'id' => 'select_search_agency_com',
+                                    'default' => '0',
+                                    'default_name' => '-- Nhân viên quản lý --',
+                                    'class' => 'form-control',
+                                    'selected' => $aFilter['agency_id'],
+                                    'aData' => $optionAgency
+                                )
+                            );
+                            ?>
+						</div>
+                    </div>
+
+
+                    <div class="form-group row">
+						<div class="col-4">
+                            <div class="input-group">
+								<div class="input-group-prepend">
+									<?php
+									echo $this->partial(
+										'layout/select.phtml',
+										array(
+											'name' => 'year_statement',
+											'id' => 'year_statement',
+											'class' => 'form-control w-70',
+											'selected' => $aFilter['year_statement'],
+											'aData' => $optionStatementYear
+										)
+									);
+									?>
+								</div>
+								<select name="date_range" id="date_range" class="form-control">
+								</select>
+							</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group">
+                                <input type="text" name="from-datetime" id="from-datetime" value="<?= $this->escapeHtml($aFilter['from-datetime']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon btn-bet-date">
+									<i class="fa fa-angle-double-right"></i>
+                                </span>
+                                <input type="text" name="to-datetime" id="to-datetime" value="<?= $this->escapeHtml($aFilter['to-datetime']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+                        <?php if ($iHeadquarter == 1) : ?>
+                        <div class="col-4">
+                            <?php
+                                echo $this->partial(
+                                    'layout/select.phtml',
+                                    array(
+                                        'name' => 'province_id',
+                                        'id' => 'select_search_province_id',
+                                        'class' => 'form-control',
+                                        'default' => '0',
+                                        'default_name' => '-- Đơn vị --',
+                                        'selected' => $aFilter['province_id'],
+                                        'aData' => $optionProvince
+                                    )
+                                );
+
+                                ?>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button class="btn btn-primary btn-fsearch" onClick="show()">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <button class="btn btn-default btn-fsearch" onClick="report()">
+                                <i class="fa fa-file-o"></i> Xuất file
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                            <input type="hidden" name="act" value="1">
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+			
+			<?php 
+				$aTotalResult = isset($oPaginator[0]) ? $oPaginator[0] : [];
+			?>
+			<?php if ( isset($aTotalResult['total_no_tra_sau']) ) : ?>
+			<div class="box-body" style="padding-top: 0px; padding-bottom: 0px;">
+                <h5 class="box-title mb-5">
+                    Tổng trả sau: <?= number_format($aTotalResult['total_no_tra_sau']); ?>
+					-
+					Tổng trả trước: <?= number_format($aTotalResult['total_no_tra_truoc']); ?>
+                </h5>
+            </div>
+			<?php endif; ?>
+
+            <div class="box-body no-p-t">
+
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->partial('layout/paginator-manual.phtml', array(
+                        'sUrl'          => '/report/card-partner/total',
+                        'iOffset'       => $iOffset,
+                        'iTotal'        => $iTotalRecord,
+                        'iLimit'        => $aFilter['page_size'],
+                        'iPage'         => $aFilter['page_num'],
+                        'aRequestUri'   => $aFilter,
+                    ));
+                    ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">
+                                Mã ĐV <br> quản lý KH
+                            </th>
+                            <th class="text-center">Tên ĐV <br> quản lý KH</th>
+                            <th class="text-center">Khách hàng</th>
+                            <th class="text-center">Mã khách hàng</th>
+                            <th class="text-center">Phát sinh trong kỳ</th>
+                            <th class="text-center">Trả sau</th>
+                            <th class="text-center">Trả trước</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?php
+                                    echo ++$index;
+                                    ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item['province_code']; ?>
+                            </td>
+                            <td>
+                                <?= $item['province_name']; ?>
+                            </td>
+                            <td>
+                                <?= $item['customer_name']; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item['customer_code']; ?>
+                            </td>
+                            <td>
+                                <?php
+                                    $iTotal = $item['no_tra_sau'] + $item['no_tra_truoc'];
+                                    echo number_format($iTotal);
+                                    ?>
+                            </td>
+
+                            <td class="text-right">
+                                <?= number_format($item['no_tra_sau']); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item['no_tra_truoc']); ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+
+
+                </div>
+
+                <div>
+                    <?php
+                    echo $this->partial('layout/paginator-manual.phtml', array(
+                        'sUrl'          => '/report/card-partner/total',
+                        'iOffset'       => $iOffset,
+                        'iTotal'        => $iTotalRecord,
+                        'iLimit'        => $aFilter['page_size'],
+                        'iPage'         => $aFilter['page_num'],
+                        'aRequestUri'   => $aFilter,
+                    ));
+                    ?>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('js/search.select.js'))
+	->appendFile($this->basePath('js/common.js'))
+	->appendFile($this->basePath('assets/vendor_components/datetimepicker/build/jquery.datetimepicker.full.js'))
+?>
+
+<script type="text/javascript">
+var aStatementDate = <?= json_encode($aStatementDate) ?>;
+var date_range_selected = '<?= $aFilter['date_range'] ?>';
+	
+$(document).ready(function() {
+
+	$("#from-datetime").datetimepicker({
+		format:'d-m-Y H:i:s'
+    });
+    $("#to-datetime").datetimepicker({
+        format:'d-m-Y H:i:s'
+    });
+	
+    $("#select_search_province_id").select2();
+	
+	$('#year_statement').change(function() {	
+		optionStatementDate(aStatementDate, date_range_selected);
+	});
+
+	$('#date_range').change(function() {
+		showFilterDateTime();
+	});
+
+	optionStatementDate(aStatementDate, date_range_selected);
+	showFilterDateTime(date_range_selected);
+});
+
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+</script>

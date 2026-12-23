@@ -1,0 +1,61 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmAddCard" method="post" >
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> 
+							Tên lô thẻ:
+						</label>
+						<div class="col-md-6">
+							<?= $this->formElement($oForm->get('batch_name')); ?>
+							<?= $this->formElementErrors($oForm->get('batch_name'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> 
+							Mã hợp đồng:
+						</label>
+						<div class="col-md-6">
+							<?= $this->formElement($oForm->get('batch_code')); ?>
+							<?= $this->formElementErrors($oForm->get('batch_code'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+		
+<script src="/assets/vendor_components/select2/dist/js/select2.full.js"></script>
+<script src="/js/card.js"></script>
+		
+

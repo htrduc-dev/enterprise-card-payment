@@ -1,0 +1,77 @@
+<script src="/js/jquery.number.js"></script><script type="text/javascript">
+	
+$(function() {
+	$('#frmUpdateLimit .number-format').number(true);	
+});
+</script>
+
+<div class="modal-header">
+	<h5 class="modal-title">Cập nhật hạn mức</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+
+<div class="modal-body">
+	<div class="alert alert-danger" id="alert-update-limit" role="alert" style="display: none"></div>
+	<form id="frmUpdateLimit" method="post">
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-4">
+				Hạn mức trong tháng:
+			</label>
+			<div class="col-md-7">
+				<input type="text" name="card_limit" class="form-control number-format" value="<?= $infoData['card_limit']?>">
+			</div>
+		</div>
+		<div class="form-group row">
+			<label class="col-form-label text-right col-md-4">
+				Hạn mức trong ngày:
+			</label>
+			<div class="col-md-7">
+				<input type="text" name="card_limit_day" class="form-control number-format" value="<?= $infoData['card_limit_day']?>">
+			</div>
+		</div>
+		
+		<input type="hidden" name="token_data" value="<?= $sTokenData?>">
+		<input type="hidden" name="act" value="update">
+	</form>
+</div>
+
+<div class="modal-footer modal-footer-uniform">
+	<button type="button" class="btn btn-secondary" data-dismiss="modal">
+		<i class="fa fa-remove"></i> Đóng
+	</button>
+	<button type="button" class="btn btn-primary float-right" onClick="updateCardLimit()">
+		<i class="fa fa-save"></i> Lưu
+	</button>
+</div>
+
+<script type="text/javascript">
+	
+function updateCardLimit()
+{	
+	$.ajax({
+		type: "POST",
+		cache: false,
+		url: '/card/postpaid/update-limit',
+		data: $('#frmUpdateLimit').serialize()
+	})
+	.done(function( data ) {
+		if (data == -1) {
+			Swal.fire({				
+				icon: 'warning!',
+				text: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		} 
+		else {
+			Swal.fire(
+				'Đã cập nhật!',
+				'Cập nhật thành công',
+				'success'
+			).then(() => {
+				location.reload();
+			});
+		}
+	});
+}
+</script>

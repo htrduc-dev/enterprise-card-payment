@@ -1,0 +1,313 @@
+
+
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+		
+<script src="/js/jquery.number.js"></script>
+
+<script type="text/javascript">	
+$(function() {
+	$('#frmAddCard .number-format').number(true);
+	$( "#from-date" ).datepicker({ 
+		dateFormat: 'dd-mm-yy',
+		minDate: 0
+	}).datepicker("setDate", new Date());
+
+	var today = new Date();
+    var year = today.getFullYear();
+    var month = today.getMonth();
+    var day = today.getDate();
+	
+    var newDate = new Date(year + 5, today.getMonth()+1, 0);
+	$( "#to-date" ).datepicker({ dateFormat: 'dd-mm-yy' }).datepicker("setDate", newDate);
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmAddCard" method="post" >
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> 
+							Khách hàng:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_partner_id')); ?>
+							<?= $this->formElementErrors($oForm->get('card_partner_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Mã khách hàng:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('customer_code')); ?>
+							<?= $this->formElementErrors($oForm->get('customer_code'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+					<div class="form-group row" style="display: none;">
+						<label class="col-form-label text-right col-md-3">
+							Tên khách hàng:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('customer_name')); ?>					
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Mã hợp đồng:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('contract_code')); ?>
+							<?= $this->formElementErrors($oForm->get('contract_code'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Địa chỉ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('address')); ?>
+							<?= $this->formElementErrors($oForm->get('address'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Chọn lô thẻ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_batch_id')); ?>
+							<?= $this->formElementErrors($oForm->get('card_batch_id'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số lượng phát hành:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('issue_number')); ?>
+							<?= $this->formElementErrors($oForm->get('issue_number'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số điện thoại chủ thẻ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('mobile')); ?>
+							<?= $this->formElementErrors($oForm->get('mobile'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Tên in trên thẻ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_name')); ?>
+							<?= $this->formElementErrors($oForm->get('card_name'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Thời hạn sử dụng:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group date">
+								<?= $this->formElement($oForm->get('issued_date')); ?>
+								<span class="input-group-addon" style="border-radius: 0;">
+									<i class="fa fa-long-arrow-right"></i>
+								</span>
+								<?= $this->formElement($oForm->get('expiry_date')); ?>
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã PIN:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_pin')); ?>
+							<?= $this->formElementErrors($oForm->get('card_pin'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Hạn mức trong tháng:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('card_limit')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('card_limit'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Hạn mức trong ngày:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('card_limit_day')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('card_limit_day'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Phân hệ thẻ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_class')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('card_partner_limit')); ?>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+		
+<script src="/assets/vendor_components/select2/dist/js/select2.full.js"></script>
+
+	
+<script type="text/javascript">	
+$(document).ready(function() {
+	
+	$('#frmAddCard input[name="mobile"]').on('keypress', function(e){
+ 		if (e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) {
+        	e.preventDefault();
+    	}
+	});
+	
+});
+	
+	
+$(function () {
+  	'use strict'
+	
+	$("#card_partner_id").select2({
+		placeholder: 'Tìm khách hàng...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card/search-partner-card',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term,
+					card_type: 0
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+    	getInfoCardPartner(selectedData.id);
+		getOptionBatch(selectedData.id);
+	});
+	
+});
+
+function getInfoCardPartner(card_partner_id)
+{
+	$.ajax({
+		url: "/card-partner/info-partner?card_partner_id=" + card_partner_id,
+		dataType: "json",
+		method: "GET",
+	}).done(function( data ) {
+		if ( typeof data.customer_code != 'undefined' ) {
+			$("#frmAddCard input[name=customer_code]").val(data.customer_code);
+			$("#frmAddCard input[name=customer_name]").val(data.name);
+			$("#frmAddCard input[name=contract_code]").val(data.contract_code_postpaid);
+			$("#frmAddCard input[name=address]").val(data.address);
+			$("#frmAddCard input[name=card_partner_limit]").val(data.partner_limit);
+			$("#frmAddCard input[name=card_limit]").val(data.partner_limit);
+		}
+		else {
+			$("#frmAddCard input[name=customer_code]").val('');
+			$("#frmAddCard input[name=customer_name]").val('');
+			$("#frmAddCard input[name=contract_code]").val('');
+			$("#frmAddCard input[name=address]").val('');
+			$("#frmAddCard input[name=card_partner_limit]").val(0);
+			$("#frmAddCard input[name=card_limit]").val(0);
+		}
+	});
+}
+	
+function getOptionBatch(card_partner_id)
+{
+	var url = '/card/batch/option-select';
+	url = url + '?card_partner_id=' + card_partner_id;
+	url = url + '&card_type=0';
+	
+	$.ajax({
+		url: url,
+		dataType: "json",
+		method: "GET",
+	}).done(function( data ) {
+		$("select#card_batch_id").html('<option value="">-- Chọn lô thẻ --</option>');
+		$.each( data, function( key, item ) {
+			$("select#card_batch_id").append('<option value="'+ item['id'] +'">'+ item['name'] +'</option>');
+		});
+	});
+}
+
+</script>
+		
+

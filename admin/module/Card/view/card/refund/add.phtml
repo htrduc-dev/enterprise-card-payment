@@ -1,0 +1,190 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+			
+			<div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<label class="col-form-label col-md-2 text-right">
+							Mã giao dịch
+						</label>
+						<div class="col-md-8">
+							<div class="input-group"> 
+								<input class="form-control" type="text" name="trans_id" value="<?= $iTransId; ?>">
+								<div class="input-group-append">
+									<button type="submit" class="btn btn-primary btn-sm">
+										<i class="fa fa-search"></i> Tra cứu GD
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					
+                </form>
+            </div>
+			
+			<?php if ( isset($infoTrans->id) ) : ?>
+			<div class="box-body no-p-t">
+				<div class="table-responsive">
+					<table class="table table-bordered display nowrap">
+						<tr>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Mã giao dịch
+							</td>
+							<td>
+								<?= $infoTrans->id; ?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								ID cuốc xe
+							</td>
+							<td>
+								<?= $infoTrans->trans_id; ?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Số thẻ
+							</td>
+							<td>
+								<?= $infoTrans->card_number; ?>
+							</td>
+                    	</tr>
+						<tr>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								SĐT App
+							</td>
+							<td>
+								<?= $infoTrans->client_phone; ?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Số tài
+							</td>
+							<td>
+								<?= $infoTrans->taxi_code; ?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Mã lái xe
+							</td>
+							<td>
+								<?= $infoTrans->driver_code; ?>
+							</td>
+                    	</tr>
+						<tr>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								ĐV phát hành
+							</td>
+							<td>
+								<?php
+								if ( isset($optionProvince[$infoTrans->card_province_id]) ) {
+									echo $optionProvince[$infoTrans->card_province_id];
+								}
+								?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								ĐV sử dụng
+							</td>
+							<td>
+								<?php
+								if ( isset($optionProvince[$infoTrans->driver_province_id]) ) {
+									echo $optionProvince[$infoTrans->driver_province_id];
+								}
+								?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Số tiền
+							</td>
+							<td>
+								<?= number_format($infoTrans->paid_amount); ?>
+							</td>
+                    	</tr>
+						<tr>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Dịch vụ
+							</td>
+							<td>
+								<?php if ($infoTrans->card_type == 1) : ?>
+									Trả trước
+								<?php else : ?>
+									Trả sau
+								<?php endif; ?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Trạng thái
+							</td>
+							<td>
+								<?php if (isset($optionStatus[$infoTrans->status])) : ?>
+                              		<?= $optionStatus[$infoTrans->status]; ?>
+                             	<?php endif; ?>
+							</td>
+							<td style="background-color: rgba(0, 0, 0, 0.05);">
+								Thời điểm giao dịch
+							</td>
+							<td>
+								<?php
+									echo $this->CommonView()->viewDateTime($infoTrans->created_at);
+								?>
+							</td>
+                    	</tr>
+					</table>
+				</div>
+			</div>
+			<?php endif; ?>
+			
+			<?php if ( isset($infoValidRefund['result'])  ) : ?>
+				<?php if ( $infoValidRefund['result'] == 0 ) : ?>
+				<div class="box-body no-p-t">				
+					<form id="frmRefund" method="post" autocomplete="off">
+						<div class="form-group row">
+							<label class="col-form-label col-md-2 text-right">
+								Lý do hoàn trả
+							</label>
+							<div class="col-md-8">
+								<div class="input-group"> 
+									<?= $this->formElement($oForm->get('note')); ?>
+									<div class="input-group-append">
+										<button type="submit" class="btn btn-primary btn-sm">
+											<i class="fa fa-repeat"></i> Hoàn trả
+										</button>
+									</div>
+								</div>
+								<?= $this->formElementErrors($oForm->get('note'), ['class' => 'text-danger']); ?> 
+							</div>
+						</div>
+						<?= $this->formElement($oForm->get('trans_id')); ?>
+						<?= $this->formElement($oForm->get('csrf')); ?>
+					</form>
+				</div>
+				<?php else: ?>
+				<div class="box-body no-p-t">		
+					<?php if ( $infoValidRefund['result'] == 2 ) : ?>
+					<div class="alert alert-success alert-dismissible">
+						<h4>
+							<i class="icon fa fa-check"></i> 
+							<?= $infoValidRefund['message']; ?>
+						</h4>
+					</div>
+					<?php elseif ( $infoValidRefund['result'] == 4 ) : ?>
+					<div class="alert alert-info alert-dismissible">
+						<h4>
+							<i class="icon fa fa-pause"></i> 
+							<?= $infoValidRefund['message']; ?>
+						</h4>
+					</div>
+					<?php else : ?>
+					<div class="alert alert-danger alert-dismissible">
+						<h4><i class="icon fa fa-ban"></i> Không thể hoàn trả!</h4>
+						<?= $infoValidRefund['message']; ?>
+					 </div>
+					<?php endif; ?>
+				</div>
+				<?php endif; ?>
+			<?php endif; ?>
+			
+		</div>
+	</div>
+</div>

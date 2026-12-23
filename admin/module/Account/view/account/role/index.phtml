@@ -1,0 +1,86 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <!-- <div class="box-body no-p-b"> -->
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+                <div class="box-controls pull-right">
+                    <a href="/account/role/add" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus"></i> Thêm
+                    </a>
+                </div>
+            </div>
+
+            <div class="box-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Tên</th>
+                            <th class="text-center">Quyền hiển thị</th>
+                            <th class="text-center">Phân cấp</th>
+                            <th class="text-center" style="width: 450px">Mô tả</th>
+                            <th class="text-center">Người tạo</th>
+                            <th class="text-center">Thời gian tạo</th>
+                            <th class="text-center">Thời gian cập nhật</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        <?php foreach ($this->aPaginator as $index => $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= $index + 1; ?>
+                            </td>
+                            <td>
+                                <a href="/account/role/edit?id=<?= $item->id; ?>">
+                                    <?= $item->name; ?>
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									if (isset($optionPrivacy[$item->privacy])) {
+										echo $optionPrivacy[$item->privacy];
+									}
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									if (isset($optionLevel[$item->level])) {
+										echo $optionLevel[$item->level];
+									}
+									?>
+                            </td>
+                            <td>
+                                <?= $item->description; ?>
+                            </td>
+                            <td>
+                                <?= $item->agency_creator; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->modified_at);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <a href="/account/permission?role_id=<?= $item->id; ?>">
+                                    Phân quyền
+                                </a>
+                            </td>
+
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,114 @@
+
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+		
+<script src="/js/jquery.number.js"></script>
+
+<script type="text/javascript">	
+$(function() {
+	$('#frmAddCard .number-format').number(true);
+	$( "#to-date" ).datepicker({ 
+		dateFormat: 'dd-mm-yy',
+		minDate: 0
+	});
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+				  
+			<div class="box-header">
+				<h4 class="box-title">
+					<?php
+    					echo $this->Breadcrumbs()->currentPage();
+    				?>
+				</h4>  
+			</div>
+			
+			<div class="box-body">
+				<form id="frmAddCard" method="post" >
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Số thẻ:
+						</label>
+						<div class="col-md-7">
+							<input type="text" readonly class="form-control-plaintext" value="<?= $infoData->card_number; ?>">
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Khách hàng:
+						</label>
+						<div class="col-md-7">
+							<input type="text" readonly class="form-control-plaintext" value="<?= $infoData->customer_name; ?>">
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số điện thoại chủ thẻ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('mobile')); ?>
+							<?= $this->formElementErrors($oForm->get('mobile'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Tên in trên thẻ:
+						</label>
+						<div class="col-md-7">
+							<?= $this->formElement($oForm->get('card_name')); ?>
+							<?= $this->formElementErrors($oForm->get('card_name'), ['class' => 'text-danger']); ?> 
+						</div>
+					</div>
+					
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Thời hạn sử dụng:
+						</label>
+						<div class="col-md-7">
+							<div class="input-group date">
+								<?php 
+									$sDate = $oForm->get('expiry_date')->getValue();
+									if (!empty($sDate)) {
+										if ($sDate == '0000-00-00 00:00:00') {
+											$oForm->get('expiry_date')->setValue('');
+										} else {
+											$oDateTime = new \DateTime($sDate);
+											$oForm->get('expiry_date')->setValue($oDateTime->format('d-m-Y'));
+										}
+									}
+									echo $this->formElement($oForm->get('expiry_date'));
+								?>
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+			</div>
+			<!-- /.box-body -->
+
+		</div>
+		<!-- /.box -->
+	</div>
+	<!-- ./col -->
+</div>
+		
+<script src="/assets/vendor_components/select2/dist/js/select2.full.js"></script>
+<script src="/js/card.js"></script><script type="text/javascript">
+		
+

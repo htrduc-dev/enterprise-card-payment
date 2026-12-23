@@ -1,0 +1,238 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'campaign_id',
+									'id' => 'ss_voucher_campaign_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Tên lô voucher --',
+									'selected' => $aFilter['campaign_id'],
+									'aData' => $optionCampaign
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="card_number" value="<?= $aFilter['card_number']; ?>"
+                                class="form-control" placeholder="Mã voucher...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'province_id',
+									'id' => 'select_search_province_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Đơn vị --',
+									'selected' => $aFilter['province_id'],
+									'aData' => $optionProvince
+								)
+							);
+							?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'is_used',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Tình trạng sử dụng --',
+									'selected' => $aFilter['is_used'],
+									'aData' => $optionUsed
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'status',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Trạng thái --',
+									'selected' => $aFilter['status'],
+									'aData' => $optionStatusVoucher
+								)
+							);
+							?>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="input-group date">
+                                <input type="text" name="from-date" id="from-date" value="<?= $this->escapeHtml($aFilter['from-date']); ?>"
+                                    class="form-control" placeholder="Từ ngày...">
+                                <span class="input-group-addon" style="border-radius: 0;">
+                                    Ngày tạo
+                                </span>
+                                <input type="text" name="to-date" id="to-date" value="<?= $this->escapeHtml($aFilter['to-date']); ?>"
+                                    class="form-control" placeholder="Đến ngày...">
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary ">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'head-office/voucher',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Đơn vị</th>
+                            <th class="text-center">Mã voucher</th>
+                            <th class="text-center">Mệnh giá</th>
+                            <th class="text-center" colspan="2">Thời hạn sử dụng</th>
+                            <th class="text-center">Sử dụng</th>
+                            <th class="text-center">Ngày tạo</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->province_name; ?>
+                            </td>
+                            <td>
+                                <?= $item->card_number; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= number_format($item->balance); ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->start_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->end_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($item->used == 1) : ?>
+                                Đã sử dụng
+                                <?php else : ?>
+                                Chưa sử dụng
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDateTime($item->create_date);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($item->status == 1) : ?>
+                                Active
+                                <?php else : ?>
+                                Inactive
+                                <?php endif; ?>
+                                <br>
+                                <?php if ($item->unblock_voucher == 1) : ?>
+                                <span class="text-success">Đang mở</span>
+                                <?php else : ?>
+                                <span class="text-danger">Đang khóa</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->oPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'head-office/voucher',
+							'options' => ['action' => 'index'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="/js/search.select.js"></script>
+
+<script type="text/javascript">
+$(function() {
+
+    $("#select_search_province_id").select2();
+
+});
+</script>

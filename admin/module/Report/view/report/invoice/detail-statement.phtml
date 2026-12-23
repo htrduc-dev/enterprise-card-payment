@@ -1,0 +1,333 @@
+<?php
+
+$aInvoiceRange = [];
+
+$oDateTime = new \DateTime();
+
+$iDay = (int)$oDateTime->format('d');
+if ($iDay > 25) {
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+} else {
+	$oDateTime->modify('-1 month');
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+}
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+?>
+
+
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+					<?php if ( isset($aFilter['total_record']) && $aFilter['total_record'] > 10000 ) : ?>
+					<div class="bg-danger-light rounded p-15 mb-15">
+						Kết quả > 10.000 dòng. Không thể xuất file.
+					</div>
+					<?php endif; ?>
+					
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_partner_id',
+                                    'id' => 'ss_card_partner_id_v1',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm khách hàng --',
+                                    'selected' => $aFilter['card_partner_id'],
+                                    'aData' => $optionCardPartner
+                                )
+                            );
+                            ?>
+                        </div>
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'export_type',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Phân loại --',
+                                    'selected' => $aFilter['export_type'],
+                                    'aData' => $optionExportType
+                                )
+                            );
+                            ?>
+                        </div>
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'export_status',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '-1',
+                                    'default_name' => '-- Trạng thái --',
+                                    'selected' => $aFilter['export_status'],
+                                    'aData' => $optionExportStatus
+                                )
+                            );
+                            ?>
+                        </div>
+                    </div>
+					
+					
+					<div class="form-group row">
+						<div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'invoice_range',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '',
+									'default_name' => '-- Kỳ hóa đơn --',
+									'selected' => $aFilter['invoice_range'],
+									'aData' => $aInvoiceRange
+								)
+							);
+							?>
+						</div>
+						
+						<?php if ($iHeadquarter == 1) : ?>
+						<div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'province_id',
+									'id' => 'select_search_province_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Đơn vị --',
+									'selected' => $aFilter['province_id'],
+									'aData' => $optionProvince
+								)
+							);
+                          	?>
+                        </div>
+						<?php endif; ?>
+					</div>
+					
+
+                    <div class="form-group">
+                        <div class="form-group">
+                            <div class="col-sm-12 text-center">
+                                <button class="btn btn-primary btn-fsearch" onClick="show()">
+                                    <i class="fa fa-search "></i> Tìm
+                                </button>
+                                <button class="btn btn-default btn-fsearch" onClick="report()">
+                                    <i class="fa fa-file-o"></i> Xuất file
+                                </button>
+								
+								<input type="hidden" name="select_partner_name" value="<?= $aFilter['select_partner_name']; ?>">
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $aFilter['pagination_limit']; ?>">
+                                <input type="hidden" name="act" value="1">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->oPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'report/invoice',
+                            'options' => ['action' => 'detail-statement'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+				<div class="wrapper-scrollbar-top">
+                    <div class="scrollbar-top"></div>
+                </div>
+                <div class="table-responsive">
+                    <table id="tableFixedColumns" class="table table-bordered table-hover table-striped display nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center">Mã ĐV</th>
+                                <th class="text-center">Tên ĐV QLKH</th>
+                                <th class="text-center">Mã khách hàng</th>
+                                <th class="text-center">Số hợp đồng</th>
+                                <th class="text-center">Khách hàng</th>
+                                <th class="text-center">Mã số thuế</th>
+                                <th class="text-center">NV quản lý</th>
+								<th class="text-center">Kỳ sao kê</th>
+								<th class="text-center">Tổng dư nợ trong kỳ</th>
+								<th class="text-center">Phân loại</th>
+								<th class="text-center">Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->oPaginator as $item) : ?>
+                            <tr>
+                                <td class="text-center">
+                                    <?= ++$iOffset; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->province_code; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->province_name; ?>
+                                </td>
+                                <td>
+                                    <?= $item->customer_code; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->contract_code_postpaid; ?>
+                                </td>
+                                <td>
+									<span class="dataTable-cp-name">
+                                   		<?= $item->card_partner_name; ?>
+                                  	</span>
+                                </td>
+                               	<td class="text-center">
+                                    <?= $item->tax_code; ?>
+                                </td>
+                                <td>
+                                    <?= $item->agency_fullname; ?>
+                                </td>
+								<td class="text-center">
+									<?php
+									$sMonth = '';
+									if (!empty($item->deb_statement_tdate)) {
+										$oDateTime = new \DateTime($item->deb_statement_tdate);
+										$sMonth = $oDateTime->format('m/Y');
+									}
+									echo 'Tháng ' . $sMonth;
+									?>
+								</td>
+								<td class="text-right">
+									<?= number_format($item->amount_total); ?>
+								</td>
+								<td class="text-center">
+									<?php if (isset($optionExportType[$item->created_invoice])) : ?>
+										<?php echo $optionExportType[$item->created_invoice]; ?>
+									<?php endif; ?>									
+								</td>
+								<td class="text-center">
+									<?php if (isset($optionExportStatus[$item->created_invoice])) : ?>
+										<?php echo $optionExportStatus[$item->created_invoice]; ?>
+									<?php endif; ?>		
+								</td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div>
+                    <?php
+                    echo $this->paginationControl(
+                        $this->oPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'report/invoice',
+                            'options' => ['action' => 'detail-statement'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+            </div>
+            <!-- /.box-body -->
+
+
+
+        </div>
+    </div>
+</div>
+
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+	->appendFile($this->basePath('js/search.select.js'))
+	->appendFile($this->basePath('js/common.js'))
+	->appendFile($this->basePath('js/scroll-bar.js'))
+?>
+
+<script type="text/javascript">
+$(function() {
+    $('#tableFixedColumns').DataTable({
+        'dataSrc': "",
+        'paging': false,
+        'lengthChange': false,
+        'searching': false,
+        'ordering': false,
+        'info': false,
+        'autoWidth': false,
+    });
+	
+	$("#from-date").datetimepicker({
+		format:'d-m-Y'
+    });
+    $("#to-date").datetimepicker({
+        format:'d-m-Y'
+    });
+
+    $("#select_search_province_id").select2();
+
+});
+
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+
+
+</script>

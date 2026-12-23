@@ -1,0 +1,245 @@
+<?php
+$oForm = $this->oForm;
+
+// $oForm->get('username')->setAttribute('readonly', 'true');
+$oForm->prepare();
+
+$sDate = $oForm->get('date_sign')->getValue();
+if (!empty($sDate)) {
+	if ($sDate == '0000-00-00 00:00:00') {
+		$oForm->get('date_sign')->setValue('');
+	} else {
+		$oDateTime = new \DateTime($sDate);
+		$oForm->get('date_sign')->setValue($oDateTime->format('d-m-Y'));
+	}
+}
+
+$sDate = $oForm->get('date_expire')->getValue();
+if (!empty($sDate)) {
+	if ($sDate == '0000-00-00 00:00:00') {
+		$oForm->get('date_expire')->setValue('');
+	} else {
+		$oDateTime = new \DateTime($sDate);
+		$oForm->get('date_expire')->setValue($oDateTime->format('d-m-Y'));
+	}
+}
+
+$sDate = $oForm->get('date_kyquy')->getValue();
+if (!empty($sDate)) {
+	if ($sDate == '0000-00-00 00:00:00') {
+		$oForm->get('date_kyquy')->setValue('');
+	} else {
+		$oDateTime = new \DateTime($sDate);
+		$oForm->get('date_kyquy')->setValue($oDateTime->format('d-m-Y'));
+	}
+}
+
+$sDate = $oForm->get('date_pay_kyquy')->getValue();
+if (!empty($sDate)) {
+	if ($sDate == '0000-00-00 00:00:00') {
+		$oForm->get('date_pay_kyquy')->setValue('');
+	} else {
+		$oDateTime = new \DateTime($sDate);
+		$oForm->get('date_pay_kyquy')->setValue($oDateTime->format('d-m-Y'));
+	}
+}
+
+
+?>
+
+<link rel="stylesheet" href="../card-partner/assets/vendor_components/select2/dist/css/select2.css">
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+
+<?= $this->headScript()
+	->appendFile($this->basePath('assets/vendor_components/jquery-ui/jquery-ui.js'))
+	->appendFile($this->basePath('assets/vendor_components/select2/dist/js/select2.full.js'))
+	->appendFile($this->basePath('js/jquery.number.js'))
+?>
+
+<script>
+	$(function() {
+		$('#frmCardPartner .number-format').number(true);
+		$("#date_sign").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		$("#date_expire").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		$("#date_kyquy").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		$("#date_pay_kyquy").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+	});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">Sửa thông tin khách hàng</h4>
+			</div>
+			<div class="box-body">
+				<form method="POST" id="frmCardPartner" enctype="multipart/form-data">	
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16"><span class="text-danger">*</span> Tên:</label>
+								<?= $this->formElement($oForm->get('name')); ?>
+								<?= $this->formElementErrors($oForm->get('name'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+						<!--/span-->
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">Phân loại khách hàng:</label>
+								<?= $this->formElement($oForm->get('personal_type')); ?>
+							</div>
+						</div>
+						<!--/span-->
+					</div>
+					<!--/row-->
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Mã số thuế/Mã khách hàng:
+								</label>
+								<?= $this->formElement($oForm->get('customer_code')); ?>
+								<?= $this->formElementErrors($oForm->get('customer_code'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									File đính kèm:
+								</label>
+								<div class="custom-file">
+									<?= $this->formElement($oForm->get('attached_file')); ?>
+									<label class="custom-file-label" for="customFile">
+										Chọn file đính kèm (Chỉ cho phép upload file PDF)
+									</label>
+								</div>
+								<?= $this->formElementErrors($oForm->get('attached_file'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Điện thoại:
+								</label>
+								<?= $this->formElement($oForm->get('tel')); ?>
+								<?= $this->formElementErrors($oForm->get('tel'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Địa chỉ:
+								</label>
+								<?= $this->formElement($oForm->get('address')); ?>
+								<?= $this->formElementErrors($oForm->get('address'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									Số chứng từ ký quỹ:
+								</label>
+								<?= $this->formElement($oForm->get('pay_doccument')); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">
+											Ngày ký:
+										</label>
+										<?= $this->formElement($oForm->get('date_sign')); ?>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">
+											Ngày hết hạn:
+										</label>
+										<?= $this->formElement($oForm->get('date_expire')); ?>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!--/span-->
+					</div>
+					<!--/row-->
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									Nhân viên chịu trách nhiệm chăm sóc:
+								</label>
+								<?= $this->formElement($oForm->get('agency_followup')); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">Ngày ký quỹ</label>
+										<?= $this->formElement($oForm->get('date_kyquy')); ?>
+									</div>
+								</div>								
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">Ngày trả ký quỹ</label>
+										<?= $this->formElement($oForm->get('date_pay_kyquy')); ?>
+									</div>
+								</div>
+							</div>
+						</div>						
+					</div>
+					
+
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				<?= $this->form()->closeTag(); ?>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$("#select_agency_followup").select2({
+			placeholder: '--- Chọn nhân viên ---'
+		});
+
+	});
+</script>

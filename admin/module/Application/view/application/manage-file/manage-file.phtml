@@ -1,0 +1,31 @@
+<div class="row">
+	<div class="col-9">
+		<div class="custom-file">
+			<input type="file" name="attached_file" id="ajx_attached_file" class="custom-file-input">
+			<label class="custom-file-label">
+				Chọn file upload...
+			</label>
+		</div>
+	</div>
+	<div class="col-3">
+		<button type="button" style="font-size: 1rem;" 
+				class="btn btn-sm btn-info btn-block btn-outline" 
+				onClick="uploadFile('<?= $iObjectId; ?>', '<?= $sObjectTable; ?>')">
+			<i class="fa fa-upload"></i> Upload
+		</button>
+		<input type="hidden" id="fa_object_id" value="<?= $iObjectId; ?>">
+		<input type="hidden" id="fa_object_table" value="<?= $sObjectTable; ?>">
+		<input type="hidden" id="fa_csrf_token" value="<?= $sCsrfToken; ?>">
+	</div>
+</div>		
+<div id="container-file-list"></div>
+
+<script type="text/javascript" src="/js/manage.file.js?v=1.1"></script>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	var object_id = '<?= $iObjectId; ?>';
+	var object_table = '<?= $sObjectTable; ?>';
+	loadManageFile(object_id, object_table);
+});
+</script>

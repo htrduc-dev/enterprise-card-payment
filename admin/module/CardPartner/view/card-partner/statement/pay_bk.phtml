@@ -1,0 +1,348 @@
+<?php
+
+$aInvoiceRange = [];
+
+$oDateTime = new \DateTime();
+
+$iDay = (int)$oDateTime->format('d');
+if ($iDay > 25) {
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+} else {
+	$oDateTime->modify('-1 month');
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+}
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$aAmountRange = [
+	'0-5000000' 			=> 'Nhỏ hơn 5,000,000',
+	'5000000-10000000' 		=> '5,000,000 - 10,000,000',
+	'10000000-20000000' 	=> '10,000,000 - 20,000,000',
+	'20000000-40000000' 	=> '20,000,000 - 40,000,000',
+	'40000000-60000000' 	=> '40,000,000 - 60,000,000',
+	'60000000-80000000' 	=> '60,000,000 - 80,000,000',
+	'80000000-100000000' 	=> '80,000,000 - 100,000,000',
+	'100000000-200000000' 	=> '100,000,000 - 200,000,000',
+	'200000000-500000000' 	=> '200,000,000 - 500,000,000',
+	'500000000-1000000000' 	=> '500,000,000 - 1,000,000,000',
+	'1000000000-Unlimit' 	=> 'Lớn 1,000,000,000',
+];
+
+
+?>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <?php
+				echo $this->Breadcrumbs()->currentPage();
+				?>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="customer_code" value="<?= $this->escapeHtml($aFilter['customer_code']); ?>"
+                                class="form-control" placeholder="Mã khách hàng...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'card_partner_id',
+									'id' => 'frmsearch_card_partner_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Tìm khách hàng --',
+									'selected' => $aFilter['card_partner_id'],
+									'aData' => $optionCardPartner
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'invoice_range',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '',
+									'default_name' => '-- Kỳ hóa đơn --',
+									'selected' => $aFilter['invoice_range'],
+									'aData' => $aInvoiceRange
+								)
+							);
+							?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'amount_range',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '',
+									'default_name' => '-- Phí Taxi --',
+									'selected' => $aFilter['amount_range'],
+									'aData' => $aAmountRange
+								)
+							);
+							?>
+                        </div>
+                        <!--
+						<div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'status',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Trạng thái --',
+									'selected' => $aFilter['status'],
+									'aData' => $optionStatus
+								)
+							);
+							?>
+						</div>
+						-->
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <input type="hidden" name="pagination_limit" value="<?= $this->escapeHtml($aFilter['pagination_limit']); ?>">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/statement',
+							'options' => ['action' => 'pay'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center" style="width: 30px;">STT</th>
+                            <th class="text-center">Tên khách hàng</th>
+                            <th class="text-center" style="width: 120px;">
+                                Mã khách hàng
+                            </th>
+                            <th class="text-center" style="width: 100px;">
+                                Kỳ hóa đơn
+                            </th>
+                            <th class="text-center" style="width: 120px;">
+                                Taxi fee
+                            </th>
+                            <th class="text-center" style="width: 120px;">
+                                Tiền chiết khấu
+                            </th>
+                            <th class="text-center" style="width: 120px;">
+                                Tổng cước phí
+                            </th>
+                            <th class="text-center" style="width: 120px;">
+                                Trạng thái
+                            </th>
+                            <th class="text-center" style="width: 120px;">
+                                Thao tác
+                            </th>
+                        </tr>
+                        <?php foreach ($this->aPaginator as $index => $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= ++$iOffset; ?>
+                            </td>
+                            <td>
+                                <?= $item->customer_name; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->customer_code; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									$sMonth = '';
+									if (!empty($item->deb_statement_tdate)) {
+										$oDateTime = new \DateTime($item->deb_statement_tdate);
+										$sMonth = $oDateTime->format('m');
+									}
+									echo 'Tháng ' . $sMonth;
+									?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->amount_total); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->amount_discount); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->amount_after_discount); ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if (isset($optionStatus[$item->status])) : ?>
+                                <?php echo $optionStatus[$item->status]; ?>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <a href="javascript:;" class="badge badge-success"
+                                    onClick="showFrmUpdateStatus(<?= $item['id']; ?>)">
+                                    <i class="fa fa-upload"></i> Duyệt công nợ
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+
+                <div>
+                    <?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/statement',
+							'options' => ['action' => 'pay'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+                    <input type="hidden" name="data_id" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus('yes')">
+                    <i class="ti-check-box"></i> Đã nhận tiền & Đồng ý duyệt
+                </button>
+
+                <button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+                    <i class="ti-close"></i> Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="/js/card.partner.js"></script>
+
+
+<script type="text/javascript">
+function showFrmUpdateStatus(data_id) {
+    $('#frmUpdateStatus input[name="data_id"]').val(data_id);
+    $('#modal-confirm-data').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
+}
+
+function updateStatus(act) {
+    var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+    notes = $.trim(notes);
+    if (notes == '') {
+        $('#modal-notes-error').show();
+        return false;
+    } else {
+        $('#modal-notes-error').hide();
+    }
+
+    $('#frmUpdateStatus input[name="act"]').val(act);
+    $.ajax({
+            type: "POST",
+            cache: false,
+            url: '/card-partner/statement/pay',
+            data: $('#frmUpdateStatus').serialize()
+        })
+        .done(function(data) {
+
+            if (data == -1) {
+                Swal.fire({
+                    icon: 'warning!',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                Swal.fire(
+                    'Đã cập nhật!',
+                    'Cập nhật thành công',
+                    'success'
+                ).then(() => {
+                    location.reload();
+                });
+            }
+        });
+
+}
+</script>

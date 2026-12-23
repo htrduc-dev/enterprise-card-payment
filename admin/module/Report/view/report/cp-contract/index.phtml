@@ -1,0 +1,170 @@
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    });
+
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+					echo $this->Breadcrumbs()->currentPage();
+					?>
+                </h4>
+            </div>
+
+            <div class="box-body">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+						<div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'card_partner_id',
+									'id' => 'ss_card_partner_id_v1',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Tìm khách hàng --',
+									'selected' => $aFilter['card_partner_id'],
+									'aData' => $optionCardPartner
+								)
+							);
+							?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'province_id',
+									'id' => 'select_search_province_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Đơn vị --',
+									'selected' => $aFilter['province_id'],
+									'aData' => $optionProvince
+								)
+							);
+
+							?>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button class="btn btn-primary btn-fsearch" onClick="show()">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                            <button class="btn btn-default btn-fsearch" onClick="report()">
+                                <i class="fa fa-file-o"></i> Xuất file
+                            </button>
+                            <input type="hidden" name="act" value="1">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+
+                <table class="table table-striped table-bordered table-hover table-local">
+                    <thead>
+                        <tr>
+                            <th class="text-center" rowspan="2">STT</th>
+                            <th class="text-center" rowspan="2">Mã ĐV</th>
+                            <th class="text-center" rowspan="2">Tên ĐV</th>
+                            <th class="text-center" colspan="3">ĐƯỢC PHÁT HÀNH</th>
+                            <th class="text-center" colspan="2">KHÔNG PHÁT SINH GD</th>
+                            <th class="text-center" colspan="3">ĐÃ THANH LÝ</th>
+                        </tr>
+                        <tr>
+                            <th class="text-center">SL hợp đồng</th>
+                            <th class="text-center">SL thẻ</th>
+                            <th class="text-center">Tổng tiền ký quỹ</th>
+
+                            <th class="text-center">SL hợp đồng</th>
+                            <th class="text-center">SL thẻ</th>
+
+                            <th class="text-center">SL hợp đồng</th>
+                            <th class="text-center">SL thẻ</th>
+                            <th class="text-center">Tổng tiền ký quỹ</th>
+                        </tr>
+                    </thead>
+
+                    <?php foreach ($this->oPaginator as $index => $item) : ?>
+                    <tr>
+                        <td class="text-center">
+                            <?php
+								echo $index + 1;
+								?>
+                        </td>
+                        <td class="text-center">
+                            <?= $item['province_code']; ?>
+                        </td>
+                        <td>
+                            <?= $item['province_name']; ?>
+                        </td>
+                        <td class="text-right">
+                            <?= number_format($item['total_contract']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?= number_format($item['total_card']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?= number_format($item['total_balance']); ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= number_format($item['total_contract_unused']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?= number_format($item['total_card_unused']); ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= number_format($item['total_contract_liquidated']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?= number_format($item['total_card_liquidated']); ?>
+                        </td>
+                        <td class="text-right">
+                            <?= number_format($item['total_balance_liquidated']); ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="/assets/vendor_components/datatable/datatables.js"></script>
+<script src="/js/search.select.js"></script>
+
+<script>
+$(function() {
+    $("#select_search_province_id").select2();
+});
+
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+</script>

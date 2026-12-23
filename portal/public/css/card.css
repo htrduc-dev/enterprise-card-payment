@@ -1,0 +1,155 @@
+/* CSS Document */
+
+/* CSS Document */
+
+.tbl-card {
+	width:742px;
+	height:223px;
+	position:relative;
+	font-family:arial;
+	color: #fff;
+	text-transform:uppercase;
+	text-shadow: -1px 0px 1px #000;
+}
+.tbl-card .img-bg{
+	display: block;
+	width: 100%;}
+.tbl-card span.series{
+	font-size: 23px;
+	position: absolute;
+	bottom: 110px;
+	left: 17px;
+}
+.tbl-card span.form-date,
+.tbl-card span.to-date{
+	font-size: 12px;
+	position: absolute;
+	bottom: 7px;
+	letter-spacing:-1px;
+}
+.tbl-card span.form-date{left: 60px;}
+.tbl-card span.to-date{left: 70px;}
+.tbl-card .txt-last,
+.tbl-card .txt-name{
+	font-size:14px;
+	position:absolute;		
+	left: 17px;
+	font-weight: bold;
+
+}
+.tbl-card .txt-last{
+	font-size:12px;
+	bottom: 84px;
+}
+.tbl-card .txt-name{bottom: 57px;}
+
+.tbl-card span.qr-code{
+	width: 91px;
+	height: 91px;
+	position: absolute;
+	left: 253px;
+	top: 79px;
+	display: block;
+	background:#fff;
+	-webkit-background-clip: padding-box;
+	-moz-background-clip: padding-box;
+	background-clip: padding-box;
+	/*padding:3px;*/
+}
+.tbl-card .qr-code img{max-width:100%; display:inline-block}
+
+
+.tbl-card span.qr-code-prepaid{
+	width: 91px;
+	height: 91px;
+	position: absolute;
+	left: 253px;
+	bottom: 53px;
+	display: block;
+	background:#fff;
+	-webkit-background-clip: padding-box;
+	-moz-background-clip: padding-box;
+	background-clip: padding-box;
+	padding:0px;
+}
+.tbl-card .qr-code-prepaid img{max-width:100%; display:inline-block}
+
+.tbl-card .type-of-card{
+	position:absolute;
+	bottom:12px;
+	left:268px;
+	color:#eee;
+	font-size:11px;
+	font-family:sans-serif;
+	text-transform:uppercase;
+}
+
+.txt-send-email{
+	font-family:sans-serif;
+	position: absolute;
+	right: -200px;
+	top: 100px;
+	display: block;
+}
+.txt-send-email a {text-decoration: underline}
+
+
+.tbl-card-v2 {
+	width:520px;
+	height:300px;
+	position:relative;
+	font-family:arial;
+	color: #fff;
+	text-shadow: -1px 0px 1px #000;
+}
+.tbl-card-v2 .img-bg {
+	display: block;
+	width: 100%;
+}
+.tbl-card-v2 span.series{
+	font-size: 28px;
+	position: absolute;
+	top: 30px;
+	left: 30px;
+	font-weight: bold;
+}
+.tbl-card-v2 .txt-name{
+	font-size:20px;
+	position:absolute;	
+	font-weight: bold;
+	top: 85px;
+	left: 30px;
+}
+.tbl-card-v2 .txt-com{
+	font-size:14px;
+	position:absolute;	
+	top: 115px;
+	left: 30px;
+}
+.tbl-card-v2 .txt-label01{
+	color: #E6C59C;
+	font-size:12px;
+	position:absolute;	
+	bottom: 120px;
+	left: 30px;
+}
+.tbl-card-v2 .txt-label02{
+	color: #E6C59C;
+	font-size:12px;
+	position:absolute;	
+	bottom: 120px;
+	left: 220px;
+}
+.tbl-card-v2 .txt-limit{
+	font-size:16px;
+	position:absolute;	
+	bottom: 95px;
+	left: 30px;
+}
+.tbl-card-v2 .txt-date{
+	font-size:16px;
+	position:absolute;	
+	bottom: 95px;
+	left: 220px;
+}
+

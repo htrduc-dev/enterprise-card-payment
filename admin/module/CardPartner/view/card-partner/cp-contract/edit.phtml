@@ -1,0 +1,280 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+
+$sDate = $oForm->get('date_start')->getValue();
+if (!empty($sDate)) {
+	if ($sDate == '0000-00-00 00:00:00') {
+		$oForm->get('date_start')->setValue('');
+	} else {
+		$oDateTime = new \DateTime($sDate);
+		$oForm->get('date_start')->setValue($oDateTime->format('d-m-Y'));
+	}
+}
+
+$sDate = $oForm->get('date_expire')->getValue();
+if (!empty($sDate)) {
+	if ($sDate == '0000-00-00 00:00:00') {
+		$oForm->get('date_expire')->setValue('');
+	} else {
+		$oDateTime = new \DateTime($sDate);
+		$oForm->get('date_expire')->setValue($oDateTime->format('d-m-Y'));
+	}
+}
+?>
+
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					Cập nhật thông tin hợp đồng
+				</h4>
+			</div>
+						
+			<form class="form" id="frmUpdateData" method="post">
+				<div class="box-body">
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Khách hàng:
+						</label>
+						<div class="col-md-9">
+							<span class="form-control-plaintext">
+								<?= $infoCardPartner->name; ?>
+							</span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã hợp đồng:
+						</label>
+						<div class="col-md-9">
+							<span class="form-control-plaintext">
+								<?= $infoData->code; ?>
+							</span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã số thuế:
+						</label>
+						<div class="col-md-9">
+							<span class="form-control-plaintext">
+								<?= $infoCardPartner->tax_code; ?>
+							</span>
+						</div>
+					</div>
+				
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Địa chỉ:
+						</label>						
+						<div class="col-md-9">
+							<span class="form-control-plaintext">
+								<?= $infoCardPartner->address; ?>
+							</span>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Loại thẻ:
+						</label>						
+						<div class="col-md-6">	
+							<p class="form-control-plaintext">
+							<?php if ( $infoData['card_type'] == 0 ) : ?>
+								Thẻ trả sau
+							<?php elseif ( $infoData['card_type'] == 1 ) : ?>
+								Thẻ trả trước
+							<?php endif; ?>
+							</p>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Chính sách chiết khấu:
+						</label>						
+						<div class="col-md-5">							
+							<?= $this->formElement($oForm->get('discount_id')); ?>
+							<?= $this->formElementErrors($oForm->get('discount_id'), ['class' => 'text-danger']);?>
+						</div>
+						<div class="col-md-4">														
+							<ul class="list-group" id="discount-detail-list" style="border: 1px solid rgba(0, 0, 0, 0.125); display: none;">
+								<?php foreach ($this->aDiscountDetail as $item) : ?>
+								<li class="list-group-item discount-detail-<?= $item->discount_id; ?>" style="padding: 0.3rem 1rem; border: none; display: none;">
+									<i class="fa fa-arrow-right"></i>
+									<?= number_format($item->limit_down); ?> 
+									- 
+									<?= number_format($item->limit_up); ?>
+									<span class="badge badge-primary badge-pill pull-right">
+										<?= $item->discount_rate; ?>%
+									</span>
+								</li>
+								<?php endforeach; ?>
+							</ul> 
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Hạn mức:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('partner_limit')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('partner_limit'), ['class' => 'text-danger']); ?>							
+						</div>
+					</div>	
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số tiền ký quỹ:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('balance')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+							<?= $this->formElementErrors($oForm->get('balance'), ['class' => 'text-danger']); ?>	
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Thời hạn thanh toán công nợ:
+						</label>						
+						<div class="col-md-5">							
+							<?= $this->formElement($oForm->get('statement_payment_duedate')); ?>
+						</div>
+					</div>		
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số lượng thẻ vật lý được phát hành miễn phí:
+						</label>						
+						<div class="col-md-5">							
+							<?= $this->formElement($oForm->get('physical_card_issued_free')); ?>
+							<?= $this->formElementErrors($oForm->get('physical_card_issued_free'), ['class' => 'text-danger']);?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Thời gian hiệu lực của HĐ:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group date">
+								<?= $this->formElement($oForm->get('date_start')); ?>
+								<span class="input-group-addon" style="border-radius: 0;">
+									<i class="fa fa-long-arrow-right"></i>
+								</span>
+								<?= $this->formElement($oForm->get('date_expire')); ?>
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã hợp đồng CMS:
+						</label>						
+						<div class="col-md-5">							
+							<?= $this->formElement($oForm->get('contract_code_cms')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã hợp đồng Taxi Card:
+						</label>						
+						<div class="col-md-5">							
+							<?= $this->formElement($oForm->get('contract_code_taxi_card')); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							File đính kèm:
+						</label>						
+						<div class="col-md-5">
+							<?php 					   
+								echo $this->partial(
+									'application/manage-file/manage-file.phtml',
+									[
+										'iObjectId' => $infoData->id,
+										'sObjectTable' => 'card_partner_contract',
+										'sCsrfToken' => $this->CommonView()->enSessionUpload($this->CurrentAccount()->id, $infoData->id, 'card_partner_contract')
+									]
+								); 
+							?>
+						</div>						
+					</div>
+					
+				</div>
+				
+				<div class="box-footer text-center">					
+					<button type="submit" class="btn btn-info">
+						<i class="ti-save-alt"></i> Cập nhật
+					</button>
+					<?= $this->formElement($oForm->get('csrf')); ?>
+					<input type="hidden" name="act" value="single">
+				</div>  
+			</form>
+		</div>
+	</div>
+	
+</div>
+
+<script src="/js/manage.file.js"></script>
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+
+<script>
+	$(function() {
+		$("#date_start").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		$("#date_expire").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		
+		$("#frmUpdateData .inputmask").inputmask({
+			alias: 'decimal',
+			groupSeparator: ','
+		});
+	});
+</script>
+
+
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$( "#discount_id option" ).mouseenter(function() {
+		var discount_id = parseInt(this.value);
+		$("#discount-detail-list").show();
+		$("#discount-detail-list .list-group-item").hide();
+		$("#discount-detail-list .discount-detail-" + discount_id).show();
+	});
+	
+	
+	$( "#discount_id " ).mouseleave( function() {
+		$("#discount-detail-list").hide();
+	});
+
+});
+</script>
+	

@@ -1,0 +1,173 @@
+	<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+	<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+	<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+	<div class="card shadow">
+
+		<div class="card-header">
+			<div class="row">
+
+				<div class="col-sm align-self-center">
+					<h6 class="m-0 font-weight-bold text-primary">Danh sách phòng ban</h6>
+				</div>
+
+				<div class="col-sm text-right">
+					<a class="btn btn-outline-danger btn-sm" href="/base/partner-department/add" role="button">
+						<i class="fa fa-plus"></i> Thêm
+					</a>
+				</div>
+
+			</div>
+		</div>
+
+		<div class="card-body">
+
+			<?php
+			echo $this->paginationControl(
+				$this->aPaginator,
+				'Sliding',
+				'layout/paginator',
+				[
+					'route' => 'base/partner-department',
+					'options' => ['action' => 'index'],
+					'query' => $aFilter
+				]
+			);
+			?>
+
+			<div class="table-responsive">
+				<table class="table table-bordered display nowrap" id="dataTable" style="font-size: 0.75rem; width:100%">
+					<thead>
+						<tr>
+							<th class="text-center" style="width: 30px;">STT</th>
+							<th class="text-center">Tên</th>
+							<th class="text-center">Trạng thái</th>
+							<th class="text-center">Ngày cập nhật</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ($this->aPaginator as $item) : ?>
+							<tr>
+								<td class="text-center">
+									<?= ++$iOffset; ?>
+								</td>
+								<td>
+									<a href="/base/partner-department/edit?id=<?= $item['id']; ?>">
+										<?= $this->escapeHtml($item['name']); ?>
+									</a>
+
+								</td>
+								<td class="text-center">
+									<a href="javascript:;" onclick="updateStatus(<?= $item['id']; ?>, <?= $item['status']; ?>)">
+										<?php if ($item['status'] == 1) : ?>
+											<div class="text-success">
+												<?php echo $optionStatus[$item->status]; ?>
+											</div>
+										<?php else : ?>
+											<div class="text-danger">
+												<?php echo $optionStatus[$item->status]; ?>
+											</div>
+										<?php endif; ?>
+									</a>
+								</td>
+								<td class="text-center">
+									<?php
+									echo $this->CommonView()->viewDate($item->modidate);
+									?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+
+				</table>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- SweetAlert2 -->
+	<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+	<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+
+	<script type="text/javascript">
+		$(document).ready(function() {
+			<?php if ($this->flashMessenger()->hasSuccessMessages()) : ?>
+				Swal.fire({
+					text: "<?php echo $this->flashMessenger()->getSuccessMessages()[0]; ?>",
+					icon: "success",
+					showConfirmButton: false,
+				})
+			<?php endif; ?>
+		});
+
+		function updateStatus(id, status) {
+
+			console.log('updateStatus:' + id + ':' + status);
+
+			var msg1 = '';
+			var msg2 = '';
+
+			if (status == 0) {
+				msg1 = '<b style="color:red;"> Inactive </b>';
+				msg2 = '<b style="color:green;"> Active </b>';
+			} else if (status == 1) {
+				msg1 = '<b style="color:green;"> Active </b>';
+				msg2 = '<b style="color:red;"> Inactive </b>';
+			}
+
+			Swal.fire({
+				icon: 'question',
+				html: 'Bạn có muốn thay đổi thông tin trạng thái của phòng ban từ ' +
+					msg1 + ' sang ' + msg2 + ' không ?',
+
+				confirmButtonText: `Đồng ý`,
+				denyButtonText: `Không đồng ý`,
+
+				showDenyButton: true,
+				showCancelButton: false,
+
+			}).then((result) => {
+				if (result.isConfirmed) {
+					// ---------------
+					$.ajax({
+						url: "/base/partner-department/update-status",
+						method: "POST",
+						data: {
+							id: id
+						},
+						dataType: "html"
+					}).done(function(data) {
+						console.log(data);
+
+						if (data == 1) {
+							Swal.fire({
+								text: "Bạn đã thay đổi thông tin trạng thái của phòng ban thành công.",
+								icon: "success",
+								showConfirmButton: false,
+
+							}).then(function() {
+								location.reload();
+							});
+						}
+					});
+					// ---------------
+				}
+			})
+		}
+	</script>
+
+	<script type="text/javascript">
+		$(document).ready(function() {
+			$('#dataTable').DataTable({
+				'paging': false,
+				'lengthChange': false,
+				'searching': false,
+				'ordering': false,
+				'info': false,
+				'autoWidth': false,
+				"orderCellsTop": true,
+				"fnDrawCallback": function(oSettings) {}
+			});
+		});
+	</script>

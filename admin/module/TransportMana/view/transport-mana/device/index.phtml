@@ -1,0 +1,38 @@
+
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+	
+$(function() {
+	$( "#from-date" ).datepicker({ dateFormat: 'dd-mm-yy' });
+	$( "#to-date" ).datepicker({ dateFormat: 'dd-mm-yy' }));
+	
+});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">				
+				<h4 class="box-title">
+				<?php
+    				echo $this->Breadcrumbs()->currentPage();
+    			?>
+				</h4>
+			</div>
+			
+			
+			
+			<div class="box-body ">
+				<h4>Đang cập nhật</h4>
+			</div>
+			
+			
+			
+		</div>			
+		
+	</div>
+</div>
+
+

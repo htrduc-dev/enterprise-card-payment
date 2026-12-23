@@ -1,0 +1,35 @@
+<?php if ( isset($infoDiscount->detailList) && count($infoDiscount->detailList) > 0 ) : ?>
+<ul class="list-group">
+	<?php if ( count($infoDiscount->detailList) == 1 ) : ?>
+		<li class="list-group-item">
+			Mức chiết khấu <?= $item->discount_rate; ?>%
+		</li>
+	<?php else : ?>
+		<?php foreach ($infoDiscount->detailList as $index => $item) : ?>
+		<li class="list-group-item d-flex justify-content-between align-items-center">
+			- Từ
+			<?= number_format($item->limit_down); ?> 
+			-
+			<?php 
+			if ($item->limit_up > 0 ) {
+				echo number_format($item->limit_up);
+			}
+			else {
+				echo "Không xác định";
+			}
+			?>
+
+			<span class="badge badge-primary badge-pill">
+				<?= $item->discount_rate; ?>%
+			</span>
+		</li>
+		<?php endforeach; ?>
+	<?php endif; ?>
+</ul> 
+<?php else : ?>
+<ul class="list-group">
+	<li class="list-group-item">
+		Không timg thấy thông tin chiết khấu
+	</li>
+</ul> 
+<?php endif; ?>

@@ -1,0 +1,282 @@
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+<script src="/assets/vendor_components/jquery-ui/jquery-ui.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $("#from-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    }).datepicker("setDate", new Date());
+    $("#to-date").datepicker({
+        dateFormat: 'dd-mm-yy'
+    }).datepicker("setDate", '+3y');
+
+});
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <?php
+				echo $this->Breadcrumbs()->currentPage();
+				?>
+            </div>
+
+            <div class="box-body">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <input type="text" name="code" 
+								   value="<?= $this->escapeHtml($aFilter['code']); ?>" 
+								   class="form-control" placeholder="Mã hợp đồng...">
+                        </div>
+                        <div class="col-4">
+                            <input type="text" name="name" 
+								   value="<?= $this->escapeHtml($aFilter['name']); ?>" 
+								   class="form-control" placeholder="Tên lô thẻ...">
+                        </div>
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'card_partner_id',
+									'id' => 'card_partner_id',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Tìm khách hàng --',
+									'selected' => $aFilter['card_partner_id'],
+									'aData' => $optionCardPartner
+								)
+							);
+							?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <div class="col-4">
+                            <?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'card_type',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Loại thẻ --',
+									'selected' => $aFilter['card_type'],
+									'aData' => $optionCardType
+								)
+							);
+							?>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-12 text-center">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-search"></i> Tìm
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Mã hợp đồng</th>
+                            <th class="text-center">Tên lô thẻ</th>
+                            <th class="text-center">Khách hàng</th>
+                            <th class="text-center">Số lượng phát hành</th>
+                            <th class="text-center">Loại thẻ</th>
+                            <th class="text-center" style="width: 90px;">
+                                T/đ cập nhật
+                            </th>
+                            <th class="text-center">NV trình duyệt</th>
+                            <th class="text-center">Ghi chú</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        <?php foreach ($this->oPaginator as $index => $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?php
+									$iAccountId = $this->CurrentAccount()->id;
+									$sTokenData = $this->CommonView()->enTokenRequestUri($iAccountId, $item);
+									echo ++$iOffset;
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item['code']; ?>
+                            </td>
+                            <td>
+                                <?php
+									$iCardType = $item['card_type'];
+									if ($iCardType == 0) {
+										$sUrl = '/card/postpaid?card_batch_id=' . $item['id'];
+									} else {
+										$sUrl = '/card/prepaid?card_batch_id=' . $item['id'];
+									}
+									?>
+                                <a href="<?= $sUrl; ?>">
+                                    <?= $item['name']; ?>
+                                </a>
+                            </td>
+                            <td>
+                                <?= $item['card_partner_name']; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item['issue_number']; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if (isset($optionCardType[$iCardType])) : ?>
+                                <?php echo $optionCardType[$iCardType]; ?>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item['process_at']);
+									?>
+                            </td>
+                            <td>
+                                <?= $item['agency_name']; ?>
+                            </td>
+                            <td>
+                                <?= $item['notes']; ?>
+                            </td>
+                            <td class="text-center">
+                                <a href="javascript:;" class="badge badge-success"
+                                    onClick="showFrmUpdateStatus('<?= $sTokenData; ?>')">
+                                    <i class="fa fa-upload"></i> Duyệt lô thẻ
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vui lòng ghi nội dung vào ô bên dưới</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmUpdateStatus" method="post">
+                    <div class="form-group">
+                        <textarea class="form-control" name="notes"></textarea>
+                        <label id="modal-notes-error" class="error" style="display: none;">
+                            Vui lòng nhập nội dung
+                        </label>
+                    </div>
+
+                    <input type="hidden" name="token_data" value="">
+                    <input type="hidden" name="act" value="update">
+                </form>
+            </div>
+            <div class="modal-footer modal-footer-uniform">
+                <button type="button" class="btn btn-primary" onClick="updateStatus('yes')">
+                    <i class="ti-check-box"></i> Đồng ý duyệt & trình thẩm định
+                </button>
+                <button type="button" class="btn btn-danger float-right" onClick="updateStatus('no')">
+                    <i class="ti-close"></i> Từ chối duyệt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(function() {
+    'use strict'
+    $("#card_partner_id").select2({
+        allowClear: true,
+        placeholder: 'Tìm khách hàng...',
+        minimumInputLength: 2,
+        ajax: {
+            url: '/card/search-partner',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function(data, params) {
+                return {
+                    results: $.map(data, function(item) {
+                        return {
+                            text: item.name,
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    });
+
+});
+
+
+function showFrmUpdateStatus(token_data) {
+    $('#frmUpdateStatus input[name="token_data"]').val(token_data);
+    $('#modal-confirm-data').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
+}
+
+function updateStatus(act) {
+    var notes = $('#frmUpdateStatus textarea[name="notes"]').val();
+
+    notes = $.trim(notes);
+    if (notes == '') {
+        $('#modal-notes-error').show();
+        return false;
+    } else {
+        $('#modal-notes-error').hide();
+    }
+
+    $('#frmUpdateStatus input[name="act"]').val(act);
+    $.ajax({
+            type: "POST",
+            cache: false,
+            url: '/card/batch/status-censor',
+            data: $('#frmUpdateStatus').serialize()
+        })
+        .done(function(data) {
+
+            if (data == -1) {
+                Swal.fire({
+                    icon: 'warning!',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                Swal.fire(
+                    'Đã cập nhật!',
+                    'Cập nhật thành công',
+                    'success'
+                ).then(() => {
+                    location.reload();
+                });
+            }
+        });
+
+}
+</script>

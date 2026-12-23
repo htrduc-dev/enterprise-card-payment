@@ -1,0 +1,312 @@
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <?php
+                    echo $this->Breadcrumbs()->currentPage();
+                    ?>
+                </h4>
+            </div>
+
+            <div class="box-body no-p-b">
+                <form id="frmSearch" method="get" autocomplete="off">
+                    <div class="form-group row">
+                        <?php if ($iHeadquarter == 1) : ?>
+                        <div class="col-4">
+                            <?php
+                                echo $this->partial(
+                                    'layout/select.phtml',
+                                    array(
+                                        'name' => 'province_id',
+                                        'id' => 'select_search_province_id',
+                                        'class' => 'form-control',
+                                        'default' => '0',
+                                        'default_name' => '-- Đơn vị --',
+                                        'selected' => $aFilter['province_id'],
+                                        'aData' => $optionProvince
+                                    )
+                                );
+
+                                ?>
+                        </div>
+                        <?php endif; ?>
+
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_partner_id',
+                                    'id' => 'frmsearch_card_partner_id',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Tìm khách hàng --',
+                                    'selected' => $aFilter['card_partner_id'],
+                                    'aData' => $optionCardPartner
+                                )
+                            );
+                            ?>
+                        </div>
+                        <div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'card_partner_group',
+                                    'id' => '',
+                                    'class' => 'form-control',
+                                    'default' => '0',
+                                    'default_name' => '-- Nhóm khách hàng --',
+                                    'selected' => $aFilter['card_partner_group'],
+                                    'aData' => $optionPartnerGroup
+                                )
+                            );
+                            ?>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-group">
+                            <div class="col-sm-12 text-center">
+                                <button class="btn btn-primary btn-fsearch" onClick="show()">
+                                    <i class="fa fa-search "></i> Tìm
+                                </button>
+                                <button class="btn btn-default btn-fsearch" onClick="report()">
+                                    <i class="fa fa-file-o"></i> Xuất file
+                                </button>
+                                <input type="hidden" name="pagination_limit"
+                                    value="<?= $aFilter['pagination_limit']; ?>">
+                                <input type="hidden" name="act" value="1">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="box-body no-p-t">
+                <div class="wrapper-paginator pb-2">
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'report/card-partner',
+                            'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th class="text-center">STT</th>
+                                <th class="text-center" nowrap>Mã ĐV</th>
+                                <th class="text-center" nowrap>
+                                    Tên ĐV QLKH
+                                </th>
+                                <th class="text-center" nowrap>Mã khách hàng</th>
+                                <th class="text-center" nowrap>Số hợp đồng</th>
+                                <th class="text-center" nowrap>Khách hàng</th>
+                                <th class="text-center" nowrap>
+                                    Tổng hạn mức <br> được cấp
+                                </th>
+                                <th class="text-center" nowrap>
+                                    Tổng dư nợ <br> chưa thanh toán
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($this->aPaginator as $item) : ?>
+                            <tr>
+                                <td class="text-center">
+                                    <?= ++$iOffset; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->province_code; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->province_name; ?>
+                                </td>
+                                <td>
+                                    <?= $item->customer_code; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= $item->contract_code_postpaid; ?>
+                                </td>
+                                <td>
+                                    <?= $item->name; ?>
+                                </td>
+                                <td class="text-right">
+                                    <?= number_format($item->partner_limit); ?>
+                                </td>
+                                <td class="text-right">
+                                    <?= number_format($item->partner_debt); ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div>
+                    <?php
+                    echo $this->paginationControl(
+                        $this->aPaginator,
+                        'Sliding',
+                        'layout/alter-paginator',
+                        [
+                            'route' => 'report/card-partner',
+                            'options' => ['action' => 'index'],
+                            'request_uri' => $aFilter,
+                        ]
+                    );
+                    ?>
+                </div>
+            </div>
+            <!-- /.box-body -->
+
+
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-card-partner-info" tabindex="-1">
+    <div class="modal-dialog modal-lg" style="max-width: 80%;">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+
+<div class="modal center-modal fade" id="modal-confirm-data" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+        </div>
+    </div>
+</div>
+
+
+<script src="/assets/vendor_components/datatable/datatables.js"></script>
+<script src="/js/card.partner.js"></script>
+
+<script type="text/javascript">
+$(function() {
+    $('#tableFixedColumns').DataTable({
+        'dataSrc': "",
+        'paging': false,
+        'lengthChange': false,
+        'searching': false,
+        'ordering': false,
+        'info': false,
+        'autoWidth': false,
+    });
+
+    $("#select_search_province_id").select2();
+
+});
+
+function show() {
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+}
+
+function report() {
+    $("#frmSearch input[name='act']").val(2);
+    document.getElementById("frmSearch").submit();
+}
+
+function confirmExpertise(token_data) {
+    Swal.fire({
+        title: 'Xác nhận!',
+        text: "Vui lòng ghi nội dung xác nhận thẩm định KH vào ô bên dưới",
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Cập nhật',
+        cancelButtonText: "Đóng",
+        input: 'text',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'Vui lòng nhập thông tin...'
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+
+            $.ajax({
+                type: 'POST',
+                url: '/report/card-partner/confirm-expertise',
+                data: {
+                    act: 'update',
+                    token_data: token_data,
+                    notes: result.value
+                },
+                dataType: 'html',
+                success: function(response) {
+
+                    if (response == 'error' || response == -1) {
+                        Swal.fire({
+                            icon: 'warning',
+                            text: 'Bạn không có quyền cập nhật chức năng này!'
+                        });
+                    } else {
+                        Swal.fire(
+                            'Đã cập nhật!',
+                            'Cập nhật thành công',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    }
+                },
+                error: function(request, status, error) {
+                    console.log("ajax call went wrong:" + request.responseText);
+                }
+            });
+
+        }
+    });
+
+}
+
+
+function showFrmUpdateStatus(token_data) {
+    $.ajax({
+        type: 'POST',
+        url: '/report/card-partner/confirm-expertise',
+        data: {
+            act: 'show',
+            token_data: token_data
+        },
+        dataType: 'html',
+        success: function(response) {
+            if (response == 'error' || response == -1) {
+                Swal.fire({
+                    icon: 'warning',
+                    text: 'Bạn không có quyền cập nhật chức năng này!'
+                });
+            } else {
+                $('#modal-confirm-data .modal-content').html(response);
+                $('#modal-confirm-data').modal({
+                    backdrop: 'static',
+                    keyboard: false
+                });
+            }
+        },
+        error: function(request, status, error) {
+            console.log("ajax call went wrong:" + request.responseText);
+        }
+    });
+
+}
+</script>

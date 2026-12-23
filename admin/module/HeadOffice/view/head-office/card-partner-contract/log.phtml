@@ -1,0 +1,71 @@
+<div class="modal-header">
+	<h5 class="modal-title">Log cập nhật</h5>
+	<button type="button" class="close" data-dismiss="modal">
+		<span aria-hidden="true">&times;</span>
+	</button>
+</div>
+
+<div class="modal-body">
+	<div class="table-responsive">
+		<table class="table table-bordered table-hover table-striped display nowrap">
+			<thead>
+				<tr>
+					<th class="text-center">STT</th>
+					<th class="text-center">Thời điểm tạo</th>
+					<th class="text-center">Người tạo</th>
+					<th class="text-center">Thao tác</th>
+					<th class="text-center">Ghi chú</th>	
+				</tr>										
+			</thead>
+			<tbody>
+				<?php foreach ($this->aResult as $index => $item) : ?>
+				<tr>
+					<td class="text-center">
+						<?php 
+							echo $index + 1;
+						?>
+					</td>
+					<td>
+						<?php
+							echo $this->CommonView()->viewDateTime($item->created_at);
+						?>
+					</td>
+					<td>
+						<?= $item->agency_fullname; ?>
+					</td>
+					<td>
+						<?php 
+						if ( $item->type == 1 ) {
+							$iOldStatus = (int)$item->status_step_old;
+							if (isset($optionActiveStatus[$iOldStatus])) {
+								echo $optionActiveStatus[$iOldStatus];
+							}
+							echo " -> ";
+							$iNewStatus = (int)$item->status_step_new;
+							if (isset($optionActiveStatus[$iNewStatus])) {
+								echo $optionActiveStatus[$iNewStatus];
+							}
+						}
+						elseif ( $item->type == 3 ) {
+							$iOldStatus = (int)$item->status_step_old;
+							if (isset($optionUnblockStatus[$iOldStatus])) {
+								echo $optionUnblockStatus[$iOldStatus];
+							}
+							echo " -> ";
+							$iNewStatus = (int)$item->status_step_new;
+							if (isset($optionUnblockStatus[$iNewStatus])) {
+								echo $optionUnblockStatus[$iNewStatus];
+							}
+						}
+							
+						?>
+					</td>
+					<td>
+						<?= $item->notes; ?>
+					</td>
+				</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	</div>
+</div>

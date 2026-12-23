@@ -1,0 +1,120 @@
+<?php
+if (isset($this->options)) {
+    $aOptions = $this->options;
+} else {
+    $aOptions = [];
+}
+
+if (isset($this->request_uri) && is_array($this->request_uri)) {
+    $aQuery = $this->request_uri;
+} else {
+    $aQuery = [];
+}
+?>
+
+<?php if ($this->pageCount) : ?>
+<div class="row">
+
+
+    <div class="col-sm-12 col-md-6">
+        <div class="dataTables_length">
+            <label>
+                <?php
+                    echo $this->partial(
+                        'layout/select.phtml',
+                        array(
+                            'name' => 'select-limit',
+                            'id' => 'select-limit1',
+                            'class' => 'form-control form-control-sm pagination-option',
+                            'selected' => $aQuery['pagination_limit'],
+                            'aData' => $this->CommonView()->optionPaging()
+                        )
+                    );
+                    ?>
+            </label>
+        </div>
+        <div class="dataTables_info">
+            Hiển thị <?= $this->firstItemNumber; ?> - <?= $this->lastItemNumber; ?>
+            của <?= $this->totalItemCount; ?> kết quả
+        </div>
+    </div>
+
+
+    <div class="col-sm-12 col-md-6">
+        <div class="dataTables_paginate paging_simple_numbers" style="text-align: right; float: right;">
+            <ul class="pagination" style="margin-bottom: 0;">
+                <?php if (isset($this->previous)) : ?>
+                <li class="paginate_button page-item previous">
+                    <?php
+                            $aQuery['page'] = $this->previous;
+                            ?>
+                    <a href="<?= $this->url($this->route, $aOptions, ['query' => $aQuery]); ?>" class="page-link">
+                        <i class="mdi mdi-chevron-double-left"></i>
+                    </a>
+                </li>
+                <?php else : ?>
+                <li class="paginate_button page-item previous disabled">
+                    <a href="#" class="page-link">
+                        <i class="mdi mdi-chevron-double-left"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+
+
+                <!-- Numbered page links -->
+                <?php foreach ($this->pagesInRange as $page) : ?>
+                <?php if ($page != $this->current) : ?>
+                <li class="paginate_button page-item ">
+                    <?php
+                                $aQuery['page'] = $page;
+                                ?>
+                    <a href="<?= $this->url($this->route, $aOptions, ['query' => $aQuery]); ?>" class="page-link">
+                        <?= $this->escapeHtml($page); ?>
+                    </a>
+                </li>
+                <?php else : ?>
+                <li class="paginate_button page-item active">
+                    <a href="#" class="page-link">
+                        <?= $page; ?>
+                    </a>
+                </li>
+                <?php endif; ?>
+                <?php endforeach; ?>
+
+
+                <!-- Next page link -->
+                <?php if (isset($this->next)) : ?>
+                <li class="paginate_button page-item next">
+                    <?php
+                            $aQuery['page'] = $this->next;
+                            ?>
+                    <a href="<?php echo $this->url($this->route, $aOptions, ['query' => $aQuery]); ?>"
+                        class="page-link">
+                        <i class="mdi mdi-chevron-double-right"></i>
+                    </a>
+                </li>
+                <?php else : ?>
+                <li class="paginate_button page-item next disabled">
+                    <a href="#" class="page-link">
+                        <i class="mdi mdi-chevron-double-right"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+
+            </ul>
+        </div>
+    </div>
+
+
+</div>
+
+<?php endif; ?>
+
+<script>
+$(".pagination-option").change(function() {
+    var limit = $(this).val()
+    $("#frmSearch input[name='pagination_limit']").val(limit);
+    $("#frmSearch input[name='act']").val(1);
+    document.getElementById("frmSearch").submit();
+});
+</script>

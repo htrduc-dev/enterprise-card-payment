@@ -1,0 +1,14 @@
+/.phpcs-cache
+/.phpunit.result.cache
+/clover.xml
+/coveralls-upload.json
+/phpunit.xml
+config/autoload/*
+config/development.config.php
+data/*
+public/*
+.gitlab-ci.yml
+.idea
+.idea/*
+
+/vendor

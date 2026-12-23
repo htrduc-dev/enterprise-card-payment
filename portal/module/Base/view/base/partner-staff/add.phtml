@@ -1,0 +1,151 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<!-- Content Row -->
+<div class="row">
+	<!-- Company Profile -->
+	<div class="col-xl-12 col-lg-12">
+		<div class="card shadow">
+
+			<!-- Card Header -->
+			<div class="card-header">
+
+				<span class="m-0 font-weight-bold text-primary">Thêm thông tin nhân viên</span>
+				<span class="float-right">
+					<a href="/base/partner-staff" class="btn btn-outline-danger btn-sm">
+						<i class="fa fa-reply"></i>
+					</a>
+				</span>
+
+			</div>
+
+			<!-- Card Body -->
+			<div class="card-body">
+				<div class="add-biz-code-area">
+
+					<?php if (!empty($oError)) : ?>
+						<div class="alert alert-danger" role="alert">
+							<?= $oError; ?>
+						</div>
+					<?php endif; ?>
+
+					<?= $this->form()->openTag($oForm); ?>
+
+					<div class="form-group row">
+						<div class="col-sm-3">
+							Phòng ban:
+						</div>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('department_id')); ?>
+							<?= $this->formElementErrors($oForm->get('department_id')); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Tên (*):
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('name')); ?>
+							<?= $this->formElementErrors($oForm->get('name'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Điện thoại (*):
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('mobile')); ?>
+							<?= $this->formElementErrors($oForm->get('mobile'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Email:
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('email')); ?>
+							<?= $this->formElementErrors($oForm->get('email')); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Chức vụ:
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('chuc_danh')); ?>
+							<?= $this->formElementErrors($oForm->get('chuc_danh')); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Hạn mức tháng (*):
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('han_muc_thang')); ?>
+							<?= $this->formElementErrors($oForm->get('han_muc_thang'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Hạn mức ngày:
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('han_muc_ngay')); ?>
+							<?= $this->formElementErrors($oForm->get('han_muc_ngay'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-sm-3 control-label">
+							Ghi chú:
+						</label>
+						<div class="col-sm-6">
+							<?= $this->formElement($oForm->get('note')); ?>
+							<?= $this->formElementErrors($oForm->get('note'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+
+						<div class="col-sm-3">
+						</div>
+
+						<div class="col-sm-6">
+							<button type="submit" class="btn btn-outline-danger btn-block btn-user">
+								Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+
+					</div>
+
+					<?= $this->form()->closeTag(); ?>
+
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+<script type="text/javascript">
+	$(function() {
+		
+		$(".inputmask").inputmask({
+			alias: 'decimal',
+			groupSeparator: ','
+		});
+		
+	});
+
+</script>

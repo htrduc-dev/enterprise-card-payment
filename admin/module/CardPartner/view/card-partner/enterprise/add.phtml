@@ -1,0 +1,252 @@
+<?php
+$oForm = $this->oForm;
+$oForm->prepare();
+?>
+
+<link rel="stylesheet" href="../card-partner/assets/vendor_components/select2/dist/css/select2.css">
+<link rel="stylesheet" href="/assets/vendor_components/jquery-ui/jquery-ui.css">
+
+<?= $this->headScript()
+	->appendFile($this->basePath('assets/vendor_components/jquery-ui/jquery-ui.js'))
+	->appendFile($this->basePath('assets/vendor_components/select2/dist/js/select2.full.js'))
+	->appendFile($this->basePath('js/jquery.number.js'))
+?>
+
+<script>
+	$(function() {
+
+		$('#frmCardPartner .number-format').number(true);
+
+		$("#date_sign").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+
+		$("#date_expire").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		$("#date_kyquy").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+		$("#date_pay_kyquy").datepicker({
+			dateFormat: 'dd-mm-yy',
+			changeMonth: true,
+			changeYear: true
+		});
+	});
+</script>
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">Thêm khách hàng doanh nghiệp</h4>
+			</div>
+			<div class="box-body">
+				
+				<form method="POST" id="frmCardPartner" enctype="multipart/form-data">				
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16"><span class="text-danger">*</span> Tên:</label>
+								<?= $this->formElement($oForm->get('name')); ?>
+								<?= $this->formElementErrors($oForm->get('name'), ['style' => 'color:red']); ?>
+							</div>
+						</div>						
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">Phân loại khách hàng:</label>
+								<?= $this->formElement($oForm->get('personal_type')); ?>
+							</div>
+						</div>
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Mã số thuế:
+								</label>
+								<?= $this->formElement($oForm->get('tax_code')); ?>
+								<?= $this->formElementErrors($oForm->get('tax_code'), ['style' => 'color:red']); ?>
+							</div>
+						</div>						
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									File đính kèm:
+								</label>
+								<div class="custom-file">
+									<?= $this->formElement($oForm->get('attached_file')); ?>
+									<label class="custom-file-label" for="customFile">
+										Chọn file đính kèm (Chỉ cho phép upload file PDF)
+									</label>
+								</div>
+								<?= $this->formElementErrors($oForm->get('attached_file'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Điện thoại:
+								</label>
+								<?= $this->formElement($oForm->get('tel')); ?>
+								<?= $this->formElementErrors($oForm->get('tel'), ['style' => 'color:red']); ?>
+							</div>
+						</div>						
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Địa chỉ:
+								</label>
+								<?= $this->formElement($oForm->get('address')); ?>
+								<?= $this->formElementErrors($oForm->get('address'), ['style' => 'color:red']); ?>
+							</div>
+						</div>	
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									Hạn mức:
+								</label>
+								<?= $this->formElement($oForm->get('partner_limit')); ?>
+								<?= $this->formElementErrors($oForm->get('partner_limit')); ?>
+							</div>
+						</div>
+						
+											
+						<div class="col-md-6">
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">Ngày ký:</label>
+										<?= $this->formElement($oForm->get('date_sign')); ?>
+									</div>
+								</div>								
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">Ngày hết hạn:</label>
+										<?= $this->formElement($oForm->get('date_expire')); ?>
+									</div>
+								</div>
+							</div>
+						</div>						
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">Số tiền ký quỹ:</label>
+								<?= $this->formElement($oForm->get('balance')); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">Ngày ký quỹ:</label>
+										<?= $this->formElement($oForm->get('date_kyquy')); ?>
+									</div>
+								</div>								
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">Ngày trả ký quỹ:</label>
+										<?= $this->formElement($oForm->get('date_pay_kyquy')); ?>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">Nhân viên chịu trách nhiệm chăm sóc:</label>
+								<?= $this->formElement($oForm->get('agency_followup')); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">Số chứng từ ký quỹ:</label>
+								<?= $this->formElement($oForm->get('pay_doccument')); ?>
+							</div>
+						</div>						
+					</div>
+					
+
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label class="font-weight-700 font-size-16">
+									<span class="text-danger">*</span> Tên đăng nhập:
+								</label>
+								<?= $this->formElement($oForm->get('partner_username')); ?>
+								<?= $this->formElementErrors($oForm->get('partner_username'), ['style' => 'color:red']); ?>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="row">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">
+											<span class="text-danger">*</span> Mật khẩu:
+										</label>
+										<?= $this->formElement($oForm->get('partner_pass')); ?>
+										<?= $this->formElementErrors($oForm->get('partner_pass'), ['style' => 'color:red']); ?>
+									</div>
+								</div>								
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="font-weight-700 font-size-16">
+											<span class="text-danger">*</span> Nhập lại mật khẩu:
+										</label>
+										<?= $this->formElement($oForm->get('confirm_password')); ?>
+										<?= $this->formElementErrors($oForm->get('confirm_password'), ['style' => 'color:red']); ?>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+					</div>
+				
+
+					<div class="form-group row">
+						<div class="text-center col-md-12">
+							<button type="submit" class="btn btn-info">
+								<i class="ti-save-alt"></i> Lưu
+							</button>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+				
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$("#select_agency_followup").select2({
+			placeholder: '--- Chọn nhân viên ---'
+		});
+
+	});
+</script>

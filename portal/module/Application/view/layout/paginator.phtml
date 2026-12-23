@@ -1,0 +1,91 @@
+<?php
+if (isset($this->options)) {
+	$aOptions = $this->options;
+} else {
+	$aOptions = [];
+}
+
+if (isset($this->query) && is_array($this->query)) {
+	$aQuery = $this->query;
+} else {
+	$aQuery = [];
+}
+?>
+
+
+<?php if ($this->pageCount) : ?>
+	<div class="row" style="align-items:center">
+		<div class="col-sm">
+			<div class="dataTables_info text-danger">
+				<small>
+					Hiển thị <?= $this->firstItemNumber; ?> - <?= $this->lastItemNumber; ?>
+					của <?= $this->totalItemCount; ?> kết quả
+				</small>
+			</div>
+		</div>
+
+		<div class="col-sm">
+			<div class="dataTables_paginate paging_simple_numbers">
+				<ul class="pagination pagination-sm justify-content-end mb-2">
+					<?php if (isset($this->previous)) : ?>
+						<li class="paginate_button page-item previous">
+							<?php
+							$aQuery['page'] = $this->previous;
+							?>
+							<a href="<?= $this->url($this->route, $aOptions, ['query' => $aQuery]); ?>" class="page-link">
+								<i class="fa fa-angle-double-left"></i>
+							</a>
+						</li>
+					<?php else : ?>
+						<li class="paginate_button page-item previous disabled">
+							<a href="#" class="page-link">
+								<i class="fa fa-angle-double-left"></i>
+							</a>
+						</li>
+					<?php endif; ?>
+
+
+					<!-- Numbered page links -->
+					<?php foreach ($this->pagesInRange as $page) : ?>
+						<?php if ($page != $this->current) : ?>
+							<li class="paginate_button page-item ">
+								<?php
+								$aQuery['page'] = $page;
+								?>
+								<a href="<?= $this->url($this->route, $aOptions, ['query' => $aQuery]); ?>" class="page-link">
+									<?= $this->escapeHtml($page); ?>
+								</a>
+							</li>
+						<?php else : ?>
+							<li class="paginate_button page-item active">
+								<a href="#" class="page-link">
+									<?= $page; ?>
+								</a>
+							</li>
+						<?php endif; ?>
+					<?php endforeach; ?>
+
+
+					<!-- Next page link -->
+					<?php if (isset($this->next)) : ?>
+						<li class="paginate_button page-item next">
+							<?php
+							$aQuery['page'] = $this->next;
+							?>
+							<a href="<?php echo $this->url($this->route, $aOptions, ['query' => $aQuery]); ?>" class="page-link">
+								<i class="fa fa-angle-double-right"></i>
+							</a>
+						</li>
+					<?php else : ?>
+						<li class="paginate_button page-item next disabled">
+							<a href="#" class="page-link">
+								<i class="fa fa-angle-double-right"></i>
+							</a>
+						</li>
+					<?php endif; ?>
+
+				</ul>
+			</div>
+		</div>
+	</div>
+<?php endif; ?>

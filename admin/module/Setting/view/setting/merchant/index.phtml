@@ -1,0 +1,84 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <?php
+				echo $this->Breadcrumbs()->currentPage();
+				?>
+                <div class="box-controls pull-right">
+                    <a href="/setting/merchant/add" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus"></i> Thêm
+                    </a>
+                </div>
+            </div>
+
+            <div class="box-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center" style="width: 30px;">STT</th>
+                            <th class="text-center">Tên</th>
+                            <th class="text-center" style="width: 90px;">Mã</th>
+                            <th class="text-center" style="width: 140px;">
+                                Mệnh giá cao nhất cho 1 Voucher
+                            </th>
+                            <th class="text-center" style="width: 140px;">
+                                Số lượng Voucher cao nhất cho 1 lô
+                            </th>
+                            <th class="text-center" style="width: 140px;">
+                                Tổng giá trị cao nhất cho 1 lô
+                            </th>
+                            <th class="text-center" style="width: 160px;">
+                                Số lượng Voucher phát hành trong ngày
+                            </th>
+                            <th class="text-center" style="width: 170px;">
+                                Số lượng Voucher phát hành trong tháng
+                            </th>
+                            <th class="text-center" style="width: 100px;">
+                                Ngày tạo
+                            </th>
+                        </tr>
+                        <?php foreach ($this->aResult as $index => $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= $index + 1; ?>
+                            </td>
+                            <td>
+                                <a href="/setting/merchant/edit?id=<?= $item->id; ?>">
+                                    <?= $item->name; ?>
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->merchant_code; ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->voucher_max_price); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->voucher_max_num); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->vbatch_max_price); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->voucher_max_of_day); ?>
+                            </td>
+                            <td class="text-right">
+                                <?= number_format($item->voucher_max_of_month); ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->created_at);
+									?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

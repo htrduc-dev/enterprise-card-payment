@@ -1,0 +1,84 @@
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <?php
+				echo $this->Breadcrumbs()->currentPage();
+				?>
+                <div class="box-controls pull-right">
+                    <a href="/setting/discount/add" class="btn btn-info btn-sm">
+                        <i class="fa fa-plus"></i> Thêm
+                    </a>
+                </div>
+            </div>
+
+            <div class="box-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-striped">
+                        <tr>
+                            <th class="text-center">STT</th>
+                            <th class="text-center">Tên</th>
+                            <th class="text-center">Chi tiết</th>
+                            <th class="text-center">Người tạo</th>
+                            <th class="text-center">Thứ tự</th>
+                            <th class="text-center">Phân loại</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center">Ngày tạo</th>
+                            <th class="text-center">Ngày hiệu chỉnh</th>
+                        </tr>
+                        <?php foreach ($this->aResult as $index => $item) : ?>
+                        <tr>
+                            <td class="text-center">
+                                <?= $index + 1; ?>
+                            </td>
+                            <td>
+                                <a href="/setting/discount/edit?id=<?= $item->id; ?>">
+                                    <?= $item->name; ?>
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <a href="/setting/discount-detail?discount_id=<?= $item->id; ?>">
+                                    Chi tiết
+                                </a>
+                            </td>
+                            <td>
+                                <?= $item->agency_name; ?>
+                            </td>
+                            <td class="text-center">
+                                <?= $item->ordering; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									if (isset($optionType[$item->type])) {
+										echo $optionType[$item->type];
+									}
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									if (isset($optionStatus[$item->status])) {
+										echo $optionStatus[$item->status];
+									}
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->created_at);
+									?>
+                            </td>
+                            <td class="text-center">
+                                <?php
+									echo $this->CommonView()->viewDate($item->modified_at);
+									?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

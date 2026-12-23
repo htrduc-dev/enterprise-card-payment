@@ -1,0 +1,155 @@
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+
+<script>
+	$(function() {
+		$("#from-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+		$("#to-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+	});
+</script>
+
+<div class="card shadow">
+	<div class="card-header">
+		<h6 class="m-0 font-weight-bold text-primary">Lịch sử gạch nợ</h6>
+	</div>
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search">
+			<div class="form-group row">
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'pay_type',
+							'id' => 'select_pay_type',
+							'class' => 'form-control form-control',
+							'default' => '-1',
+							'default_name' => '-- Kênh thanh toán --',
+							'selected' => $this->escapeHtml($aFilter['pay_type']),
+							'aData' => $optionPayType,
+						)
+					);
+					?>
+				</div>
+				<div class="col">
+					<input type="text" id="from-date" name="from-date" value="<?php echo $this->escapeHtml($aFilter['from-date']); ?>" class="form-control input-sm" placeholder="Ngày tạo thẻ...">
+				</div>
+				<div class="col">
+					<input type="text" id="to-date" name="to-date" value="<?php echo $this->escapeHtml($aFilter['to-date']); ?>" class="form-control input-sm" placeholder="Đến...">
+				</div>
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button type="submit" class="btn btn-primary btn-sm">
+						<i class="fas fa-search"></i> Tìm kiếm
+					</button>
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?= $this->paginationControl(
+			$this->oPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'account/card-partner-payment',
+				'options' => ['action' => 'index'],
+				'query' => $aFilter
+			]
+		);
+		?>
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="dataTable" style="font-size: 0.75rem; width:100%">
+
+				<thead>
+					<tr>
+						<th class="text-center">STT</th>
+						<th class="text-center">Kênh thanh toán</th>
+						<th class="text-center">Nợ trước thanh toán</th>
+						<th class="text-center">Số tiền thanh toán</th>
+						<th class="text-center">Nợ sau thanh toán</th>
+						<th class="text-center">Thời điểm thực hiện</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<?php foreach ($this->oPaginator as $item) : ?>
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+							<td class="text-center">
+								<?php
+								if (isset($optionPayType[$item->pay_type])) {
+									echo $optionPayType[$item->pay_type];
+								}
+								?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item['old_balance']); ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item['balance']); ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item['new_balance']); ?>
+							</td>
+							<td class="text-center">
+								<?php
+								if (!empty($item['process_at'])) {
+									$oDateTime = new \DateTime($item['process_at']);
+									echo $oDateTime->format('d-m-Y H:i:s');
+								}
+								?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+
+			</table>
+		</div>
+
+	</div>
+</div>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#dataTable').DataTable({
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+			"orderCellsTop": true,
+			"fnDrawCallback": function(oSettings) {}
+		});
+
+		$('.scrollbar-top').width($('table').width());
+		$('.wrapper-scrollbar-top').on('scroll', function(e) {
+			$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+		});
+
+		$('.table-responsive').on('scroll', function(e) {
+			$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+		});
+	});
+</script>

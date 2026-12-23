@@ -1,0 +1,294 @@
+<?php
+
+$aInvoiceRange = [];
+
+$oDateTime = new \DateTime();
+
+$iDay = (int)$oDateTime->format('d');
+if ($iDay > 25) {
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+} else {
+	$oDateTime->modify('-1 month');
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+}
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$aAmountRange = [
+	'0-5000000' 			=> 'Nhỏ hơn 5,000,000',
+	'5000000-10000000' 		=> '5,000,000 - 10,000,000',
+	'10000000-20000000' 	=> '10,000,000 - 20,000,000',
+	'20000000-40000000' 	=> '20,000,000 - 40,000,000',
+	'40000000-60000000' 	=> '40,000,000 - 60,000,000',
+	'60000000-80000000' 	=> '60,000,000 - 80,000,000',
+	'80000000-100000000' 	=> '80,000,000 - 100,000,000',
+	'100000000-200000000' 	=> '100,000,000 - 200,000,000',
+	'200000000-500000000' 	=> '200,000,000 - 500,000,000',
+	'500000000-1000000000' 	=> '500,000,000 - 1,000,000,000',
+	'1000000000-Unlimit' 	=> 'Lớn 1,000,000,000',
+];
+
+
+?>
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+<div class="card shadow mb-3">
+	<div class="card-header">
+		<h6 class="m-0 font-weight-bold text-primary">Thông tin hóa đơn</h6>
+	</div>
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search">
+			<div class="form-group row">
+				<div class="col">
+
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'date_range',
+							'id' => '',
+							'class' => 'form-control',
+							'default' => '',
+							'default_name' => '-- Khung thời gian --',
+							'selected' => $this->escapeHtml($aFilter['date_range']),
+							'aData' => $optionStatementDate
+						)
+					);
+					?>
+				</div>
+
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'status',
+							'id' => '',
+							'class' => 'form-control',
+							'default' => '-1',
+							'default_name' => '-- Trạng thái --',
+							'selected' => $this->escapeHtml($aFilter['status']),
+							'aData' => $optionStatus
+						)
+					);
+					?>
+				</div>
+
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button type="submit" class="btn btn-primary btn-sm">
+						<i class="fa fa-search"></i> Tìm kiếm
+					</button>
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?= $this->paginationControl(
+			$this->aPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'base/statement',
+				'options' => ['action' => 'list'],
+				'query' => $aFilter
+			]
+		); ?>
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="dataTable" style="font-size: 0.75rem; width:100%">
+
+				<thead>
+					<tr>
+						<th class="text-center" style="width: 30px;">STT</th>
+
+						<th class="text-center" style="width: 100px;">
+							Khung thời gian
+						</th>
+						<th class="text-center" style="width: 120px;">
+							Taxi fee
+						</th>
+						<th class="text-center" style="width: 120px;">
+							Tiền chiết khấu
+						</th>
+						<th class="text-center" style="width: 140px;">
+							Cước phí chưa VAT
+						</th>
+						<th class="text-center" style="width: 100px;">
+							Số VAT
+						</th>
+						<th class="text-center" style="width: 120px;">
+							Tổng cước phí
+						</th>
+						<th class="text-center" style="width: 120px;">
+							Đã thanh toán
+						</th>
+						<th class="text-center" style="width: 120px;">
+							Mã tra cứu Hóa đơn
+						</th>
+						<th class="text-center" style="width: 120px;">
+							Trạng thái
+						</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					<?php foreach ($this->aPaginator as $item) : ?>
+
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+
+							<td class="text-center">
+								<a href="/base/statement?statement_id=<?= $item['id']; ?>">
+
+									<?php
+									$fdate = '';
+									if (!empty($item->deb_statement_fdate)) {
+										$deb_statement_fdate = new \DateTime($item->deb_statement_fdate);
+										$fdate = $deb_statement_fdate->format('d-m-Y');
+									}
+									// echo $fdate;
+									?>
+
+									<?php
+									$tdate = '';
+									if (!empty($item->deb_statement_tdate)) {
+										$deb_statement_tdate = new \DateTime($item->deb_statement_tdate);
+										$deb_statement_tdate->modify("-1 second");
+										$tdate = $deb_statement_tdate->format('d-m-Y');
+									}
+									// echo $tdate;
+									?>
+
+									<span class="text-primary"><?= $fdate; ?></span>
+									<br>
+									<span class="text-danger"><?= $tdate; ?></span>
+
+								</a>
+							</td>
+							<td class="text-center">
+								<?= number_format($item->amount_total); ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item->amount_discount); ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item->amount_before_tax); ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item->amount_tax); ?>
+							</td>
+							<td class="text-center">
+								<strong><?= number_format($item->amount_after_discount); ?></strong>
+								<?php if ($item['status'] == 1) : ?>
+									<br>
+									<a href="javascript:;" class="badge badge-success" onClick="payInvoice(<?= $item->id; ?>)">
+										Thanh toán
+									</a>
+								<?php endif; ?>
+							</td>
+							<td class="text-center">
+								<?= number_format($item->amount_paid); ?>
+							</td>
+							<td class="text-center">
+								<?php if ( !empty($item->invoice_fkey) ) : ?>
+								<a href="https://einvoice.example.com/" target="_blank">
+									<?= $item->invoice_fkey; ?>
+								</a>
+								<?php endif; ?>
+							</td>
+							<td class="text-center">
+								<?php if (isset($optionStatus[$item->status])) : ?>
+									<?php echo $optionStatus[$item->status]; ?>
+								<?php endif; ?>
+							</td>
+						</tr>
+
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+</div>
+
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+<script type="text/javascript">
+	function payInvoice(id) {
+
+		$.ajax({
+				type: "POST",
+				url: '/base/statement/pay-invoice',
+				data: {
+					id: id
+				}
+			})
+			.done(function(data) {
+				if (data == 1) {
+					Swal.fire({
+						html: 'Chức năng này cần kết nối Cổng thanh toán. <br> Chúng tôi đang thực hiện kết nối.',
+						icon: 'error',
+						showConfirmButton: false,
+					});
+				}
+			});
+	}
+</script>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#dataTable').DataTable({
+			// 'dataSrc': "",
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+		$('.scrollbar-top').width($('table').width());
+		$('.wrapper-scrollbar-top').on('scroll', function(e) {
+			$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+		});
+
+		$('.table-responsive').on('scroll', function(e) {
+			$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+		});
+	});
+</script>

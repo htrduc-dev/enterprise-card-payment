@@ -1,0 +1,266 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<h4 class="box-title">
+					<?php
+						echo $this->Breadcrumbs()->currentPage();
+					?>
+				</h4>
+			</div>
+						
+			<form class="form" id="frmCardPartner" method="post">
+				<div class="box-body">
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Khách hàng:
+						</label>
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('card_partner_id')); ?>
+						</div>
+						<div class="col-md-5">
+							<?= $this->formElementErrors($oForm->get('card_partner_id'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã khách hàng:
+						</label>
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoCardPartner->contract_code_postpaid) ) {
+									echo $infoCardPartner->contract_code_postpaid;
+								}	
+								?>
+							</span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Mã hợp đồng:
+						</label>
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoCardPartner->customer_code) ) {
+									echo $infoCardPartner->customer_code;
+								}	
+								?>
+							</span>
+						</div>
+					</div>
+				
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Địa chỉ:
+						</label>						
+						<div class="col-md-9">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoCardPartner->address) ) {
+									echo $infoCardPartner->address;
+								}	
+								?>
+							</span>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Kỳ hóa đơn:
+						</label>
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('statement_id')); ?>
+						</div>
+						<div class="col-md-5">
+							<?= $this->formElementErrors($oForm->get('statement_id'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Cước Taxi:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoStatement->amount_total) ) {
+									echo number_format($infoStatement->amount_total);
+								}	
+								?>
+							</span>
+						</div>
+					</div>	
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Chiết khấu:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoStatement->amount_discount) ) {
+									echo number_format($infoStatement->amount_discount);
+								}	
+								?>
+							</span>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Tổng tiền thanh toán:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoStatement->amount_after_discount) ) {
+									echo number_format($infoStatement->amount_after_discount);
+								}	
+								?>
+							</span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Đã thanh toán:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoStatement->amount_paid) ) {
+									echo number_format($infoStatement->amount_paid);
+								}	
+								?>
+							</span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Số tiền còn lại cần thanh toán:
+						</label>						
+						<div class="col-md-5">
+							<span class="form-control-plaintext">
+								<?php 
+								if ( isset($infoStatement->amount_after_discount) ) {
+									echo number_format($infoStatement->amount_after_discount - $infoStatement->amount_paid);
+								}	
+								?>
+							</span>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							<span class="text-danger">*</span> Số tiền thanh toán:
+						</label>
+						<div class="col-md-5">
+							<div class="input-group">
+								<?= $this->formElement($oForm->get('amount')); ?>
+								<div class="input-group-append">
+									<div class="input-group-text">VNĐ</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<?= $this->formElementErrors($oForm->get('amount'), ['class' => 'text-danger']); ?>
+						</div>
+					</div>
+					
+					<div class="form-group row">
+						<label class="col-form-label text-right col-md-3">
+							Ghi chú:
+						</label>						
+						<div class="col-md-5">
+							<?= $this->formElement($oForm->get('note')); ?>
+						</div>
+					</div>
+					
+				</div>
+				
+				
+				<div class="box-footer text-center">					
+					<button type="submit" class="btn btn-info">
+						<i class="ti-save-alt"></i> Thanh toán
+					</button>
+					<?= $this->formElement($oForm->get('csrf')); ?>
+				</div>  
+			</form>
+		</div>
+	</div>
+	
+</div>
+
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('vendor/inputmask/jquery.inputmask.js'))
+?>
+
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$(".number-format").inputmask({
+		alias: 'decimal',
+		groupSeparator: ','
+	});
+	
+	$("#select_card_partner_id").select2({
+		placeholder: 'Tìm khách hàng...',
+		minimumInputLength: 2,
+        ajax: {
+            url: '/card-partner/search-publish',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                var query = {
+                    keyword: params.term
+                }
+                return query;
+            },
+            processResults: function (data, params) {				
+                return {
+                    results: $.map(data, function (item) {
+                        return {
+                            text: item.name,                            
+                            id: item.id
+                        }
+                    })
+                };
+            },
+            cache: true
+        }
+    }).on('select2:select', function (e) {
+		var selectedData = e.params.data;
+    	//getInfoCardPartner(selectedData.id);
+		//getOptionStatement(selectedData.id);
+		
+		var card_partner_id = selectedData.id;
+		var statement_id = $("#select_statement_id").val();
+		
+		var url = '/card-partner/statement/pay';
+		url = url + '?card_partner_id=' + card_partner_id;
+		url = url + '&statement_id=' + statement_id;
+		location.href = url;
+	});
+
+	
+	$('#select_statement_id').change(function() {	
+		var card_partner_id = $("#select_card_partner_id").val();;
+		var statement_id = $("#select_statement_id").val();
+		
+		var url = '/card-partner/statement/pay';
+		url = url + '?card_partner_id=' + card_partner_id;
+		url = url + '&statement_id=' + statement_id;
+		location.href = url;
+    });
+});
+	
+	
+
+</script> 

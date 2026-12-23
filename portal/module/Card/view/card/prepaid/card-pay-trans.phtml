@@ -1,0 +1,472 @@
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/dataTables.bootstrap4.min.css">
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.3/js/dataTables.bootstrap4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/scroll-bar.css">
+
+<script>
+	$(function() {
+		$("#from-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+		$("#to-date").datepicker({
+			dateFormat: 'dd-mm-yy'
+		});
+	});
+</script>
+
+<div class="card shadow">
+
+	<div class="card-header">
+		<div class="row">
+			<div class="col-sm align-self-center">
+				<h6 class="m-0 font-weight-bold text-primary">Log giao dịch trả trước</h6>
+			</div>
+			<!-- <div class="col-sm text-right">
+				<a class="btn btn-outline-danger btn-sm" href="javascript:;" onClick="report()" role="button">
+					<i class="fa fa-file-excel"></i> Xuất file
+				</a>
+			</div> -->
+		</div>
+	</div>
+
+	<div class="card-body">
+
+		<!-- Topbar Search -->
+		<form id="frmSearch" method="get" class="form-search">
+			<div class="form-group row">
+				<div class="col">
+					<input type="text" name="trans_id" value="<?= $this->escapeHtml($aFilter['trans_id']); ?>" class="form-control input-sm" placeholder="Mã giao dịch..." />
+				</div>
+				<div class="col">
+					<input type="text" name="card_number" value="<?= $this->escapeHtml($aFilter['card_number']); ?>" class="form-control input-sm" placeholder="Thẻ..." />
+				</div>
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'department_id',
+							'id' => 'department_id',
+							'class' => 'form-control form-control',
+							'default' => '0',
+							'default_name' => '-- Phòng ban --',
+							'selected' => $this->escapeHtml($aFilter['department_id']),
+							'aData' => $optionPartnerDepartment
+						)
+					);
+					?>
+				</div>
+			</div>
+			<div class="form-group row">
+				<div class="col">
+					<input type="text" id="from-date" name="from-date" value="<?php echo $this->escapeHtml($aFilter['from-date']); ?>" class="form-control input-sm" placeholder="Ngày tạo thẻ...">
+				</div>
+				<div class="col">
+					<input type="text" id="to-date" name="to-date" value="<?php echo $this->escapeHtml($aFilter['to-date']); ?>" class="form-control input-sm" placeholder="Đến...">
+				</div>
+
+				<div class="col">
+					<?php
+					echo $this->partial(
+						'layout/select.phtml',
+						array(
+							'name' => 'staff_id',
+							'id' => 'staff_id',
+							'class' => 'form-control form-control',
+							'default' => '0',
+							'default_name' => '-- Nhân viên --',
+							'selected' => $this->escapeHtml($aFilter['staff_id']),
+							'aData' => $optionPartnerStaff
+						)
+					);
+					?>
+				</div>
+
+			</div>
+			<div class="row">
+				<div class="col text-center">
+					<button class="btn btn-primary btn-sm" onClick="show()">
+						<span class="fa fa-search"></span> Tìm kiếm
+					</button>
+					<input type="hidden" name="act" value="1">
+				</div>
+			</div>
+		</form>
+
+		<hr class="my-3">
+
+		<?=
+		$this->paginationControl(
+			$this->oPaginator,
+			'Sliding',
+			'layout/paginator',
+			[
+				'route' => 'card/prepaid',
+				'options' => array('action' => 'card-pay-trans'),
+				'query' => $aFilter
+			]
+		);
+		?>
+		<div class="wrapper-scrollbar-top">
+			<div class="scrollbar-top"></div>
+		</div>
+		<div class="table-responsive">
+			<table class="table table-bordered display nowrap" id="dataTable" style="font-size: 0.75rem; width:100%">
+				<thead>
+					<tr>
+						<th class="text-center">STT</th>
+						<th class="text-center">Mã giao dịch</th>
+						<th class="text-center">Thẻ</th>
+						<th class="text-center">Tỉnh thành</th>
+						<th class="text-center">Lộ trình</th>
+						<th class="text-center">Phòng ban</th>
+						<th class="text-center">Tên nhân viên</th>
+						<th class="text-center">Số tiền thanh toán</th>
+						<th class="text-center">SĐT App</th>
+						<th class="text-center">Thời điểm GD</th>
+						<!-- <th class="text-center">Ghi chú</th> -->
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ($this->oPaginator as $item) : ?>
+						<tr>
+							<td class="text-center">
+								<?= ++$iOffset; ?>
+							</td>
+							<td class="text-center">
+
+								<?php if ($item->trans_id > 0) : ?>
+									<a href="javascript:;" onClick="showInfo(<?= $item['trans_id']; ?>)">
+										<?= $item['trans_id']; ?>
+									</a>
+								<?php else : ?>
+									TT Offline
+								<?php endif; ?>
+
+							</td>
+							<td>
+								<?= $item['card_number']; ?>
+								<br>
+								<?php if ($item->card_mobile != '') : ?>
+									<?= $item['card_mobile']; ?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+							</td>
+
+							<td class="text-center">
+								<?php
+								if (isset($optionProvince[$item['driver_province_id']])) {
+									echo $optionProvince[$item['driver_province_id']];
+								}
+								?>
+							</td>
+							<td>
+								<?php
+								$decode = json_decode($item->request_info, true);
+								// echo "<pre>";
+								// print_r($decode);
+								// echo "</pre>";
+								?>
+								<?php if (isset($decode)) : ?>
+
+									<li><?= $this->CommonView()->readmore($decode['address_start']); ?></li>
+									<li><?= $this->CommonView()->readmore($decode['address_end']); ?></li>
+								<?php endif; ?>
+
+							</td>
+							<td class="text-center">
+
+								<?php if ($item->department_id > 0) : ?>
+									<?php
+									if (isset($optionPartnerDepartment[$item['department_id']])) {
+										echo $optionPartnerDepartment[$item['department_id']];
+									}
+									?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+
+							</td>
+
+							<td class="text-center">
+
+								<?php if ($item->staff_id > 0) : ?>
+									<?php
+									if (isset($optionPartnerStaff[$item['staff_id']])) {
+										echo $optionPartnerStaff[$item['staff_id']];
+									}
+									?>
+								<?php else : ?>
+									<div class="text-danger">
+										Chưa khai báo
+									</div>
+								<?php endif; ?>
+
+							</td>
+							<td class="text-center">
+								<?= number_format($item['paid_amount']); ?>
+
+							</td>
+							<td class="text-center">
+								<?= $item['client_phone']; ?>
+							</td>
+							<td class="text-center">
+								<?php
+								if (!empty($item['created_at'])) {
+									$oDateTime = new \DateTime($item['created_at']);
+									echo $oDateTime->format('d-m-Y H:i:s');
+								}
+								?>
+							</td>
+
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+
+</div>
+
+<div class="modal center-modal fade" id="modal-info" tabindex="-1">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+
+			<div class="modal-body" id="content-view-info"></div>
+
+			<div class="modal-body">
+				<div class="card" style="font-size: .8rem;">
+					<div class="card-body" id="content-map-view" style="height:320px;">
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#dataTable').DataTable({
+			// 'dataSrc': "",
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+		$('.scrollbar-top').width($('table').width());
+		$('.wrapper-scrollbar-top').on('scroll', function(e) {
+			$('.table-responsive').scrollLeft($('.wrapper-scrollbar-top').scrollLeft());
+		});
+
+		$('.table-responsive').on('scroll', function(e) {
+			$('.wrapper-scrollbar-top').scrollLeft($('.table-responsive').scrollLeft());
+		});
+	});
+</script>
+
+<script type="text/javascript">
+	function showInfo(trans_id) {
+		$.ajax({
+			type: 'POST',
+			url: '/card/prepaid/log-view',
+			data: {
+				trans_id: trans_id
+			},
+			dataType: 'html',
+			success: function(response) {
+
+				$('#content-view-info').html(response);
+
+				var content_map = '<p style="font-size:36px; text-align:center; padding-top:100px;"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></p>';
+				$('#content-map-view').html(content_map);
+
+				$('#modal-info').modal();
+
+				$(document).on("DOMSubtreeModified", function() {
+					$('.dismissButton').each(function(index, btn) {
+						$(document).off("DOMSubtreeModified");
+						$(btn).trigger('click');
+					});
+				});
+
+				setTimeout(function() {
+					google.maps.event.addDomListener(window, 'load', initMapRequest(trans_id));
+				}, 1000);
+
+			},
+			error: function(request, status, error) {
+				console.log("ajax call went wrong:" + request.responseText);
+			}
+		});
+	}
+
+	var map;
+	var latitude_start = 10.7753179;
+	var longitude_start = 106.7055484;
+
+	function initAutocomplete() {
+		var mapCanvas = document.getElementById('content-map-view');
+		var mapOptions = {
+			center: new google.maps.LatLng(latitude_start, longitude_start),
+			zoom: 13,
+			mapTypeId: google.maps.MapTypeId.ROADMAP
+		}
+		map = new google.maps.Map(mapCanvas, mapOptions);
+		var optionMapType = {
+			getTileUrl: function(ll, z) {
+				var mt = Math.floor(Math.random() * 3) + 1;
+				var subdomains = ['mt0', 'mt1', 'mt2', 'mt3'];
+				return "https://" + subdomains[mt] + ".google.com/vt/lyrs=m&x=" + ll.x + "&y=" + ll.y + "&z=" + z;
+			},
+			tileSize: new google.maps.Size(256, 256),
+			name: "GMap",
+			maxZoom: 18,
+			isPng: true,
+			alt: "GPS"
+		};
+		var mapType = new google.maps.ImageMapType(optionMapType);
+
+		map.mapTypes.set('gmap', mapType);
+		map.setMapTypeId('gmap');
+
+	};
+
+	function initMapRequest(trans_id) {
+		initAutocomplete();
+
+		$.ajax({
+			type: 'POST',
+			url: '/card/prepaid/log-map',
+			data: {
+				trans_id: trans_id
+			},
+			dataType: "json",
+			success: function(response) {
+
+				var data = response.data[0];
+				var address_start = data.address_start;
+				var address_end = data.address_end;
+
+				document.getElementById("address_start").value = address_start;
+				document.getElementById("address_end").value = address_end;
+
+				var stringdata = data.polygon;
+
+
+				var bounds = new google.maps.LatLngBounds();
+				var flightPlanCoordinates = [];
+
+				for (var i = 0; i < stringdata.length; i++) {
+					flightPlanCoordinates[i] = new google.maps.LatLng((stringdata[i].lat), (stringdata[i].lng));
+					bounds.extend(flightPlanCoordinates[i]);
+					//	console.log('flightPlanCoordinates.[i] = ' +stringdata[i].lng);
+				}
+				map.fitBounds(bounds);
+				var iconsetngs = {
+					path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
+					strokeColor: '#0000ff',
+					scale: 2,
+					fillColor: '#0000ff',
+					fillOpacity: 1
+				};
+				setTimeout(function() {
+					var flightPath = new google.maps.Polyline({
+						path: flightPlanCoordinates,
+						icons: [{
+							icon: iconsetngs,
+							repeat: '35px',
+							offset: '100%'
+						}],
+						geodesic: true,
+						strokeColor: '#000000',
+						strokeOpacity: 1.0,
+						strokeWeight: 3
+					});
+
+					flightPath.setMap(map);
+				}, 1000);
+
+				var control = document.createElement('div');
+				control.style.cursor = 'pointer';
+				control.style.fontFamily = 'Roboto, Arial, sans-serif';
+				control.style.fontSize = '14px';
+				control.style.padding = '5px';
+				control.style.backgroundColor = '#FFF';
+				control.style.boxShadow = 'rgba(0, 0, 0, 0.298039) 0px 1px 4px -1px';
+				control.innerHTML = 'Vệ Tinh';
+				control.index = 1;
+				map.controls[google.maps.ControlPosition.RIGHT_TOP].push(control);
+
+				google.maps.event.addDomListener(control, 'click', function() {
+					if ($(this).data('vmap') == 1) {
+						map.setMapTypeId('gmap');
+						$(this).data('vmap', 0);
+					} else {
+						map.setMapTypeId('vmap');
+						$(this).data('vmap', 1);
+					}
+				});
+
+				var optionVMapType = {
+					getTileUrl: function(ll, z) {
+						var mt = Math.floor(Math.random() * 3) + 1;
+						var subdomains = ['khms0', 'khms1', 'khms2', 'khms3'];
+						return "https://" + subdomains[mt] + ".googleapis.com/kh?v=821&hl=en-US&x=" + ll.x + "&y=" + ll.y + "&z=" + z;
+					},
+					tileSize: new google.maps.Size(256, 256),
+					name: "GMap",
+					maxZoom: 18,
+					isPng: true,
+					alt: "GPS"
+				};
+				var mapVType = new google.maps.ImageMapType(optionVMapType);
+
+				map.mapTypes.set('vmap', mapVType);
+
+				var optionMapType = {
+					getTileUrl: function(ll, z) {
+						var mt = Math.floor(Math.random() * 3) + 1;
+						var subdomains = ['mt0', 'mt1', 'mt2', 'mt3'];
+						return "https://" + subdomains[mt] + ".google.com/vt/lyrs=m&x=" + ll.x + "&y=" + ll.y + "&z=" + z;
+					},
+					tileSize: new google.maps.Size(256, 256),
+					name: "GMap",
+					maxZoom: 18,
+					isPng: true,
+					alt: "GPS"
+				};
+				var mapType = new google.maps.ImageMapType(optionMapType);
+
+				map.mapTypes.set('gmap', mapType);
+				map.setMapTypeId('gmap');
+
+				infowindow = new google.maps.InfoWindow;
+
+
+			}
+		});
+	}
+
+	function show() {
+		$("#frmSearch input[name='act']").val(1);
+		document.getElementById("frmSearch").submit();
+	}
+
+	function report() {
+		$("#frmSearch input[name='act']").val(2);
+		document.getElementById("frmSearch").submit();
+	}
+</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?v=3.exp&libraries=places&callback=initAutocomplete&key=AIzaSyARa9ZjDsUrQiTXHOYNRJa1uN7IByJdMRo"></script>

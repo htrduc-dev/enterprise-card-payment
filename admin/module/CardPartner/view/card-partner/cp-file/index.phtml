@@ -1,0 +1,160 @@
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<?php
+    				echo $this->Breadcrumbs()->currentPage();
+    			?>				
+			</div>
+			
+			
+			<div class="box-body">
+				
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<label class="col-form-label col-md-5">
+							<b>Khách hàng:</b> <?= $infoCardPartner->name; ?>
+						</label>
+						<?php if ( isset($infoContract['id']) ) : ?>
+						<label class="col-form-label col-md-5">
+							<b>Mã hợp đồng:</b> <?= $infoContract->code; ?>
+						</label>
+						<?php endif; ?>
+					</div>
+
+				</form>
+					
+					
+				<?php if ( isset($infoCardPartner['id']) ) : ?>
+				<form method="post" class="form-horizontal" id="frmUpload" enctype="multipart/form-data">
+					<div class="form-group row">
+						<div class="col-sm-5">
+							<?= $this->formElement($oForm->get('title')); ?>
+							<?= $this->formElementErrors($oForm->get('title'), ['style' => 'color:red']); ?>
+						</div>
+						<div class="col-sm-5">
+							<div class="custom-file">
+								<?= $this->formElement($oForm->get('cp_file')); ?>
+								<label class="custom-file-label">
+									Chọn file upload
+								</label>
+							</div>
+							<?= $this->formElementErrors($oForm->get('cp_file'), ['style' => 'color:red']); ?>
+						</div>
+						<div class="col-sm-2">
+							<button type="submit" class="btn btn-info btn-frm-search">
+								<i class="ti-upload"></i> Upload
+							</button>
+							<?= $this->formElement($oForm->get('card_partner_id')); ?>
+							<?= $this->formElement($oForm->get('contract_id')); ?>
+							<?= $this->formElement($oForm->get('csrf')); ?>
+						</div>
+					</div>
+
+				</form>
+				<?php endif; ?>
+					
+			</div>
+			
+			
+			<div class="box-body no-padding">
+				<div class="table-responsive">
+					<table class="table table-bordered table-hover table-striped">
+						<tr>	
+							<th class="text-center" style="width: 30px;">STT</th>
+							<th class="text-center">Tiêu đề</th>
+							<th class="text-center">
+								Loại file
+							</th>
+							<th class="text-center">
+								Trạng thái
+							</th>	
+							<th class="text-center">
+								Ngày tạo
+							</th>
+						</tr>
+						<?php foreach ($this->aPaginator as $index => $item) :?>
+						<tr>	
+							<td class="text-center">
+								<?php 
+									if ( $aConfig['envi'] == 'online' ) {
+										$sUrl = $aConfig['url'] . $item->cp_file;
+									}
+									else {
+										$sUrl = $item->cp_file;
+									}
+								?>
+								<?= ++$iOffset; ?>					
+							</td>
+							<td>
+								<a href="<?= $sUrl; ?>" target="_blank">
+									<?= $item->title; ?>
+								</a>			
+							</td>
+							<td class="text-center">
+								<?php 
+								if ( $item->cp_file_type == 'application/msword' ) {
+									echo '<i class="fa fa-file-word-o font-size-16"></i>';
+								}
+								elseif ( $item->cp_file_type == 'application/pdf' ) {
+									echo '<i class="fa fa-file-pdf-o font-size-16"></i>';
+								}
+								else {
+									echo '<i class="fa fa-file-image-o font-size-16"></i>';
+								}
+								?>
+							</td>
+							<td class="text-center">	
+								<a href="javascript:;" onclick="updateStatus(<?= $item->id;?>)">
+								<?php 
+									$iStatus = (int)$item->status;
+									if ( isset($optionStatus[$iStatus]) ) {
+										echo $optionStatus[$iStatus];
+									}
+								?>
+								</a>
+							</td>
+							<td class="text-center">	
+								<?php
+									echo $this->CommonView()->viewDate($item->created_at);
+								?>
+							</td>
+						</tr>
+						<?php endforeach; ?>
+					</table>
+					
+				</div>
+			</div>
+			
+			
+		</div>			
+		
+	</div>
+</div>
+
+<script src="/js/card.partner.js"></script>
+
+<script type="text/javascript">
+
+function updateStatus(id)
+{
+	$.ajax({
+		url: "/card-partner/cp-file/update-status",
+		method: "POST",
+		data: {id: id},
+		dataType: "html"
+	}).done(function (data) {
+		if ( data == 'error' || data == -1 ) {
+			Swal.fire({
+				icon: 'warning',
+				title: 'Bạn không có quyền cập nhật chức năng này!'
+			});
+		} 
+		else {
+			location.reload();
+		}
+	});
+}
+	
+</script>
+					

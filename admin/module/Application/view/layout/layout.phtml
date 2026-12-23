@@ -1,0 +1,207 @@
+<?= $this->doctype() ?>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <?= $this->headTitle('ECard')->setSeparator(' - ')->setAutoEscape(false) ?>
+
+    <?= $this->headMeta()
+		->appendName('viewport', 'width=device-width, initial-scale=1.0')
+		->appendHttpEquiv('X-UA-Compatible', 'IE=edge')
+	?>
+
+    <!-- Le styles -->
+    <?= $this->headLink(['rel' => 'shortcut icon', 'type' => 'image/vnd.microsoft.icon', 'href' => $this->basePath() . '/img/favicon-app.ico'])
+		->prependStylesheet($this->basePath('css/local_style.css'))
+		->prependStylesheet($this->basePath('css/scroll-bar.css'))
+		->prependStylesheet($this->basePath('vendor/font-awesome-animation/css/font-awesome-animation.min.css'))
+		->prependStylesheet($this->basePath('assets/sweetalert2/dist/sweetalert2.min.css'))
+		->prependStylesheet($this->basePath('assets/vendor_components/jquery-ui/jquery-ui.css'))
+		->prependStylesheet($this->basePath('main/css/skin_color.css'))
+		->prependStylesheet($this->basePath('main/css/style.css'))
+		->prependStylesheet($this->basePath('main/css/vendors_css.css'))
+	?>
+
+    <!-- Scripts -->
+    <?= $this->headScript()->prependFile($this->basePath('main/js/vendors.min.js')) ?>
+</head>
+
+<body class="hold-transition light-skin sidebar-mini theme-primary">
+    <div class="wrapper">
+        <header class="main-header">
+            <div class="d-flex align-items-center logo-box justify-content-between">
+                <a href="#" class="waves-effect waves-light nav-link rounded d-none d-md-inline-block mx-10 push-btn"
+                    data-toggle="push-menu" role="button">
+                    <i class="mdi mdi-menu"></i>
+                </a>
+                <!-- Logo -->
+                <a href="<?= $this->url('home'); ?>" class="logo">
+                    <!-- logo-->
+                    <div class="logo-lg">
+                        <span class="dark-logo">
+                            <img src="/images/logo-dark.png" alt="logo">
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="navbar navbar-static-top pl-10">
+                <!-- Sidebar toggle button-->
+                <div class="app-menu"></div>
+
+                <div class="navbar-custom-menu r-side">
+                    <ul class="nav navbar-nav">
+
+                        <li class="dropdown notifications-menu">
+                            <a href="javascript:;" class="waves-effect waves-light dropdown-toggle"
+                                data-toggle="dropdown" title="Notifications" onClick="loadNotify()">
+                                <i class="fa fa-bell" style="color: #ff5722"></i>
+                            </a>
+
+                            <ul class="dropdown-menu animated">
+                                <li id="notify-list">
+                                    <i class="fa fa-spinner fa-pulse"></i>
+                                </li>
+                            </ul>
+
+                        </li>
+
+
+                        <!-- Province List -->
+                        <li class="dropdown">
+                            <?php
+							echo $this->partial(
+								'layout/province-dropdown.phtml',
+								array(
+									'aProvince' => $this->ProvinceView(),
+									'iAccountProvinceId' => $this->CurrentAccount()->province_id,
+								)
+							);
+							?>
+
+                        </li>
+
+                        <!-- User Account-->
+                        <li class="dropdown user user-menu">
+                            <a href="#" class="waves-effect waves-light bg-info-light local-header-menu"
+                                data-toggle="dropdown">
+                                <i class="mdi mdi-account-circle"></i>
+								<?= $this->CurrentAccount()->id; ?>
+								-
+                                <?= $this->CurrentAccount()->fullname; ?>
+                                <span class="pull-right-container">
+                                    <i class="fa fa-sort-down pull-right"></i>
+                                </span>
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li class="user-body">
+                                    <a class="dropdown-item" href="/change-password">
+                                        <i class="fa fa-key text-muted mr-2"></i>
+                                        Đổi mật khẩu
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="/logout">
+                                        <i class="fa fa-sign-out text-muted mr-2"></i>
+                                        Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                </div>
+            </nav>
+
+        </header>
+
+
+        <aside class="main-sidebar">
+
+
+            <section class="sidebar">
+                <!-- sidebar menu-->
+                <ul class="sidebar-menu" data-widget="tree">
+                    <?php
+					$aMainMenu = $this->MainMenu();
+					foreach ($aMainMenu as $menu) {
+						echo $this->partial(
+							'layout/menu.phtml',
+							array(
+								'menu' => $menu,
+							)
+						);
+					}
+					?>
+
+                </ul>
+            </section>
+
+        </aside>
+
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper" style="min-height: 854px;">
+            <div class="container-full">
+                <!-- Content Header (Page header) -->
+                <div class="content-header">
+                    <div class="d-flex align-items-center">
+                        <div class="mr-auto">
+                            <div class="d-inline-block align-items-center">
+                                <nav>
+                                    <?php
+									echo $this->Breadcrumbs()->render();
+									?>
+                                </nav>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Main content -->
+                <section class="content">
+                    <?= $this->content ?>
+                </section>
+                <!-- /.content -->
+
+            </div>
+        </div>
+        <!-- /.content-wrapper -->
+
+        <footer class="main-footer">
+            Copyright &copy; ECard Platform.
+        </footer>
+
+    </div>
+
+    <script type="text/javascript">
+    function changeAdminProvince(province_id) {
+        var current_url = window.location.pathname;
+        location.href = current_url + "?glb_province=" + province_id;
+    }
+
+    function loadNotify() {
+        $.ajax({
+            type: 'GET',
+            url: '/application/notify',
+            dataType: 'html',
+            success: function(response) {
+                $('#notify-list').html(response);
+            }
+        });
+    }
+    </script>
+
+
+    <?= $this->inlineScript()
+		->prependFile($this->basePath('main/js/demo.js'))
+		->prependFile($this->basePath('main/js/template.js'))
+		->prependFile($this->basePath('assets/sweetalert2/dist/sweetalert2.all.min.js'))
+		->prependFile($this->basePath('assets/icons/feather-icons/feather.min.js'))
+		->prependFile($this->basePath('assets/vendor_components/select2/dist/js/select2.full.js'))
+		->prependFile($this->basePath('assets/vendor_components/jquery-ui/jquery-ui.js'))
+	?>
+</body>
+
+</html>

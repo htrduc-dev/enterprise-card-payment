@@ -1,0 +1,252 @@
+
+<form id="frmUpdateData" method="post" onsubmit="return validateForm();">
+    <div class="row">
+        <div class="col-lg-7 col-12">
+            <div class="card">
+                <div class="card-header with-border">
+                    <h4 class="card-title">Thông tin người nhận</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">
+                            Tổng số tiền topup:
+                        </label>
+                        <div class="col-sm-8">
+                            <?= $this->formElement($oForm->get('topup_amount')); ?>
+                            <?= $this->formElementErrors($oForm->get('topup_amount'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">
+                            Chiết khấu:
+                        </label>
+                        <div class="col-sm-8">
+                            <?= $this->formElement($oForm->get('discount_prepaid_id')); ?>
+                            <?= $this->formElementErrors($oForm->get('discount_prepaid_id'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">
+                            Sau chiết khấu:
+                        </label>
+                        <div class="col-sm-8">
+                            <?= $this->formElement($oForm->get('payment_amount')); ?>
+                            <?= $this->formElementErrors($oForm->get('payment_amount'), ['class' => 'text-danger']);?>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-4 col-form-label text-right">
+                            Ghi chú:
+                        </label>
+                        <div class="col-sm-8">
+                            <?= $this->formElement($oForm->get('note')); ?>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group row">
+                        <div class="col-sm-4">
+                        </div>
+                        <div class="col-sm-8">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                Gửi
+                            </button>
+                            <?= $this->formElement($oForm->get('csrf')); ?>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 col-12">
+            <div class="card">
+                <div class="card-header with-border">
+                    <h4 class="box-title">Thẻ</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <select id="frmsearch_card_info" class="form-control">
+
+                        </select>
+                    </div>
+
+                    <hr class="my-15">
+
+                    <div id="list-card-topup"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+
+<script src="/vendor/inputmask/jquery.inputmask.js"></script>
+
+<script type="text/javascript">
+
+    var cards = JSON.parse('<?= json_encode($aDataCard); ?>');
+
+    $(function() {
+        $(".inputmask").inputmask({
+            alias: 'decimal',
+            groupSeparator: ','
+        });
+
+        loadListCard();
+
+        $("#frmUpdateData input[name=topup_amount]").change(function() {
+            getPriceTopup();
+        });
+        $("#frmUpdateData select[name=discount_prepaid_id]").change(function() {
+            getPriceTopup();
+        });
+
+        $("#frmsearch_card_info").select2({
+            allowClear: true,
+            placeholder: '6 số cuối thẻ...',
+            minimumInputLength: 6,
+            ajax: {
+                url: '/card/search-topup',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    var query = {
+                        keyword: params.term
+                    }
+                    return query;
+                },
+                processResults: function (data, params) {
+                    return {
+                        results: $.map(data, function (item) {
+                            return {
+                                text: item.name,
+                                id: item.id
+                            }
+                        })
+                    };
+                },
+                cache: true
+            }
+        }).on('select2:select', function (e) {
+            var selectedData = e.params.data;
+            console.log(selectedData);
+            getInfoCard(selectedData.id);
+        });
+    });
+
+
+    function loadListCard()
+    {
+        if ( cards.length > 0 ) {
+            console.log(cards);
+            var html = '';
+            $.each(cards, function(key, item) {
+                html = html + itemCardTopup(item);
+            });
+            $("#list-card-topup").html(html);
+        }
+    }
+
+    function itemCardTopup(infoCard)
+    {
+        var itemHtml = '' +
+            '<div class="row">' +
+            '   <div class="col-md-7">' +
+            '       <div class="form-group">' +
+            '           <input type="text" name="cardNumber[' + infoCard.card_id + ']" class="form-control" value="' + infoCard.card_number_show + '" readonly="readonly">' +
+            '       </div>' +
+            '   </div>' +
+            '   <div class="col-md-5">' +
+            '       <div class="form-group">' +
+            '           <input type="text" name="cardAmount[' + infoCard.card_id + ']" class="form-control inputmask itemCardAmount" value="' + infoCard.amount + '">' +
+            '       </div>' +
+            '   </div>' +
+            '</div>';
+
+        return itemHtml;
+    }
+
+
+    function getInfoCard(card_id)
+    {
+        $.ajax({
+            url: "/card/get-info-card?card_id=" + card_id,
+            dataType: "json",
+            method: "GET",
+        }).done(function( dataCard ) {
+            if (typeof dataCard.card_id !== 'undefined') {
+
+                var bolCheckExist = false;
+                if ( cards.length > 0 ) {
+                    for (let i = 0; i < cards.length; i++) {
+                        if ( cards[i].card_id == dataCard.card_id ) {
+                            bolCheckExist = true;
+                        }
+                    }
+                }
+
+                if ( bolCheckExist == false ) {
+                    cards.push(dataCard);
+                    loadListCard();
+                }
+
+            }
+
+        });
+    }
+
+    function getPriceTopup()
+    {
+        $.ajax({
+            url: "/card/request-topup/get-price",
+            dataType: "json",
+            method: "POST",
+            data: $("#frmUpdateData").serialize()
+        }).done(function(data) {
+            if (typeof data.price != 'undefined') {
+                $("#frmUpdateData input[name=payment_amount]").val(data.price);
+            } else {
+                $("#frmUpdateData input[name=payment_amount]").val(0);
+            }
+
+        });
+    }
+
+    function validateForm()
+    {
+
+        var totalCardTopup = 0;
+        var map = {};
+        $(".itemCardAmount").each(function() {
+            var itemCardAmount = $(this).val();
+            //var itemCardAmount = new Intl.NumberFormat("en-IN").format(itemCardAmount);
+
+            totalCardTopup = parseInt(totalCardTopup) + parseInt(itemCardAmount);
+        });
+
+
+        var totalTopup = $("#frmUpdateData input[name=topup_amount]").val();
+        totalTopup = totalTopup.replace(",", "");
+        totalTopup = parseFloat(totalTopup);
+
+        console.log("totalTopup : " + totalTopup);
+        console.log("totalCardTopup : " + totalCardTopup);
+
+        if (totalTopup != totalCardTopup) {
+            Swal.fire({
+                icon: 'warning',
+                text: 'Số tiền Topup khác với tổng số tiền trên từng thẻ'
+            });
+            return false;
+        }
+        else {
+            return true;
+        }
+
+    }
+</script>

@@ -1,0 +1,176 @@
+<?php if (!isset($infoData)) : ?>
+	<div class="alert alert-success" role="alert">
+		Không có dữ liệu!
+	</div>
+<?php else : ?>
+	<div class="card shadow mb-3">
+		<div class="card-header">
+			<h6 class="m-0 font-weight-bold text-primary">Xử lý bảng kê</h6>
+		</div>
+		<div class="card-body">
+			<div class="form-group row">
+				<div class="col">
+					<label class="control-label">
+						Kỳ hóa đơn:
+					</label>
+					<input readonly type="text" name="range-date" class="form-control form-control-sm" value="">
+				</div>
+				<div class="col">
+					<label class="control-label">
+						Mã khách hàng:
+					</label>
+					<input readonly type="text" name="customer_code" class="form-control form-control-sm" value="<?= $infoData->customer_code; ?>">
+				</div>
+			</div>
+			<div class="form-group row">
+				<div class="col">
+					<label class="control-label">
+						Tên khách hàng:
+					</label>
+					<input readonly type="text" name="customer_name" class="form-control form-control-sm" value="<?= $infoData->customer_name; ?>">
+				</div>
+				<div class="col">
+					<label class="control-label">
+						Taxi fee:
+					</label>
+					<input readonly type="text" name="amount_total" class="form-control form-control-sm" value="<?= number_format($infoData->amount_total); ?>">
+				</div>
+			</div>
+			<div class="form-group row">
+				<div class="col">
+					<label class="control-label">
+						Tiền chiết khấu:
+					</label>
+					<input readonly type="text" name="amount_discount" class="form-control form-control-sm" value="<?= number_format($infoData->amount_discount); ?>">
+				</div>
+				<div class="col">
+					<label class="control-label">
+						Cước phí chưa VAT:
+					</label>
+					<input readonly type="text" name="amount_before_tax" class="form-control form-control-sm" value="<?= number_format($infoData->amount_before_tax); ?>">
+				</div>
+			</div>
+			<div class="form-group row">
+				<div class="col">
+					<label class="control-label">
+						Số VAT:
+					</label>
+					<input readonly type="text" name="amount_tax" class="form-control form-control-sm" value="<?= number_format($infoData->amount_tax); ?>">
+				</div>
+				<div class="col">
+					<label class="control-label">
+						Tổng cước phí:
+					</label>
+					<input style="font-weight: bold;" readonly type="text" name="amount_after_discount" class="form-control form-control-sm" value="<?= number_format($infoData->amount_after_discount); ?>">
+				</div>
+			</div>
+			<?php
+			$sUrl = '/base/statement/export-trans';
+			$sUrl = $sUrl . '?card_partner_id=' . $infoData->card_partner_id;
+			$sUrl = $sUrl . '&from-date=' . $infoData->deb_statement_fdate;
+			$sUrl = $sUrl . '&to-date=' . $infoData->deb_statement_tdate;
+			$sRangeDate = '';
+			if (empty($sRangeDate)) {
+				if (!empty($infoData->deb_statement_fdate)) {
+					$oDateTime = new \DateTime($infoData->deb_statement_fdate);
+					$sRangeDate = $oDateTime->format('d-m-Y H:i:s');
+				}
+				if (!empty($infoData->deb_statement_tdate)) {
+					$oDateTime = new \DateTime($infoData->deb_statement_tdate);
+					$oDateTime->modify("-1 second");
+					$sRangeDate = $sRangeDate . ' -- ' . $oDateTime->format('d-m-Y H:i:s');
+				}
+			}
+			?>
+			<form class="user">
+				<div class="form-group row">
+					<label class="col control-label">
+					</label>
+					<div class="col">
+						<a type="button" class="btn btn-outline-danger btn-block btn-user" href="<?= $sUrl; ?>">
+							Xuất bảng kê
+						</a>
+					</div>
+					<?php if ($infoData['status'] == 0) : ?>
+						<div class="col">
+							<button type="button" class="btn btn-outline-success btn-block btn-user" onclick="updateStatus(<?= $infoData['id']; ?>)">
+								Duyệt bảng kê
+							</button>
+						</div>
+					<?php elseif ($infoData['status'] == 1) : ?>
+						<div class="col">
+							<button type="button" class="btn btn-outline-success btn-block btn-user" onclick="payInvoice(<?= $infoData['id']; ?>)">
+								Thanh toán công nợ
+							</button>
+						</div>
+					<?php endif; ?>
+					<label class="col control-label">
+					</label>
+				</div>
+			</form>
+		</div>
+	</div>
+<?php endif; ?>
+
+<!-- SweetAlert2 -->
+<link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css">
+<script src="/vendor/sweetalert2/sweetalert2.min.js"></script>
+<script type="text/javascript">
+	$(function() {
+		$("input[name='range-date']").val('<?= $sRangeDate; ?>');
+	});
+
+	function updateStatus(id) {
+		Swal.fire({
+			icon: 'question',
+			html: 'Bạn có muốn duyệt bảng kê này không ?',
+			confirmButtonText: `Đồng ý`,
+			denyButtonText: `Không đồng ý`,
+			showDenyButton: true,
+			showCancelButton: false,
+		}).then((result) => {
+			if (result.isConfirmed) {
+				// ---------------
+				$.ajax({
+					url: "/base/statement/update-status",
+					method: "POST",
+					data: {
+						id: id
+					},
+					dataType: "html"
+				}).done(function(data) {
+					if (data == 1) {
+						Swal.fire({
+							text: "Bạn đã duyệt bảng kê thành công.",
+							icon: "success",
+							showConfirmButton: false,
+						}).then(function() {
+							location.reload();
+						});
+					}
+				});
+				// ---------------
+			}
+		})
+	}
+
+	function payInvoice(id) {
+
+		$.ajax({
+				type: "POST",
+				url: '/base/statement/pay-invoice',
+				data: {
+					id: id
+				}
+			})
+			.done(function(data) {
+				if (data == 1) {
+					Swal.fire({
+						html: 'Chức năng này cần kết nối Cổng thanh toán. <br> Chúng tôi đang thực hiện kết nối.',
+						icon: 'error',
+						showConfirmButton: false,
+					});
+				}
+			});
+	}
+</script>

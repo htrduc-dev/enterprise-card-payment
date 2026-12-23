@@ -1,0 +1,383 @@
+<?php
+
+$aInvoiceRange = [];
+
+$oDateTime = new \DateTime();
+
+$iDay = (int)$oDateTime->format('d');
+if ($iDay > 25) {
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+} else {
+	$oDateTime->modify('-1 month');
+	$sMonth = $oDateTime->format('m-Y');
+	$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+}
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$oDateTime->modify('-1 month');
+$sMonth = $oDateTime->format('m-Y');
+$aInvoiceRange[$sMonth] = 'Tháng ' . $sMonth;
+
+$aAmountRange = [
+	'0-5000000' 			=> 'Nhỏ hơn 5,000,000',
+	'5000000-10000000' 		=> '5,000,000 - 10,000,000',
+	'10000000-20000000' 	=> '10,000,000 - 20,000,000',
+	'20000000-40000000' 	=> '20,000,000 - 40,000,000',
+	'40000000-60000000' 	=> '40,000,000 - 60,000,000',
+	'60000000-80000000' 	=> '60,000,000 - 80,000,000',
+	'80000000-100000000' 	=> '80,000,000 - 100,000,000',
+	'100000000-200000000' 	=> '100,000,000 - 200,000,000',
+	'200000000-500000000' 	=> '200,000,000 - 500,000,000',
+	'500000000-1000000000' 	=> '500,000,000 - 1,000,000,000',
+	'1000000000-Unlimit' 	=> 'Lớn 1,000,000,000',
+];
+
+
+?>
+
+<link rel="stylesheet" href="/assets/vendor_components/datatable/datatables.css">
+<link rel="stylesheet" href="/assets/vendor_components/datetimepicker/jquery.datetimepicker.css">
+
+<div class="row">
+	<div class="col-12">
+		<div class="box">
+			<div class="box-header with-border">
+				<?php
+				echo $this->Breadcrumbs()->currentPage();
+				?>
+			</div>
+
+			<div class="box-body no-p-b">
+				<form id="frmSearch" method="get" autocomplete="off">
+					<div class="form-group row">
+						<div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'card_partner_id',
+									'id' => 'ss_card_partner_id_v1',
+									'class' => 'form-control',
+									'default' => '0',
+									'default_name' => '-- Tìm khách hàng --',
+									'selected' => $aFilter['card_partner_id'],
+									'aData' => $optionCardPartner
+								)
+							);
+							?>
+						</div>
+						<div class="col-4">
+                            <?php
+                            echo $this->partial(
+                                'layout/select.phtml',
+                                array(
+                                    'name' => 'agency_id',
+                                    'id' => 'select_search_agency_com',
+                                    'default' => '0',
+                                    'default_name' => '-- Nhân viên quản lý --',
+                                    'class' => 'form-control',
+                                    'selected' => $aFilter['agency_id'],
+                                    'aData' => $optionAgency
+                                )
+                            );
+                            ?>
+                        </div>
+						<div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'status',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '-1',
+									'default_name' => '-- Trạng thái --',
+									'selected' => $aFilter['status'],
+									'aData' => $optionStatus
+								)
+							);
+							?>
+						</div>
+					</div>
+
+					<div class="form-group row">
+						<div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'invoice_range',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '',
+									'default_name' => '-- Kỳ hóa đơn --',
+									'selected' => $aFilter['invoice_range'],
+									'aData' => $aInvoiceRange
+								)
+							);
+							?>
+						</div>
+						<div class="col-4">
+							<?php
+							echo $this->partial(
+								'layout/select.phtml',
+								array(
+									'name' => 'amount_range',
+									'id' => '',
+									'class' => 'form-control',
+									'default' => '',
+									'default_name' => '-- Phí Taxi --',
+									'selected' => $aFilter['amount_range'],
+									'aData' => $aAmountRange
+								)
+							);
+							?>
+						</div>
+						<?php if ($iHeadquarter == 1) : ?>
+							<div class="col-4">
+								<?php
+								echo $this->partial(
+									'layout/select.phtml',
+									array(
+										'name' => 'province_id',
+										'id' => 'select_search_province_id',
+										'class' => 'form-control',
+										'default' => '0',
+										'default_name' => '-- Đơn vị --',
+										'selected' => $aFilter['province_id'],
+										'aData' => $optionProvince
+									)
+								);
+
+								?>
+							</div>
+						<?php endif; ?>
+					</div>
+
+					<div class="form-group">
+						<div class="col-sm-12 text-center">
+							<button type="submit" class="btn btn-primary btn-fsearch">
+								<i class="fa fa-search"></i> Tìm
+							</button>
+
+							<input type="hidden" name="select_partner_name" value="<?= $aFilter['select_partner_name']; ?>">
+							<input type="hidden" name="pagination_limit" value="<?= $aFilter['pagination_limit']; ?>">
+						</div>
+					</div>
+				</form>
+			</div>
+
+
+			<div class="box-body no-p-t">
+				<div class="wrapper-paginator pb-2">
+					<?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/statement',
+							'options' => ['action' => 'list'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+				</div>
+
+				<div class="wrapper-scrollbar-top">
+					<div class="scrollbar-top"></div>
+				</div>
+				<div class="table-responsive">
+					<table id="tableFixedColumns" class="table table-bordered table-hover table-striped display nowrap">
+						<head>
+							<tr>
+								<th class="text-center" style="width: 30px;">STT</th>
+								<th class="text-center">Tên khách hàng</th>
+								<th class="text-center">
+									Mã khách hàng
+								</th>
+								<th class="text-center">
+									Kỳ sao kê
+								</th>
+								<th class="text-center">
+									Taxi fee
+								</th>
+								<th class="text-center">
+									Tiền chiết khấu
+								</th>
+								<th class="text-center">
+									Cước phí chưa VAT
+								</th>
+								<th class="text-center">
+									Số VAT
+								</th>
+								<th class="text-center">
+									KH thanh toán
+								</th>
+								<th class="text-center">
+									Đã thanh toán
+								</th>
+								<th class="text-center">
+									Chưa thanh toán
+								</th>
+								<th class="text-center">
+									Trạng thái
+								</th>
+							</tr>
+						</head>
+						<tbody>
+							<?php foreach ($this->aPaginator as $index => $item) : ?>
+								<tr>
+									<td class="text-center">
+										<?= ++$iOffset; ?>
+									</td>
+									<td>
+										<?= $item->customer_name; ?>
+									</td>
+									<td class="text-center">
+										<?= $item->customer_code; ?>
+									</td>
+									<td class="text-center">
+										<?php
+										$sMonth = '';
+										if (!empty($item->deb_statement_tdate)) {
+											$oDateTime = new \DateTime($item->deb_statement_tdate);
+											$sMonth = $oDateTime->format('m/Y');
+										}
+										echo 'Tháng ' . $sMonth;
+										?>
+									</td>
+									<td class="text-right">
+										<?= number_format($item->amount_total); ?>
+										<?php if ($item->adjust_amount_total > 0) : ?>
+											<font color="red">
+												<br>
+												<?= number_format($item->adjust_amount_total); ?>
+											</font>
+										<?php endif; ?>
+									</td>
+									<td class="text-right">
+										<?= number_format($item->amount_discount); ?>
+										<?php if ($item->adjust_discount > 0) : ?>
+											<font color="red">
+												<br>
+												<?= number_format($item->adjust_discount); ?>
+											</font>
+										<?php endif; ?>
+									</td>
+									<td class="text-right">
+										<?= number_format($item->amount_before_tax); ?>
+										<?php if ($item->adjust_amount_before_tax > 0) : ?>
+											<font color="red">
+												<br>
+												<?= number_format($item->adjust_amount_before_tax); ?>
+											</font>
+										<?php endif; ?>
+									</td>
+									<td class="text-right">
+										<?= number_format($item->amount_tax); ?>
+										<?php if ($item->adjust_amount_tax > 0) : ?>
+											<font color="red">
+												<br>
+												<?= number_format($item->adjust_amount_tax); ?>
+											</font>
+										<?php endif; ?>
+									</td>
+									<td class="text-right">
+										<?= number_format($item->amount_after_discount); ?>
+										<?php if ($item->adjust_payment_amount > 0) : ?>
+											<font color="red">
+												<br>
+												<?= number_format($item->adjust_payment_amount); ?>
+											</font>
+										<?php endif; ?>
+									</td>
+									<td class="text-right">
+										<?php
+										$iData = (int)$item->amount_paid;
+										echo number_format($iData);
+										?>
+									</td>
+									<td class="text-right">
+										<?php
+										if ((int)$item->adjust_payment_amount > 0) {
+											echo number_format((int)$item->adjust_payment_amount - (int)$item->amount_paid);
+										} else {
+											echo number_format((int)$item->amount_after_discount - (int)$item->amount_paid);
+										}
+										?>
+									</td>
+									<td class="text-center">
+										<?php if (isset($optionStatus[$item->status])) : ?>
+											<?php echo $optionStatus[$item->status]; ?>
+										<?php endif; ?>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+
+				</div>
+
+				<div class="wrapper-paginator ">
+					<?php
+					echo $this->paginationControl(
+						$this->aPaginator,
+						'Sliding',
+						'layout/alter-paginator',
+						[
+							'route' => 'card-partner/statement',
+							'options' => ['action' => 'list'],
+							'request_uri' => $aFilter,
+						]
+					);
+					?>
+				</div>
+			</div>
+
+
+		</div>
+
+	</div>
+</div>
+
+<?= $this->inlineScript()
+	->appendFile($this->basePath('assets/vendor_components/datatable/datatables.js'))
+	->appendFile($this->basePath('js/search.select.js'))
+	->appendFile($this->basePath('js/common.js'))
+	->appendFile($this->basePath('js/scroll-bar.js'))
+	->appendFile($this->basePath('assets/vendor_components/datetimepicker/build/jquery.datetimepicker.full.js'))
+?>
+
+<script type="text/javascript">
+	$(function() {
+		$('#tableFixedColumns').DataTable({
+			'dataSrc': "",
+			'paging': false,
+			'lengthChange': false,
+			'searching': false,
+			'ordering': false,
+			'info': false,
+			'autoWidth': false,
+		});
+
+		$("#select_search_province_id").select2();
+
+	});
+</script>
